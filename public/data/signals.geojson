@@ -1,0 +1,153 @@
+{
+  "type": "FeatureCollection",
+  "name": "aegis_strat_signals_stream",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S01",
+      "geometry": null,
+      "properties": {
+        "id": "leo:2026-09-28:S01",
+        "title": "Amazon Leo names UZ-SAT Uzbekistan distributor",
+        "date": "2026-09-22",
+        "module": "leo",
+        "subtheme": "Ground/wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Uzbekistan; Tashkent",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.aboutamazon.com/news/amazon-leo/amazon-leo-uzbekistan",
+        "status": "signal",
+        "geom_kind": "none",
+        "iso3": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-97.1558, 25.9968]
+      },
+      "properties": {
+        "id": "leo:2026-09-28:S02",
+        "title": "SpaceX Completes Starship Flight 14 Deploying 26 Starlink V3 Satellites",
+        "date": "2026-09-28",
+        "module": "leo",
+        "subtheme": "Satellite Constellation Deployment",
+        "domain": "Technological",
+        "location_type": "Launch Site",
+        "location": "Boca Chica, Texas, USA",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://spaceflightnow.com",
+        "status": "signal",
+        "geom_kind": "exact",
+        "iso3": "USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0369, 38.9072]
+      },
+      "properties": {
+        "id": "leo:2026-09-28:S03",
+        "title": "FCC Grants Special Temporary Authority for Direct-to-Cell V-Band Uplink",
+        "date": "2026-09-25",
+        "module": "leo",
+        "subtheme": "Regulatory Clearance",
+        "domain": "Political",
+        "location_type": "Government Entity",
+        "location": "Washington D.C., USA",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "3-6 months",
+        "source_url": "https://www.fcc.gov",
+        "status": "signal",
+        "geom_kind": "exact",
+        "iso3": "USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [139.6917, 35.6895]
+      },
+      "properties": {
+        "id": "leo:2026-09-28:S04",
+        "title": "KDDI and SoftBank Form Joint Gateway Infrastructure Venture for LEO Backhaul",
+        "date": "2026-09-20",
+        "module": "leo",
+        "subtheme": "Telecommunications Partnership",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Tokyo, Japan",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "6-12 months",
+        "source_url": "https://www.kddi.com",
+        "status": "signal",
+        "geom_kind": "exact",
+        "iso3": "JPN"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [2.3522, 48.8566]
+      },
+      "properties": {
+        "id": "leo:2026-09-28:S05",
+        "title": "EUSPA Releases Revised Space Debris Mitigation Mandate for Constellations Above 500km",
+        "date": "2026-09-18",
+        "module": "leo",
+        "subtheme": "Orbital Sustainability Mandate",
+        "domain": "Regulatory",
+        "location_type": "Regulatory Zone",
+        "location": "Paris, France",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.euspa.europa.eu",
+        "status": "signal",
+        "geom_kind": "exact",
+        "iso3": "FRA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leo:2026-09-28:S06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [103.8198, 1.3521]
+      },
+      "properties": {
+        "id": "leo:2026-09-28:S06",
+        "title": "Singtel Launches Maritime Connectivity Hub Powered by Dual-Orbit LEO/GEO Arrays",
+        "date": "2026-09-14",
+        "module": "leo",
+        "subtheme": "Maritime Connectivity",
+        "domain": "Technological",
+        "location_type": "Ground Station",
+        "location": "Singapore",
+        "confidence": "High",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://www.singtel.com",
+        "status": "signal",
+        "geom_kind": "exact",
+        "iso3": "SGP"
+      }
+    }
+  ]
+}
