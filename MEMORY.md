@@ -51,4 +51,4 @@
 3. **Leaflet Container Cleanup**: Delete `(containerRef.current as any)._leaflet_id` before re-initializing map instances in React effects to prevent `Map container is already initialized` runtime errors.
 4. **Domain Styling**: Always use `getDomainColor(domain)` from `src/types/signal.ts` for styling badges/markers to handle unexpected or custom domain tags cleanly.
 5. **Docker Setup**: `docker-compose.yml` expects `Dockerfile`. `Dockerfile` has been created from `Dockerfile.txt`.
-
+6. **Docker NPM Resolution**: `package.json` specifies `"esbuild": "^0.28.0"` to align with `vite@8.3.x`'s peer dependency requirement, and `Dockerfile` runs `npm install --legacy-peer-deps` to avoid strict ERESOLVE failures during container image builds.

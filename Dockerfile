@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json bun.lock* package-lock.json* ./
 
 # Install dependencies (both prod and build tools)
-RUN npm install && npm cache clean --force
+RUN npm install --legacy-peer-deps && npm cache clean --force
 
 # Copy application code
 COPY . .
