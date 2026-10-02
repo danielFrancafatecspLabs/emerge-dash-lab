@@ -212,10 +212,16 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
     highRelevanceSignals.forEach((s, idx) => {
       const p = s.properties;
       md += `### Signal ${idx + 1}: [${p.id}] ${p.title}\n`;
-      md += `- **Date:** ${p.date} | **Module:** ${extractSignalModule(s).toUpperCase()}\n`;
+      md += `- **Date:** ${p.date} | **Module:** ${p.module || extractSignalModule(s)}\n`;
       md += `- **Domain:** ${p.domain} | **Subtheme:** ${p.subtheme}\n`;
       md += `- **Location:** ${p.location} (${s.geometry ? `${s.geometry.coordinates[1]}°, ${s.geometry.coordinates[0]}°` : 'Awaiting Geolocation'})\n`;
       md += `- **Relevance:** High | **Horizon:** ${p.horizon} | **Confidence:** ${p.confidence}\n`;
+      if (p.Details || p.details) {
+        md += `- **Operational Details:** ${p.Details || p.details}\n`;
+      }
+      if (p.Implication || p.implication) {
+        md += `- **Strategic Implication:** ${p.Implication || p.implication}\n`;
+      }
       md += `- **Primary Source Document:** ${p.source_url}\n\n`;
     });
 
@@ -632,6 +638,12 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
                     <div className="font-semibold text-slate-100 group-hover:text-cyan-300 transition-colors text-xs leading-snug">
                       {p.title}
                     </div>
+
+                    {(p.Implication || p.implication) && (
+                      <div className="mt-2 p-2 bg-amber-950/20 border border-amber-800/40 rounded text-[11px] text-amber-200/90 font-sans italic">
+                        <strong>Implication:</strong> {p.Implication || p.implication}
+                      </div>
+                    )}
 
                     <div className="mt-2 text-slate-400 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-3">

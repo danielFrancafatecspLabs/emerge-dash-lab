@@ -18,9 +18,12 @@ async function startServer() {
 
   app.use(express.json({ limit: '10mb' }));
 
-  // Initialize Gemini client server-side
-  const apiKey = process.env.GEMINI_API_KEY;
-  const ai = apiKey
+  // Master toggle for AI / LLM features
+  const isAiEnabled = (process.env.AI_ENABLED || '').trim().toLowerCase() === 'true';
+
+  // Initialize Gemini client server-side only when AI is explicitly enabled and API key exists
+  const apiKey = isAiEnabled ? process.env.GEMINI_API_KEY : undefined;
+  const ai = (isAiEnabled && apiKey)
     ? new GoogleGenAI({
         apiKey,
         httpOptions: {
@@ -66,13 +69,17 @@ async function startServer() {
   app.get('/api/health', (req, res) => {
     const hasLocalFile = fs.existsSync(path.join(localDataDir, 'signals.geojson'));
     const hasPublicFile = fs.existsSync(path.join(publicDataDir, 'signals.geojson'));
+    const hasLocalGraph = fs.existsSync(path.join(localDataDir, 'graph.json'));
+    const hasPublicGraph = fs.existsSync(path.join(publicDataDir, 'graph.json'));
     res.json({
       status: 'ok',
-      hasApiKey: !!apiKey,
-      aiActive: !!apiKey,
+      aiEnabled: isAiEnabled,
+      hasApiKey: !!process.env.GEMINI_API_KEY,
+      aiActive: isAiEnabled && !!apiKey,
       model: 'gemini-3.8-flash',
       localDataDir: activeDataDir,
       signalsAvailable: hasLocalFile || hasPublicFile,
+      graphAvailable: hasLocalGraph || hasPublicGraph,
     });
   });
 
@@ -150,6 +157,13 @@ async function startServer() {
   // -------------------------------------------------------------
   app.post('/api/ai/briefing', async (req, res) => {
     try {
+      if (!isAiEnabled) {
+        return res.status(403).json({
+          error: 'AI features are disabled by AI_ENABLED configuration.',
+          source: 'disabled',
+        });
+      }
+
       const { signals } = req.body;
 
       if (!signals || !Array.isArray(signals) || signals.length === 0) {
@@ -181,12 +195,15 @@ async function startServer() {
         id: s.properties?.id || s.id,
         title: s.properties?.title,
         date: s.properties?.date,
+        module: s.properties?.module,
         domain: s.properties?.domain,
         subtheme: s.properties?.subtheme,
         location: s.properties?.location,
         coordinates: s.geometry?.coordinates || null,
         horizon: s.properties?.horizon,
         confidence: s.properties?.confidence,
+        details: s.properties?.Details || s.properties?.details || undefined,
+        implication: s.properties?.Implication || s.properties?.implication || undefined,
         source: s.properties?.source_url,
       }));
 
@@ -252,6 +269,13 @@ Maintain an objective, analytical, authoritative intelligence posture (IC direct
   // -------------------------------------------------------------
   app.post('/api/ai/dossier', async (req, res) => {
     try {
+      if (!isAiEnabled) {
+        return res.status(403).json({
+          error: 'AI features are disabled by AI_ENABLED configuration.',
+          source: 'disabled',
+        });
+      }
+
       const { signal } = req.body;
 
       if (!signal || !signal.properties) {
@@ -279,18 +303,23 @@ Maintain an objective, analytical, authoritative intelligence posture (IC direct
 
       const p = signal.properties;
       const geom = signal.geometry;
+      const details = p.Details || p.details;
+      const implication = p.Implication || p.implication;
 
       const prompt = `You are an elite OSINT Intelligence Officer conducting a deep-dive tactical and strategic dossier assessment for the following validated signal:
 
 - **Signal ID:** ${p.id}
 - **Title:** ${p.title}
 - **Date:** ${p.date}
+- **Module:** ${p.module || 'N/A'}
 - **Domain:** ${p.domain} (Subtheme: ${p.subtheme})
 - **Location:** ${p.location} (Type: ${p.location_type}, ISO3: ${p.iso3 || 'N/A'})
 - **Coordinates:** ${geom ? `Lon: ${geom.coordinates[0]}, Lat: ${geom.coordinates[1]}` : 'Awaiting Geolocation'}
 - **Stakeholder Relevance:** ${p.stakeholder_relevance}
 - **Strategic Horizon:** ${p.horizon}
 - **Confidence Rating:** ${p.confidence}
+${details ? `- **Operational Details:** ${details}` : ''}
+${implication ? `- **Observed Strategic Implication:** ${implication}` : ''}
 - **Primary Source:** ${p.source_url}
 
 Provide a structured strategic OSINT assessment in JSON format with exactly the following four fields:

@@ -211,6 +211,11 @@ export const SignalRegistryTable: React.FC<SignalRegistryTableProps> = ({
                         <div className="font-medium text-slate-200 group-hover:text-cyan-300 transition-colors line-clamp-1">
                           {signal.properties.title}
                         </div>
+                        {(signal.properties.Implication || signal.properties.implication) && (
+                          <div className="text-[11px] text-amber-300/80 mt-0.5 line-clamp-1 italic font-sans">
+                            {signal.properties.Implication || signal.properties.implication}
+                          </div>
+                        )}
                         <div className="text-[11px] font-mono text-slate-500 mt-0.5">
                           {signal.properties.subtheme} · {signal.properties.location_type}
                         </div>

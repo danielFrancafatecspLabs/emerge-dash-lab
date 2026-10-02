@@ -60,7 +60,8 @@ The application operates as a **hybrid, dual-mode system**:
     ├── index.css                           # Tailwind CSS v4 theme and custom styles
     │
     ├── types/
-    │   └── signal.ts                       # Signal schema, GeoJSON types, domain color mappings, filter state
+    │   ├── signal.ts                       # Signal schema, GeoJSON types, domain color mappings, filter state
+    │   └── graph.ts                        # Knowledge Graph schema, node type configs, filtering, fallback
     │
     ├── data/
     │   └── defaultSignals.ts               # In-memory default FeatureCollection fallback
@@ -75,6 +76,7 @@ The application operates as a **hybrid, dual-mode system**:
         ├── MetricsBar.tsx                  # KPI ribbon (total, high-relevance, geocoded, domain breakdowns)
         ├── FilterToolbar.tsx               # Multi-facet filter controls (search, domain, horizon, geoStatus)
         ├── TacticalMap.tsx                 # Leaflet interactive map with custom domain markers & footprints
+        ├── KnowledgeGraphView.tsx          # 2D Canvas force-directed knowledge graph network visualization
         ├── SignalList.tsx                  # Feed sidebar of signal cards with relevance badges
         ├── SignalDossier.tsx               # Slide-over dossier drawer for selected signal (+ AI assessment)
         ├── BriefingGenerator.tsx           # Multi-signal executive briefing engine (+ AI / algorithmic fallback)
@@ -97,7 +99,8 @@ export interface SignalProperties {
   id: string;                    // e.g. "module-name:YYYY-MM-DD:S01"
   title: string;                 // Descriptive event headline
   date: string;                  // ISO Date (YYYY-MM-DD)
-  module: string;                // Topic module (derived from id prefix if omitted)
+  module: string;                // Human-readable module name (e.g. "LEO / satellite internet / space connectivity")
+  module_slug?: string;          // Topic slug (e.g., "leo", "haps-uav-connectivity")
   subtheme: string;              // Specific sub-category (e.g., "Launch Manifest", "Ground/wholesale")
   domain: string;                // Technological | Economic | Political | Social | Regulatory | Military | Infrastructure | Environmental
   location_type: string;         // e.g., "Launch Site", "Market", "Regulator Headquarters"
@@ -107,6 +110,8 @@ export interface SignalProperties {
   horizon: 'Now' | '12 months' | '2-3 years' | 'Long-term' | string;
   source_url: string;            // Validated source URL
   status: 'signal' | 'validated' | 'escalated' | 'archived' | string;
+  Details?: string;              // Operational reality & event details
+  Implication?: string;          // Strategic, market, or sovereign security implication
   geom_kind: 'country-centroid' | 'exact' | 'region' | 'none' | string;
   iso3: string;                  // ISO 3166-1 alpha-3 country code
   notes?: string;
@@ -119,8 +124,8 @@ export interface SignalGeometry {
 }
 ```
 
-### Module Extraction Convention
-Signal IDs follow the format `<module-name>:<date>:<identifier>`. Function `extractSignalModule()` splits on the first `:` to dynamically determine module categories without hardcoding.
+### Module Convention
+The `module` property provides a clean, human-readable topic name (e.g. `"HAPS / drones / UAV connectivity"`, `"LEO / satellite internet / space connectivity"`, `"Robotics"`). Function `extractSignalModule()` uses `properties.module` directly, falling back to parsing the ID prefix `<module-slug>:<date>:<identifier>` if omitted.
 
 ---
 
@@ -229,3 +234,9 @@ When modifying this repository, observe the following constraints:
 5. **Type Safety**:
    - Run `npm run lint` (`tsc --noEmit`) to verify TypeScript type compliance before finalizing changes.
    - All domain styles must pass through `getDomainColor()` from `src/types/signal.ts` to guarantee deterministic fallback styling for unexpected custom domains.
+
+6. **AI_ENABLED Configuration**:
+   - Master toggle configured via `AI_ENABLED` in `.env` / `.env.example` / `docker-compose.yml`.
+   - When absent, empty, or false (`AI_ENABLED=false`), the application strictly does **not** render any UI components that rely on external LLM calls (the `OSINT Briefing` navigation button / tab and the `Strategic OSINT Assessment` card in `SignalDossier`).
+   - Server endpoints `/api/ai/briefing` and `/api/ai/dossier` return 403 when `AI_ENABLED` is false.
+

@@ -7,6 +7,7 @@ export interface SignalProperties {
   title: string;
   date: string;
   module: string;
+  module_slug?: string;
   subtheme: string;
   domain: string;
   location_type: string;
@@ -18,6 +19,10 @@ export interface SignalProperties {
   status: 'signal' | 'validated' | 'escalated' | 'archived' | string;
   geom_kind: 'country-centroid' | 'exact' | 'region' | 'none' | string;
   iso3: string;
+  Details?: string;
+  Implication?: string;
+  details?: string;
+  implication?: string;
   notes?: string;
   tags?: string[];
 }
@@ -40,24 +45,23 @@ export interface SignalFeatureCollection {
 }
 
 /**
- * Derives the pre-defined module name from the signal's ID property.
- * The first part before the first ':' represents the module name.
- * Example: 'haps-uav-connectivity:2026-09-21:S20' -> 'haps-uav-connectivity'
+ * Derives the module name from the signal's module property,
+ * falling back to the first part before ':' in the ID property if omitted.
  */
 export function extractSignalModule(
-  signal: SignalFeature | { id?: string; properties?: { id?: string; module?: string } }
+  signal: SignalFeature | { id?: string; properties?: { id?: string; module?: string; module_slug?: string } }
 ): string {
+  if (signal.properties?.module) {
+    return signal.properties.module.trim();
+  }
   const fullId = signal.id || signal.properties?.id || '';
   if (fullId && fullId.includes(':')) {
     return fullId.split(':')[0].trim();
   }
-  if (signal.properties?.module) {
-    return signal.properties.module.trim();
-  }
   return 'general';
 }
 
-export type ViewTab = 'map' | 'registry' | 'matrix' | 'briefing';
+export type ViewTab = 'map' | 'graph' | 'registry' | 'matrix' | 'briefing';
 
 export interface FilterState {
   searchQuery: string;

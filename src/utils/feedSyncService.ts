@@ -1,4 +1,5 @@
 import { SignalFeatureCollection, SignalFeature } from '../types/signal';
+import { GraphData } from '../types/graph';
 
 export type FeedSourceType = 'url' | 'local-file' | 'local-folder' | 'manual';
 export type SyncMode = 'replace' | 'merge';
@@ -72,6 +73,36 @@ export async function fetchGeoJsonFromUrl(url: string): Promise<{ data: SignalFe
   lastContentFingerprint = fingerprint;
 
   return { data: raw as SignalFeatureCollection, changed };
+}
+
+let lastGraphFingerprint: string = '';
+
+// Fetch Graph JSON from an HTTP endpoint / public directory
+export async function fetchGraphFromUrl(url: string = '/data/graph.json'): Promise<{ data: GraphData; changed: boolean }> {
+  const cacheBuster = `_t=${Date.now()}`;
+  const fetchUrl = url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
+
+  const response = await fetch(fetchUrl, {
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const raw = await response.json();
+  if (!raw || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) {
+    throw new Error('Invalid Graph JSON: Expected an object with nodes and edges arrays.');
+  }
+
+  const fingerprint = computeFingerprint(raw);
+  const changed = fingerprint !== lastGraphFingerprint;
+  lastGraphFingerprint = fingerprint;
+
+  return { data: raw as GraphData, changed };
 }
 
 // Check if modern File System Access API is supported

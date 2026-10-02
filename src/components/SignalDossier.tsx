@@ -22,12 +22,15 @@ import {
   AlertTriangle,
   Sparkles,
   RefreshCw,
+  Activity,
+  TrendingUp,
 } from 'lucide-react';
 
 interface SignalDossierProps {
   signal: SignalFeature | null;
   onClose: () => void;
   onFocusMap: (id: string) => void;
+  isAiEnabled?: boolean;
 }
 
 // In-memory client cache to preserve Gemini requests and avoid quota drain
@@ -37,6 +40,7 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
   signal,
   onClose,
   onFocusMap,
+  isAiEnabled = false,
 }) => {
   const [copied, setCopied] = useState(false);
   const [aiAssessment, setAiAssessment] = useState<{
@@ -121,7 +125,9 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
   const hasCoords = !!signal.geometry?.coordinates;
   const lon = hasCoords ? signal.geometry!.coordinates[0] : null;
   const lat = hasCoords ? signal.geometry!.coordinates[1] : null;
-  const derivedModule = extractSignalModule(signal);
+  const activeModule = signal.properties.module || extractSignalModule(signal);
+  const details = signal.properties.Details || signal.properties.details;
+  const implication = signal.properties.Implication || signal.properties.implication;
 
   return (
     <div className="w-full md:w-96 lg:w-[440px] h-full bg-slate-950 border-l border-slate-800/80 flex flex-col z-20 shadow-2xl select-none">
@@ -157,7 +163,7 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
         {/* Prominently Highlighted Intelligence Module Card */}
         <div className="p-3 bg-gradient-to-r from-cyan-950/80 via-slate-900 to-indigo-950/60 border border-cyan-700/80 rounded-xl shadow-lg flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-cyan-950 border border-cyan-600/80 rounded-lg text-cyan-300 shadow-inner">
+            <div className="p-2 bg-cyan-950 border border-cyan-600/80 rounded-lg text-cyan-300 shadow-inner shrink-0">
               <Layers className="w-4 h-4 text-cyan-400" />
             </div>
             <div>
@@ -165,16 +171,24 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
                 <span>Active Module</span>
               </div>
-              <div className="text-sm font-extrabold text-white uppercase tracking-wider font-mono mt-0.5">
-                {derivedModule}
+              <div className="text-sm font-bold text-white tracking-wide font-sans mt-0.5 leading-snug">
+                {activeModule}
               </div>
             </div>
           </div>
-          <div className="text-right">
-            <span className="px-2.5 py-1 text-[10px] font-mono bg-cyan-950/90 border border-cyan-500/70 text-cyan-200 rounded font-semibold tracking-wider uppercase">
-              {derivedModule}
-            </span>
-          </div>
+          {signal.properties.module_slug ? (
+            <div className="text-right shrink-0">
+              <span className="px-2 py-0.5 text-[10px] font-mono bg-cyan-950/90 border border-cyan-500/70 text-cyan-300 rounded font-semibold tracking-wider uppercase">
+                {signal.properties.module_slug}
+              </span>
+            </div>
+          ) : (
+            <div className="text-right shrink-0">
+              <span className="px-2 py-0.5 text-[10px] font-mono bg-cyan-950/90 border border-cyan-500/70 text-cyan-300 rounded font-semibold tracking-wider">
+                {activeModule}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Signal Title & ID */}
@@ -188,13 +202,13 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
           <div className="mt-2 flex items-center gap-2 text-xs text-slate-400 font-mono">
             <span>{signal.properties.date}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-cyan-300 font-medium">Module: {derivedModule}</span>
+            <span className="text-cyan-300 font-medium">Module: {activeModule}</span>
             <span aria-hidden="true">·</span>
             <span>Status: {signal.properties.status}</span>
           </div>
         </div>
 
-        {/* Primary Metadata Grid */}
+        {/* Primary Metadata Grid (Frontmatter Properties) */}
         <div className="grid grid-cols-2 gap-2 p-3 bg-slate-900/60 border border-slate-800/80 rounded-lg font-mono">
           <div>
             <div className="text-[10px] text-slate-500 uppercase tracking-wider">Domain</div>
@@ -233,6 +247,37 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Operational Details & Strategic Implication */}
+        {(details || implication) && (
+          <div className="p-3.5 bg-slate-900/70 border border-slate-800 rounded-xl space-y-3 shadow-sm">
+            {details && (
+              <div>
+                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-semibold mb-1">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Operational Details</span>
+                </div>
+                <p className="text-slate-200 text-xs leading-relaxed font-sans">
+                  {details}
+                </p>
+              </div>
+            )}
+
+            {implication && (
+              <div className={details ? 'pt-2.5 border-t border-slate-800/80' : ''}>
+                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-400 font-semibold mb-1">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Strategic Implication</span>
+                </div>
+                <div className="p-2.5 bg-amber-950/20 border border-amber-800/40 rounded-lg">
+                  <p className="text-amber-200/90 text-xs leading-relaxed font-sans font-medium">
+                    {implication}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Geospatial Intelligence & Coordinates */}
         <div className="p-3 bg-slate-900/60 border border-slate-800/80 rounded-lg space-y-2">
@@ -284,117 +329,119 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
         </div>
 
         {/* Strategic Analysis & Implications (Live AI / On-Demand) */}
-        <div className="p-3.5 bg-slate-900/80 border border-slate-800 rounded-lg space-y-3">
-          <div className="flex items-center justify-between text-xs pb-1 border-b border-slate-800/80">
-            <div className="font-semibold text-slate-200 tracking-wide flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Strategic OSINT Assessment</span>
-            </div>
-            {isLoadingAi ? (
-              <span className="flex items-center gap-1 text-[10px] font-mono text-cyan-400">
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                <span>Generating...</span>
-              </span>
-            ) : isAiSource ? (
-              <span className="flex items-center gap-1 text-[10px] font-mono text-cyan-300 bg-cyan-950/80 border border-cyan-800/80 px-1.5 py-0.5 rounded">
-                <Sparkles className="w-2.5 h-2.5 text-cyan-400" />
-                <span>Gemini 3.8 Flash</span>
-              </span>
-            ) : (
-              <span className="text-[10px] font-mono text-slate-500">
-                On-Demand
-              </span>
-            )}
-          </div>
-
-          {aiNotice && (
-            <div className="p-2 bg-slate-950 border border-cyan-900/60 text-cyan-300 text-[11px] font-mono rounded">
-              {aiNotice}
-            </div>
-          )}
-
-          {isLoadingAi ? (
-            <div className="py-4 space-y-2 animate-pulse">
-              <div className="h-2.5 bg-slate-800 rounded w-3/4"></div>
-              <div className="h-2 bg-slate-800/60 rounded w-full"></div>
-              <div className="h-2 bg-slate-800/60 rounded w-5/6"></div>
-              <div className="h-2 bg-slate-800/60 rounded w-2/3"></div>
-            </div>
-          ) : isAiSource && aiAssessment ? (
-            <div className="space-y-3">
-              <div>
-                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
-                  Situation Summary
-                </div>
-                <p className="mt-1 text-slate-300 leading-relaxed text-xs">
-                  {aiAssessment.situation_summary}
-                </p>
+        {isAiEnabled && (
+          <div className="p-3.5 bg-slate-900/80 border border-slate-800 rounded-lg space-y-3">
+            <div className="flex items-center justify-between text-xs pb-1 border-b border-slate-800/80">
+              <div className="font-semibold text-slate-200 tracking-wide flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Strategic OSINT Assessment</span>
               </div>
+              {isLoadingAi ? (
+                <span className="flex items-center gap-1 text-[10px] font-mono text-cyan-400">
+                  <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                  <span>Generating...</span>
+                </span>
+              ) : isAiSource ? (
+                <span className="flex items-center gap-1 text-[10px] font-mono text-cyan-300 bg-cyan-950/80 border border-cyan-800/80 px-1.5 py-0.5 rounded">
+                  <Sparkles className="w-2.5 h-2.5 text-cyan-400" />
+                  <span>Gemini 3.8 Flash</span>
+                </span>
+              ) : (
+                <span className="text-[10px] font-mono text-slate-500">
+                  On-Demand
+                </span>
+              )}
+            </div>
 
-              {aiAssessment.strategic_implications && (
+            {aiNotice && (
+              <div className="p-2 bg-slate-950 border border-cyan-900/60 text-cyan-300 text-[11px] font-mono rounded">
+                {aiNotice}
+              </div>
+            )}
+
+            {isLoadingAi ? (
+              <div className="py-4 space-y-2 animate-pulse">
+                <div className="h-2.5 bg-slate-800 rounded w-3/4"></div>
+                <div className="h-2 bg-slate-800/60 rounded w-full"></div>
+                <div className="h-2 bg-slate-800/60 rounded w-5/6"></div>
+                <div className="h-2 bg-slate-800/60 rounded w-2/3"></div>
+              </div>
+            ) : isAiSource && aiAssessment ? (
+              <div className="space-y-3">
                 <div>
                   <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
-                    Strategic Implications
+                    Situation Summary
                   </div>
                   <p className="mt-1 text-slate-300 leading-relaxed text-xs">
-                    {aiAssessment.strategic_implications}
+                    {aiAssessment.situation_summary}
                   </p>
                 </div>
-              )}
 
-              {aiAssessment.adversary_dynamics && (
-                <div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
-                    Adversary & Competitor Moves
+                {aiAssessment.strategic_implications && (
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
+                      Strategic Implications
+                    </div>
+                    <p className="mt-1 text-slate-300 leading-relaxed text-xs">
+                      {aiAssessment.strategic_implications}
+                    </p>
                   </div>
-                  <p className="mt-1 text-slate-300 leading-relaxed text-xs">
-                    {aiAssessment.adversary_dynamics}
-                  </p>
-                </div>
-              )}
+                )}
 
-              {aiAssessment.monitoring_indicators && aiAssessment.monitoring_indicators.length > 0 && (
-                <div className="pt-2 border-t border-slate-800/80">
-                  <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">
-                    Key Indicators to Monitor
+                {aiAssessment.adversary_dynamics && (
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
+                      Adversary & Competitor Moves
+                    </div>
+                    <p className="mt-1 text-slate-300 leading-relaxed text-xs">
+                      {aiAssessment.adversary_dynamics}
+                    </p>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-slate-300 text-[11px] leading-relaxed">
-                    {aiAssessment.monitoring_indicators.map((ind, i) => (
-                      <li key={i}>{ind}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                )}
 
-              <div className="pt-1 flex justify-end">
+                {aiAssessment.monitoring_indicators && aiAssessment.monitoring_indicators.length > 0 && (
+                  <div className="pt-2 border-t border-slate-800/80">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">
+                      Key Indicators to Monitor
+                    </div>
+                    <ul className="list-disc list-inside space-y-1 text-slate-300 text-[11px] leading-relaxed">
+                      {aiAssessment.monitoring_indicators.map((ind, i) => (
+                        <li key={i}>{ind}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleEnhanceWithAI}
+                    className="text-[10px] font-mono text-cyan-400 hover:text-cyan-200 flex items-center gap-1 transition-colors cursor-pointer"
+                    title="Re-run AI tactical assessment"
+                  >
+                    <RefreshCw className="w-2.5 h-2.5" />
+                    <span>Re-analyze</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="py-2.5 space-y-3 text-center">
+                <p className="text-xs text-slate-400 font-sans leading-relaxed">
+                  No assessment generated for this signal yet.
+                </p>
                 <button
                   type="button"
                   onClick={handleEnhanceWithAI}
-                  className="text-[10px] font-mono text-cyan-400 hover:text-cyan-200 flex items-center gap-1 transition-colors cursor-pointer"
-                  title="Re-run AI tactical assessment"
+                  className="w-full py-2.5 px-4 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold font-mono text-xs rounded-md transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                  title="Create strategic OSINT assessment for this signal"
                 >
-                  <RefreshCw className="w-2.5 h-2.5" />
-                  <span>Re-analyze</span>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Create Assessment</span>
                 </button>
               </div>
-            </div>
-          ) : (
-            <div className="py-2.5 space-y-3 text-center">
-              <p className="text-xs text-slate-400 font-sans leading-relaxed">
-                No assessment generated for this signal yet.
-              </p>
-              <button
-                type="button"
-                onClick={handleEnhanceWithAI}
-                className="w-full py-2.5 px-4 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold font-mono text-xs rounded-md transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
-                title="Create strategic OSINT assessment for this signal"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Create Assessment</span>
-              </button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         {/* Verified Primary Source Link */}
         <div className="pt-1">

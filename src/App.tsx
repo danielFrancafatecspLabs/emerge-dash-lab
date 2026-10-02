@@ -19,7 +19,9 @@ import { SignalRegistryTable } from './components/SignalRegistryTable';
 import { DataIngestModal } from './components/DataIngestModal';
 import { AwaitingGeolocationModal } from './components/AwaitingGeolocationModal';
 import { MapErrorBoundary } from './components/MapErrorBoundary';
-import { SyncMode, setContentFingerprint } from './utils/feedSyncService';
+import { KnowledgeGraphView } from './components/KnowledgeGraphView';
+import { GraphData, deriveGraphFromSignals } from './types/graph';
+import { SyncMode, setContentFingerprint, fetchGraphFromUrl } from './utils/feedSyncService';
 
 export default function App() {
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
@@ -58,6 +60,30 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<ViewTab>('map');
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(true);
 
+  // Master toggle for AI features (synced with build env & /api/health)
+  const [isAiEnabled, setIsAiEnabled] = useState<boolean>(() => {
+    return import.meta.env.VITE_AI_ENABLED === 'true';
+  });
+
+  // Query server /api/health to confirm live AI status
+  React.useEffect(() => {
+    fetch('/api/health')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.aiEnabled === 'boolean') {
+          setIsAiEnabled(data.aiEnabled);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Redirect away from disabled tabs (Knowledge Graph or briefing when AI is disabled)
+  React.useEffect(() => {
+    if (currentTab === 'graph' || (!isAiEnabled && currentTab === 'briefing')) {
+      setCurrentTab('map');
+    }
+  }, [isAiEnabled, currentTab]);
+
   // Modals state
   const [isDataModalOpen, setIsDataModalOpen] = useState<boolean>(false);
   const [isAwaitingModalOpen, setIsAwaitingModalOpen] = useState<boolean>(false);
@@ -92,6 +118,37 @@ export default function App() {
           // Fallback silently to default in-memory GeoJSON
         });
     }
+  }, []);
+
+  // Knowledge Graph Data State
+  const [graphData, setGraphData] = useState<GraphData>(() => {
+    try {
+      const stored = localStorage.getItem('aegis_user_graph_v1');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges) && parsed.nodes.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {}
+    return deriveGraphFromSignals(INITIAL_SIGNALS_GEOJSON.features);
+  });
+
+  // Auto-load /data/graph.json on startup
+  React.useEffect(() => {
+    fetchGraphFromUrl('/data/graph.json')
+      .then(({ data }) => {
+        if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
+          setGraphData(data);
+          try {
+            localStorage.setItem('aegis_user_graph_v1', JSON.stringify(data));
+          } catch {}
+        }
+      })
+      .catch(() => {
+        // Fallback: derive graph from currently loaded signals
+        setGraphData(deriveGraphFromSignals(geoJson.features));
+      });
   }, []);
 
   // Derive unique module names from the GeoJSON signal IDs (first part before ':')
@@ -152,17 +209,26 @@ export default function App() {
           properties.id.toLowerCase().includes(query) ||
           properties.location.toLowerCase().includes(query) ||
           (properties.module && properties.module.toLowerCase().includes(query)) ||
+          (properties.module_slug && properties.module_slug.toLowerCase().includes(query)) ||
           (properties.subtheme && properties.subtheme.toLowerCase().includes(query)) ||
+          (properties.Details && properties.Details.toLowerCase().includes(query)) ||
+          (properties.details && properties.details.toLowerCase().includes(query)) ||
+          (properties.Implication && properties.Implication.toLowerCase().includes(query)) ||
+          (properties.implication && properties.implication.toLowerCase().includes(query)) ||
           properties.domain.toLowerCase().includes(query) ||
           properties.source_url.toLowerCase().includes(query);
 
         if (!matchesQuery) return false;
       }
 
-      // Module filter (derived from signal ID prefix before ':')
+      // Module filter (matches human-readable module, module_slug, or extracted module)
       if (filters.modules.length > 0) {
         const signalModule = extractSignalModule(feature);
-        if (!filters.modules.includes(signalModule)) {
+        const matchesModule =
+          filters.modules.includes(signalModule) ||
+          (properties.module && filters.modules.includes(properties.module)) ||
+          (properties.module_slug && filters.modules.includes(properties.module_slug));
+        if (!matchesModule) {
           return false;
         }
       }
@@ -241,6 +307,13 @@ export default function App() {
       localStorage.setItem('aegis_dataset_source', sourceLabel);
     } catch {}
 
+    // Update graph data to match imported signals
+    const derivedGraph = deriveGraphFromSignals(imported.features);
+    setGraphData(derivedGraph);
+    try {
+      localStorage.setItem('aegis_user_graph_v1', JSON.stringify(derivedGraph));
+    } catch {}
+
     // Update fingerprint so background sync doesn't overwrite
     setContentFingerprint(imported);
 
@@ -276,6 +349,7 @@ export default function App() {
     try {
       localStorage.removeItem('aegis_user_signals_v1');
       localStorage.removeItem('aegis_dataset_source');
+      localStorage.removeItem('aegis_user_graph_v1');
     } catch {}
     setGeoJson(INITIAL_SIGNALS_GEOJSON);
     setIsManualUploadActive(false);
@@ -283,6 +357,25 @@ export default function App() {
     setContentFingerprint(INITIAL_SIGNALS_GEOJSON);
     setSelectedSignalId(INITIAL_SIGNALS_GEOJSON.features[0]?.id || null);
 
+    fetchGraphFromUrl('/data/graph.json')
+      .then(({ data }) => setGraphData(data))
+      .catch(() => setGraphData(deriveGraphFromSignals(INITIAL_SIGNALS_GEOJSON.features)));
+
+    setFilters({
+      searchQuery: '',
+      modules: [],
+      domains: [],
+      horizons: [],
+      relevanceLevels: [],
+      confidenceLevels: [],
+      locationTypes: [],
+      geoStatus: 'all',
+      startDate: '',
+      endDate: '',
+    });
+  };
+
+  const handleResetFilters = () => {
     setFilters({
       searchQuery: '',
       modules: [],
@@ -328,6 +421,8 @@ export default function App() {
       'confidence',
       'stakeholder_relevance',
       'horizon',
+      'details',
+      'implication',
       'status',
       'geom_kind',
       'iso3',
@@ -348,6 +443,8 @@ export default function App() {
       `"${s.properties.confidence}"`,
       `"${s.properties.stakeholder_relevance}"`,
       `"${s.properties.horizon}"`,
+      `"${(s.properties.Details || s.properties.details || '').replace(/"/g, '""')}"`,
+      `"${(s.properties.Implication || s.properties.implication || '').replace(/"/g, '""')}"`,
       `"${s.properties.status}"`,
       `"${s.properties.geom_kind}"`,
       `"${s.properties.iso3}"`,
@@ -374,6 +471,7 @@ export default function App() {
         onTabChange={setCurrentTab}
         onOpenDataModal={() => setIsDataModalOpen(true)}
         onUploadGeoJSON={handleImportGeoJSON}
+        isAiEnabled={isAiEnabled}
       />
 
       {/* 2. Live Shared Feed & Directory Sync Toolbar */}
@@ -448,10 +546,36 @@ export default function App() {
                 signal={selectedSignal}
                 onClose={() => setIsDossierOpen(false)}
                 onFocusMap={handleFocusMap}
+                isAiEnabled={isAiEnabled}
               />
             )}
           </div>
         )}
+
+        {/* Knowledge Graph disabled for now
+        {currentTab === 'graph' && (
+          <div className="flex-1 flex h-full overflow-hidden">
+            <KnowledgeGraphView
+              graphData={graphData}
+              signals={filteredSignals}
+              selectedSignalId={selectedSignalId}
+              onSelectSignal={handleSelectSignal}
+              onFocusMap={handleFocusMap}
+              filters={filters}
+              onResetFilters={handleResetFilters}
+            />
+
+            {isDossierOpen && selectedSignal && (
+              <SignalDossier
+                signal={selectedSignal}
+                onClose={() => setIsDossierOpen(false)}
+                onFocusMap={handleFocusMap}
+                isAiEnabled={isAiEnabled}
+              />
+            )}
+          </div>
+        )}
+        */}
 
         {currentTab === 'registry' && (
           <div className="flex-1 flex h-full overflow-hidden">
@@ -471,6 +595,7 @@ export default function App() {
                 signal={selectedSignal}
                 onClose={() => setIsDossierOpen(false)}
                 onFocusMap={handleFocusMap}
+                isAiEnabled={isAiEnabled}
               />
             )}
           </div>
@@ -490,12 +615,13 @@ export default function App() {
                 signal={selectedSignal}
                 onClose={() => setIsDossierOpen(false)}
                 onFocusMap={handleFocusMap}
+                isAiEnabled={isAiEnabled}
               />
             )}
           </div>
         )}
 
-        {currentTab === 'briefing' && (
+        {isAiEnabled && currentTab === 'briefing' && (
           <div className="flex-1 flex h-full overflow-hidden">
             <BriefingGenerator
               signals={activeFilterCount > 0 ? filteredSignals : geoJson.features}
@@ -507,6 +633,7 @@ export default function App() {
                 signal={selectedSignal}
                 onClose={() => setIsDossierOpen(false)}
                 onFocusMap={handleFocusMap}
+                isAiEnabled={isAiEnabled}
               />
             )}
           </div>

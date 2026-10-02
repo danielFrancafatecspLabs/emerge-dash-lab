@@ -7,6 +7,7 @@ interface HeaderProps {
   onTabChange: (tab: ViewTab) => void;
   onOpenDataModal: () => void;
   onUploadGeoJSON?: (collection: SignalFeatureCollection, fileName?: string) => void;
+  isAiEnabled?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -14,6 +15,7 @@ export const Header: React.FC<HeaderProps> = ({
   onTabChange,
   onOpenDataModal,
   onUploadGeoJSON,
+  isAiEnabled = false,
 }) => {
   const handleDirectFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,6 +66,18 @@ export const Header: React.FC<HeaderProps> = ({
         >
           Tactical View
         </button>
+        {/* Knowledge Graph disabled for now
+        <button
+          onClick={() => onTabChange('graph')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+            currentTab === 'graph'
+              ? 'bg-slate-800 text-cyan-300 shadow-sm border border-slate-700/60'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+          }`}
+        >
+          Knowledge Graph
+        </button>
+        */}
         <button
           onClick={() => onTabChange('registry')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
@@ -84,16 +98,18 @@ export const Header: React.FC<HeaderProps> = ({
         >
           Impact Matrix
         </button>
-        <button
-          onClick={() => onTabChange('briefing')}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-            currentTab === 'briefing'
-              ? 'bg-slate-800 text-cyan-300 shadow-sm border border-slate-700/60'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-          }`}
-        >
-          OSINT Briefing
-        </button>
+        {isAiEnabled && (
+          <button
+            onClick={() => onTabChange('briefing')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              currentTab === 'briefing'
+                ? 'bg-slate-800 text-cyan-300 shadow-sm border border-slate-700/60'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+            }`}
+          >
+            OSINT Briefing
+          </button>
+        )}
       </nav>
 
       {/* Zone 3: Primary Actions */}

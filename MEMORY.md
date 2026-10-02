@@ -35,6 +35,7 @@
 
 ## UI Views & Navigation
 - **Tactical Map (`TacticalMap.tsx`)**: Leaflet-based interactive global map with custom SVG domain markers, coverage footprint circles, dark/satellite/positron basemaps.
+- **Knowledge Graph (`KnowledgeGraphView.tsx`)**: *(Disabled for now)* Interactive 2D Canvas force-directed network graph visualizing relationships between signals, modules, domains, subthemes, orgs, places, location types, and watches (based on `/data/graph.json`).
 - **Registry Table (`SignalRegistryTable.tsx`)**: Spreadsheet-like registry with sorting, filtering, and export.
 - **Impact Matrix (`ImpactMatrix.tsx`)**: Strategic 2D grid distributing signals by domain and strategic horizon.
 - **Executive Briefing (`BriefingGenerator.tsx` & `FormattedBriefingReport.tsx`)**: AI or rule-based intelligence briefing synthesis with copy and markdown download.
@@ -52,3 +53,4 @@
 4. **Domain Styling**: Always use `getDomainColor(domain)` from `src/types/signal.ts` for styling badges/markers to handle unexpected or custom domain tags cleanly.
 5. **Docker Setup**: `docker-compose.yml` expects `Dockerfile`. `Dockerfile` has been created from `Dockerfile.txt`.
 6. **Docker NPM Resolution**: `package.json` specifies `"esbuild": "^0.28.0"` to align with `vite@8.3.x`'s peer dependency requirement, and `Dockerfile` runs `npm install --legacy-peer-deps` to avoid strict ERESOLVE failures during container image builds.
+7. **Signal Schema v2**: Signals feature human-readable `module` names (e.g. `"LEO / satellite internet / space connectivity"`), `module_slug`, and dedicated `Details` (operational event reality) and `Implication` (strategic takeaway) properties, prominently integrated into `SignalDossier`, `server.ts` AI prompts, and full-text search.
