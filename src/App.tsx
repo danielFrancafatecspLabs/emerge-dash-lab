@@ -4,7 +4,15 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { SignalFeature, SignalFeatureCollection, ViewTab, FilterState, extractSignalModule } from './types/signal';
+import {
+  SignalFeature,
+  SignalFeatureCollection,
+  ViewTab,
+  FilterState,
+  extractSignalModule,
+  getSignalPlotCoordinates,
+  getSignalTruthCoordinates,
+} from './types/signal';
 import { INITIAL_SIGNALS_GEOJSON } from './data/defaultSignals';
 import { Header } from './components/Header';
 import { FeedSyncToolbar } from './components/FeedSyncToolbar';
@@ -257,10 +265,12 @@ export default function App() {
       }
 
       // Geo status filter
-      if (filters.geoStatus === 'geocoded' && !geometry?.coordinates) {
+      const plotCoords = getSignalPlotCoordinates(feature);
+      const isPlottable = plotCoords !== null && properties.geom_kind !== 'none';
+      if (filters.geoStatus === 'geocoded' && !isPlottable) {
         return false;
       }
-      if (filters.geoStatus === 'unmapped' && geometry?.coordinates) {
+      if (filters.geoStatus === 'unmapped' && isPlottable) {
         return false;
       }
       if (filters.geoStatus === 'country-centroid' && properties.geom_kind !== 'country-centroid') {
@@ -277,9 +287,11 @@ export default function App() {
     return geoJson.features.find((f) => f.id === selectedSignalId) || null;
   }, [geoJson, selectedSignalId]);
 
-  // Unmapped signals in the dataset
+  // Unmapped signals in the dataset (missing coordinates or geom_kind: "none")
   const unmappedSignals = useMemo(() => {
-    return geoJson.features.filter((f) => !f.geometry?.coordinates);
+    return geoJson.features.filter(
+      (f) => getSignalPlotCoordinates(f) === null || f.properties.geom_kind === 'none'
+    );
   }, [geoJson]);
 
   // Handlers
@@ -426,32 +438,42 @@ export default function App() {
       'status',
       'geom_kind',
       'iso3',
-      'longitude',
-      'latitude',
+      'truth_longitude',
+      'truth_latitude',
+      'display_longitude',
+      'display_latitude',
+      'jitter',
       'source_url',
     ];
 
-    const rows = filteredSignals.map((s) => [
-      `"${s.properties.id}"`,
-      `"${s.properties.title.replace(/"/g, '""')}"`,
-      `"${s.properties.date}"`,
-      `"${s.properties.module}"`,
-      `"${s.properties.domain}"`,
-      `"${s.properties.subtheme || ''}"`,
-      `"${s.properties.location.replace(/"/g, '""')}"`,
-      `"${s.properties.location_type}"`,
-      `"${s.properties.confidence}"`,
-      `"${s.properties.stakeholder_relevance}"`,
-      `"${s.properties.horizon}"`,
-      `"${(s.properties.Details || s.properties.details || '').replace(/"/g, '""')}"`,
-      `"${(s.properties.Implication || s.properties.implication || '').replace(/"/g, '""')}"`,
-      `"${s.properties.status}"`,
-      `"${s.properties.geom_kind}"`,
-      `"${s.properties.iso3}"`,
-      s.geometry ? s.geometry.coordinates[0] : '',
-      s.geometry ? s.geometry.coordinates[1] : '',
-      `"${s.properties.source_url}"`,
-    ]);
+    const rows = filteredSignals.map((s) => {
+      const truth = getSignalTruthCoordinates(s);
+      const plot = getSignalPlotCoordinates(s);
+      return [
+        `"${s.properties.id}"`,
+        `"${s.properties.title.replace(/"/g, '""')}"`,
+        `"${s.properties.date}"`,
+        `"${s.properties.module}"`,
+        `"${s.properties.domain}"`,
+        `"${s.properties.subtheme || ''}"`,
+        `"${s.properties.location.replace(/"/g, '""')}"`,
+        `"${s.properties.location_type}"`,
+        `"${s.properties.confidence}"`,
+        `"${s.properties.stakeholder_relevance}"`,
+        `"${s.properties.horizon}"`,
+        `"${(s.properties.Details || s.properties.details || '').replace(/"/g, '""')}"`,
+        `"${(s.properties.Implication || s.properties.implication || '').replace(/"/g, '""')}"`,
+        `"${s.properties.status}"`,
+        `"${s.properties.geom_kind}"`,
+        `"${s.properties.iso3}"`,
+        truth ? truth[0] : '',
+        truth ? truth[1] : '',
+        plot ? plot[0] : '',
+        plot ? plot[1] : '',
+        s.properties.jitter ? 'true' : 'false',
+        `"${s.properties.source_url}"`,
+      ];
+    });
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

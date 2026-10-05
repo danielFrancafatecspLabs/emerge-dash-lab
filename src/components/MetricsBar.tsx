@@ -1,5 +1,5 @@
 import React from 'react';
-import { SignalFeature } from '../types/signal';
+import { SignalFeature, getSignalPlotCoordinates } from '../types/signal';
 
 interface MetricsBarProps {
   signals: SignalFeature[];
@@ -14,8 +14,8 @@ export const MetricsBar: React.FC<MetricsBarProps> = ({
   filteredCount,
   onOpenUnmappedModal,
 }) => {
-  const geocodedCount = signals.filter((s) => s.geometry?.coordinates).length;
-  const unmappedCount = signals.filter((s) => !s.geometry?.coordinates).length;
+  const geocodedCount = signals.filter((s) => getSignalPlotCoordinates(s) !== null).length;
+  const unmappedCount = signals.filter((s) => getSignalPlotCoordinates(s) === null).length;
   const highRelevanceCount = signals.filter((s) => s.properties.stakeholder_relevance === 'High').length;
   const immediateHorizonCount = signals.filter((s) => s.properties.horizon === 'Now').length;
 

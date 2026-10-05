@@ -6,6 +6,8 @@ import {
   RELEVANCE_COLORS,
   CONFIDENCE_COLORS,
   extractSignalModule,
+  getSignalTruthCoordinates,
+  getSignalPlotCoordinates,
 } from '../types/signal';
 import { ExternalLink, Compass, ArrowUpDown, MapPin, Download } from 'lucide-react';
 
@@ -183,7 +185,9 @@ export const SignalRegistryTable: React.FC<SignalRegistryTableProps> = ({
               ) : (
                 paginatedSignals.map((signal) => {
                   const isSelected = signal.id === selectedSignalId;
-                  const hasCoords = !!signal.geometry?.coordinates;
+                  const truthCoords = getSignalTruthCoordinates(signal);
+                  const plotCoords = getSignalPlotCoordinates(signal);
+                  const hasCoords = plotCoords !== null && signal.properties.geom_kind !== 'none';
                   const domainStyle = getDomainColor(signal.properties.domain);
 
                   return (
@@ -225,10 +229,22 @@ export const SignalRegistryTable: React.FC<SignalRegistryTableProps> = ({
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px]">
                         <div className="text-slate-300 truncate max-w-[180px]">{signal.properties.location}</div>
-                        <div className="text-[10px] text-slate-500 tabular-nums">
-                          {hasCoords
-                            ? `[${signal.geometry!.coordinates[0].toFixed(2)}, ${signal.geometry!.coordinates[1].toFixed(2)}]`
-                            : 'Unmapped'}
+                        <div className="text-[10px] text-slate-500 tabular-nums flex items-center gap-1 mt-0.5">
+                          {hasCoords && truthCoords ? (
+                            <>
+                              <span>[{truthCoords[0].toFixed(2)}, {truthCoords[1].toFixed(2)}]</span>
+                              <span className="px-1 py-0.2 rounded bg-slate-800 text-[9px] text-slate-400 border border-slate-700/60">
+                                {signal.properties.geom_kind || 'locality'}
+                              </span>
+                              {signal.properties.jitter && (
+                                <span className="text-[9px] text-cyan-400" title="Marker is offset from country or city centre to avoid stacking">
+                                  offset
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-amber-400/80">No marker ({signal.properties.geom_kind || 'none'})</span>
+                          )}
                         </div>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">

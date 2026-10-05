@@ -199,7 +199,10 @@ async function startServer() {
         domain: s.properties?.domain,
         subtheme: s.properties?.subtheme,
         location: s.properties?.location,
-        coordinates: s.geometry?.coordinates || null,
+        location_type: s.properties?.location_type,
+        geom_kind: s.properties?.geom_kind,
+        coordinates: s.properties?.truth_coordinates || s.geometry?.coordinates || null,
+        jitter: Boolean(s.properties?.jitter),
         horizon: s.properties?.horizon,
         confidence: s.properties?.confidence,
         details: s.properties?.Details || s.properties?.details || undefined,
@@ -313,8 +316,8 @@ Maintain an objective, analytical, authoritative intelligence posture (IC direct
 - **Date:** ${p.date}
 - **Module:** ${p.module || 'N/A'}
 - **Domain:** ${p.domain} (Subtheme: ${p.subtheme})
-- **Location:** ${p.location} (Type: ${p.location_type}, ISO3: ${p.iso3 || 'N/A'})
-- **Coordinates:** ${geom ? `Lon: ${geom.coordinates[0]}, Lat: ${geom.coordinates[1]}` : 'Awaiting Geolocation'}
+- **Location:** ${p.location} (Type: ${p.location_type}, Geom Kind: ${p.geom_kind || 'locality'}, ISO3: ${p.iso3 || 'N/A'}${p.jitter ? ', Marker is offset from country or city centre' : ''})
+- **Truth Coordinates:** ${p.truth_coordinates || geom?.coordinates ? `Lon: ${(p.truth_coordinates || geom.coordinates)[0]}, Lat: ${(p.truth_coordinates || geom.coordinates)[1]}` : 'Awaiting Geolocation / No marker'}
 - **Stakeholder Relevance:** ${p.stakeholder_relevance}
 - **Strategic Horizon:** ${p.horizon}
 - **Confidence Rating:** ${p.confidence}

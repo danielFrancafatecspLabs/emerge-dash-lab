@@ -1,5 +1,5 @@
 import React from 'react';
-import { SignalFeature, DOMAIN_COLORS, getDomainColor, RELEVANCE_COLORS } from '../types/signal';
+import { SignalFeature, DOMAIN_COLORS, getDomainColor, RELEVANCE_COLORS, getSignalPlotCoordinates } from '../types/signal';
 import { Compass, ExternalLink, ShieldAlert, Sparkles, MapPin } from 'lucide-react';
 
 interface ImpactMatrixProps {
@@ -140,10 +140,10 @@ export const ImpactMatrix: React.FC<ImpactMatrixProps> = ({
                                 </span>
 
                                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                  {signal.geometry?.coordinates && (
+                                  {getSignalPlotCoordinates(signal) !== null && (
                                     <button
                                       onClick={() => onFocusMap(signal.id)}
-                                      className="text-slate-400 hover:text-cyan-300 transition-colors"
+                                      className="text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
                                       title="View on Map"
                                     >
                                       <Compass className="w-3.5 h-3.5" />

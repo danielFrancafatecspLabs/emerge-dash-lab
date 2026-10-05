@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
-import { SignalFeature, DOMAIN_COLORS, getDomainColor } from '../types/signal';
+import {
+  SignalFeature,
+  DOMAIN_COLORS,
+  getDomainColor,
+  getSignalPlotCoordinates,
+  getSignalTruthCoordinates,
+} from '../types/signal';
 import { Layers, Crosshair, Radio, Eye, MapPin, ExternalLink, ShieldAlert, Sparkles } from 'lucide-react';
 
 interface TacticalMapProps {
@@ -141,35 +147,54 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     markersGroup.clearLayers();
     footprintsGroup.clearLayers();
 
-    // Filter features that have valid point coordinates
-    const validFeatures = signals.filter(
-      (f) => f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length === 2
-    );
+    // Filter features that have valid plot coordinates according to the plot position algorithm:
+    // - If properties.display_coordinates exists and is a [lon, lat] pair, plot that (preferred over other)
+    // - Else if geometry is a Point, plot geometry.coordinates.
+    // - Else skip the marker (geom_kind "none": Worldwide or no resolved country).
+    interface PlottableSignal {
+      feature: SignalFeature;
+      plotCoords: [number, number]; // [lon, lat]
+      truthCoords: [number, number] | null; // [lon, lat]
+    }
 
-    if (validFeatures.length === 0) return;
+    const plottableSignals: PlottableSignal[] = [];
 
-    // Group features by exact coordinates to handle overlapping pins (e.g. S02, S03, S04 at US centroid)
-    const coordGroups = new Map<string, SignalFeature[]>();
-    validFeatures.forEach((feature) => {
-      const key = `${feature.geometry!.coordinates[0].toFixed(3)},${feature.geometry!.coordinates[1].toFixed(3)}`;
+    signals.forEach((feature) => {
+      const plotCoords = getSignalPlotCoordinates(feature);
+      if (plotCoords) {
+        plottableSignals.push({
+          feature,
+          plotCoords,
+          truthCoords: getSignalTruthCoordinates(feature),
+        });
+      }
+    });
+
+    if (plottableSignals.length === 0) return;
+
+    // Group features by exact plot coordinates to handle any remaining coincident points
+    const coordGroups = new Map<string, PlottableSignal[]>();
+    plottableSignals.forEach((item) => {
+      const key = `${item.plotCoords[0].toFixed(4)},${item.plotCoords[1].toFixed(4)}`;
       const existing = coordGroups.get(key) || [];
-      existing.push(feature);
+      existing.push(item);
       coordGroups.set(key, existing);
     });
 
     const bounds = L.latLngBounds([]);
 
-    coordGroups.forEach((groupFeatures) => {
-      const count = groupFeatures.length;
-      const baseLng = groupFeatures[0].geometry!.coordinates[0];
-      const baseLat = groupFeatures[0].geometry!.coordinates[1];
+    coordGroups.forEach((groupItems) => {
+      const count = groupItems.length;
+      const baseLng = groupItems[0].plotCoords[0];
+      const baseLat = groupItems[0].plotCoords[1];
 
-      groupFeatures.forEach((feature, idx) => {
+      groupItems.forEach((item, idx) => {
+        const { feature } = item;
         let displayLat = baseLat;
         let displayLng = baseLng;
 
-        // Radial offset dispersal if multiple signals share the exact coordinate
-        if (count > 1 && disperseOverlaps) {
+        // Radial offset dispersal if multiple unjittered signals still share the exact coordinate
+        if (count > 1 && disperseOverlaps && !feature.properties.jitter) {
           const angle = (2 * Math.PI * idx) / count;
           const offsetRadius = 0.75; // degree offset
           displayLat = baseLat + offsetRadius * Math.sin(angle);
@@ -183,6 +208,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         const domainColor = getDomainColor(feature.properties.domain).hex;
         const relevance = feature.properties.stakeholder_relevance;
         const isHighRelevance = relevance === 'High';
+        const isJittered = Boolean(feature.properties.jitter);
 
         // Tactical Popup Content
         const popupContent = document.createElement('div');
@@ -195,8 +221,25 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           <div class="font-semibold text-slate-100 mt-2 text-sm leading-snug">
             ${feature.properties.title}
           </div>
-          <div class="mt-2 text-slate-400 text-xs">
-            <span>${feature.properties.location}</span>
+          <div class="mt-2 text-slate-300 text-xs">
+            <span class="font-medium">${feature.properties.location}</span>
+            ${
+              isJittered
+                ? `<div class="mt-1 text-[10px] font-mono text-cyan-400/90 flex items-center gap-1">
+                     <span>* Marker is offset from country/city centre</span>
+                   </div>`
+                : ''
+            }
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-[10px] font-mono">
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700/80 text-cyan-300">
+              ${feature.properties.geom_kind || 'locality'}
+            </span>
+            ${
+              feature.properties.location_type
+                ? `<span class="text-slate-400">· ${feature.properties.location_type}</span>`
+                : ''
+            }
           </div>
           <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
             <span class="font-mono text-slate-400">${feature.properties.domain} · ${feature.properties.horizon}</span>
@@ -213,7 +256,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         `;
 
         const isCanvas =
-          renderMode === 'canvas' || (renderMode === 'auto' && validFeatures.length >= 150);
+          renderMode === 'canvas' || (renderMode === 'auto' && plottableSignals.length >= 150);
 
         if (isCanvas) {
           const circle = L.circleMarker(latLng, {
@@ -308,7 +351,9 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
             const footprintRadiusMeters =
               feature.properties.location_type === 'Launch/test site' ? 450000 : 750000;
 
-            const circle = L.circle(L.latLng(baseLat, baseLng), {
+            // Anchor physical footprint ring to truth coordinates (never offset jitter)
+            const anchorCoords = item.truthCoords || item.plotCoords;
+            const circle = L.circle(L.latLng(anchorCoords[1], anchorCoords[0]), {
               radius: footprintRadiusMeters,
               color: domainColor,
               weight: 1,
@@ -327,9 +372,10 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     // If a signal is selected, center map on it
     if (selectedSignalId) {
       const selectedFeature = signals.find((s) => s.id === selectedSignalId);
-      if (selectedFeature?.geometry?.coordinates) {
+      const plotCoords = selectedFeature ? getSignalPlotCoordinates(selectedFeature) : null;
+      if (plotCoords) {
         map.flyTo(
-          [selectedFeature.geometry.coordinates[1], selectedFeature.geometry.coordinates[0]],
+          [plotCoords[1], plotCoords[0]],
           Math.max(map.getZoom(), 5),
           { duration: 1.2 }
         );
@@ -344,9 +390,9 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     );
   }
 
-  // Count geocoded vs unmapped
-  const geocodedCount = signals.filter((s) => s.geometry?.coordinates).length;
-  const unmappedCount = signals.filter((s) => !s.geometry?.coordinates).length;
+  // Count geocoded vs unmapped using plot coordinates algorithm
+  const geocodedCount = signals.filter((s) => getSignalPlotCoordinates(s) !== null).length;
+  const unmappedCount = signals.filter((s) => getSignalPlotCoordinates(s) === null).length;
 
   // Unique domain values strictly derived from the "domain" property of each signal in the active GeoJSON
   const activeDomains = useMemo(() => {

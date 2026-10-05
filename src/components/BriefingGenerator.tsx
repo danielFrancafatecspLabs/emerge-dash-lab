@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { SignalFeature, extractSignalModule, DOMAIN_COLORS } from '../types/signal';
+import { SignalFeature, extractSignalModule, DOMAIN_COLORS, getSignalTruthCoordinates } from '../types/signal';
 import { FormattedBriefingReport } from './FormattedBriefingReport';
 import {
   FileText,
@@ -214,7 +214,9 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
       md += `### Signal ${idx + 1}: [${p.id}] ${p.title}\n`;
       md += `- **Date:** ${p.date} | **Module:** ${p.module || extractSignalModule(s)}\n`;
       md += `- **Domain:** ${p.domain} | **Subtheme:** ${p.subtheme}\n`;
-      md += `- **Location:** ${p.location} (${s.geometry ? `${s.geometry.coordinates[1]}°, ${s.geometry.coordinates[0]}°` : 'Awaiting Geolocation'})\n`;
+      const truth = getSignalTruthCoordinates(s);
+      const locCoords = truth ? `${truth[1].toFixed(2)}°, ${truth[0].toFixed(2)}°` : 'No map marker / Unmapped';
+      md += `- **Location:** ${p.location} (${locCoords})\n`;
       md += `- **Relevance:** High | **Horizon:** ${p.horizon} | **Confidence:** ${p.confidence}\n`;
       if (p.Details || p.details) {
         md += `- **Operational Details:** ${p.Details || p.details}\n`;

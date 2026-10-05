@@ -54,3 +54,11 @@
 5. **Docker Setup**: `docker-compose.yml` expects `Dockerfile`. `Dockerfile` has been created from `Dockerfile.txt`.
 6. **Docker NPM Resolution**: `package.json` specifies `"esbuild": "^0.28.0"` to align with `vite@8.3.x`'s peer dependency requirement, and `Dockerfile` runs `npm install --legacy-peer-deps` to avoid strict ERESOLVE failures during container image builds.
 7. **Signal Schema v2**: Signals feature human-readable `module` names (e.g. `"LEO / satellite internet / space connectivity"`), `module_slug`, and dedicated `Details` (operational event reality) and `Implication` (strategic takeaway) properties, prominently integrated into `SignalDossier`, `server.ts` AI prompts, and full-text search.
+8. **AI_ENABLED Master Toggle**: When `AI_ENABLED` is absent or `false` in `.env` / `.env.example`, any component depending on external LLM calls (`OSINT Briefing` tab in Header/App and `Strategic OSINT Assessment` card in `SignalDossier`) is strictly omitted from rendering. Server routes `/api/ai/briefing` and `/api/ai/dossier` return 403.
+9. **Plot Position & Jitter Coordinates Convention**:
+   - `getSignalPlotCoordinates()` plots `properties.display_coordinates` first, falling back to `geometry.coordinates`, and skipping `geom_kind: "none"`.
+   - `properties.truth_coordinates` and `geometry.coordinates` are the same truth point. Never plot both.
+   - `properties.jitter: true` means marker position was offset so it does not stack; the offset is not a location.
+   - Marker meaning from `geom_kind`: `locality` (city or site from offline gazetteer), `country-centroid` (country centre, locality missing from gazetteer), `none` (no marker).
+   - Signal Dossier uses `location`, `location_type`, and `geom_kind`. When `jitter: true`, places are labeled from `properties.location` and state that the marker is offset from the country or city centre.
+

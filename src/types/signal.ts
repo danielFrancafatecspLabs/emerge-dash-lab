@@ -17,8 +17,12 @@ export interface SignalProperties {
   horizon: 'Now' | '12 months' | '2-3 years' | 'Long-term' | string;
   source_url: string;
   status: 'signal' | 'validated' | 'escalated' | 'archived' | string;
-  geom_kind: 'country-centroid' | 'exact' | 'region' | 'none' | string;
+  geom_kind: 'locality' | 'country-centroid' | 'none' | 'exact' | 'region' | string;
+  coord_source?: string;
   iso3: string;
+  truth_coordinates?: [number, number] | null;
+  display_coordinates?: [number, number] | null;
+  jitter?: boolean;
   Details?: string;
   Implication?: string;
   details?: string;
@@ -42,6 +46,97 @@ export interface SignalFeature {
 export interface SignalFeatureCollection {
   type: 'FeatureCollection';
   features: SignalFeature[];
+}
+
+/**
+ * Calculates the map plot position [lon, lat] for a signal according to the official algorithm:
+ * - If properties.display_coordinates exists and is a [lon, lat] pair, plot that (preferred over other)
+ * - Else if geometry is a Point, plot geometry.coordinates.
+ * - Else skip the marker (geom_kind "none": Worldwide or no resolved country).
+ *
+ * Note: GeoJSON ordering is [longitude, latitude].
+ */
+export function getSignalPlotCoordinates(
+  signal: SignalFeature | { geometry?: SignalGeometry | null; properties?: Partial<SignalProperties> }
+): [number, number] | null {
+  const props = signal.properties;
+  if (props?.geom_kind === 'none') {
+    return null;
+  }
+  if (
+    props?.display_coordinates &&
+    Array.isArray(props.display_coordinates) &&
+    props.display_coordinates.length >= 2 &&
+    typeof props.display_coordinates[0] === 'number' &&
+    typeof props.display_coordinates[1] === 'number' &&
+    !isNaN(props.display_coordinates[0]) &&
+    !isNaN(props.display_coordinates[1])
+  ) {
+    return [props.display_coordinates[0], props.display_coordinates[1]];
+  }
+  if (
+    signal.geometry &&
+    signal.geometry.type === 'Point' &&
+    Array.isArray(signal.geometry.coordinates) &&
+    signal.geometry.coordinates.length >= 2 &&
+    typeof signal.geometry.coordinates[0] === 'number' &&
+    typeof signal.geometry.coordinates[1] === 'number' &&
+    !isNaN(signal.geometry.coordinates[0]) &&
+    !isNaN(signal.geometry.coordinates[1])
+  ) {
+    return [signal.geometry.coordinates[0], signal.geometry.coordinates[1]];
+  }
+  return null;
+}
+
+/**
+ * Returns the ground truth coordinates [lon, lat].
+ * geometry.coordinates and properties.truth_coordinates are the same truth point.
+ * Never plot both. display_coordinates may differ if jitter is true.
+ */
+export function getSignalTruthCoordinates(
+  signal: SignalFeature | { geometry?: SignalGeometry | null; properties?: Partial<SignalProperties> }
+): [number, number] | null {
+  const props = signal.properties;
+  if (
+    props?.truth_coordinates &&
+    Array.isArray(props.truth_coordinates) &&
+    props.truth_coordinates.length >= 2 &&
+    typeof props.truth_coordinates[0] === 'number' &&
+    typeof props.truth_coordinates[1] === 'number'
+  ) {
+    return [props.truth_coordinates[0], props.truth_coordinates[1]];
+  }
+  if (
+    signal.geometry &&
+    signal.geometry.type === 'Point' &&
+    Array.isArray(signal.geometry.coordinates) &&
+    signal.geometry.coordinates.length >= 2 &&
+    typeof signal.geometry.coordinates[0] === 'number' &&
+    typeof signal.geometry.coordinates[1] === 'number'
+  ) {
+    return [signal.geometry.coordinates[0], signal.geometry.coordinates[1]];
+  }
+  return null;
+}
+
+/**
+ * Human-readable description of the marker meaning based on geom_kind:
+ * - locality: city or site from the offline gazetteer
+ * - country-centroid: country centre, because the locality was missing or not in the gazetteer
+ * - none: no marker
+ */
+export function getGeomKindLabel(geomKind?: string): string {
+  switch (geomKind) {
+    case 'locality':
+      return 'Locality (city or site from gazetteer)';
+    case 'country-centroid':
+      return 'Country Centre (locality missing or not in gazetteer)';
+    case 'none':
+      return 'No marker (worldwide or unmapped)';
+    default:
+      return geomKind || 'Unknown';
+  }
 }
 
 /**

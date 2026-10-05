@@ -6,6 +6,9 @@ import {
   RELEVANCE_COLORS,
   CONFIDENCE_COLORS,
   extractSignalModule,
+  getSignalPlotCoordinates,
+  getSignalTruthCoordinates,
+  getGeomKindLabel,
 } from '../types/signal';
 import {
   X,
@@ -24,6 +27,7 @@ import {
   RefreshCw,
   Activity,
   TrendingUp,
+  Info,
 } from 'lucide-react';
 
 interface SignalDossierProps {
@@ -122,9 +126,14 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
 
   const domainStyle = getDomainColor(signal.properties.domain);
 
-  const hasCoords = !!signal.geometry?.coordinates;
-  const lon = hasCoords ? signal.geometry!.coordinates[0] : null;
-  const lat = hasCoords ? signal.geometry!.coordinates[1] : null;
+  const truthCoords = getSignalTruthCoordinates(signal);
+  const plotCoords = getSignalPlotCoordinates(signal);
+  const isJittered = Boolean(signal.properties.jitter);
+  const geomKind = signal.properties.geom_kind;
+  const isUnmapped = geomKind === 'none' || (!truthCoords && !plotCoords);
+  const hasCoords = !isUnmapped && truthCoords !== null;
+  const lon = truthCoords ? truthCoords[0] : null;
+  const lat = truthCoords ? truthCoords[1] : null;
   const activeModule = signal.properties.module || extractSignalModule(signal);
   const details = signal.properties.Details || signal.properties.details;
   const implication = signal.properties.Implication || signal.properties.implication;
@@ -280,31 +289,36 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
         )}
 
         {/* Geospatial Intelligence & Coordinates */}
-        <div className="p-3 bg-slate-900/60 border border-slate-800/80 rounded-lg space-y-2">
+        <div className="p-3.5 bg-slate-900/60 border border-slate-800/80 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+            <div className="flex items-center gap-1.5 text-slate-200 font-medium text-xs">
               <MapPin className="w-3.5 h-3.5 text-cyan-400" />
               <span>Geospatial Properties</span>
             </div>
-            {hasCoords && (
+            {!isUnmapped && (
               <button
                 onClick={() => onFocusMap(signal.id)}
-                className="text-cyan-400 hover:text-cyan-300 font-mono text-[11px] flex items-center gap-1 transition-colors"
+                className="text-cyan-400 hover:text-cyan-300 font-mono text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
+                title="Focus this signal on the tactical map"
               >
-                <Compass className="w-3 h-3" />
+                <Compass className="w-3.5 h-3.5" />
                 <span>Locate</span>
               </button>
             )}
           </div>
 
-          <div className="text-slate-300 font-mono text-xs">
-            {signal.properties.location}
+          {/* Place name / location label */}
+          <div>
+            <div className="text-[10px] text-slate-500 uppercase tracking-wider font-mono">Location</div>
+            <div className="text-slate-200 font-semibold text-xs mt-0.5">
+              {signal.properties.location}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/60 text-[11px] font-mono">
             <div>
-              <span className="text-slate-500">Geometry Kind:</span>{' '}
-              <span className="text-slate-300">{signal.properties.geom_kind}</span>
+              <span className="text-slate-500">Location Type:</span>{' '}
+              <span className="text-slate-300">{signal.properties.location_type || 'N/A'}</span>
             </div>
             <div>
               <span className="text-slate-500">ISO-3 Country:</span>{' '}
@@ -312,18 +326,71 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
             </div>
           </div>
 
-          {hasCoords ? (
+          {/* Marker Meaning based on geom_kind */}
+          <div className="pt-2 border-t border-slate-800/60 text-[11px] font-mono">
+            <div className="text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">Marker Meaning (geom_kind)</div>
+            <div className="text-slate-200">
+              {geomKind === 'locality' && (
+                <div className="flex items-center gap-1.5 text-cyan-300">
+                  <span className="px-1.5 py-0.2 bg-cyan-950 border border-cyan-800 rounded text-[10px]">locality</span>
+                  <span>City or site from the offline gazetteer</span>
+                </div>
+              )}
+              {geomKind === 'country-centroid' && (
+                <div className="flex items-center gap-1.5 text-amber-300">
+                  <span className="px-1.5 py-0.2 bg-amber-950 border border-amber-800 rounded text-[10px]">country-centroid</span>
+                  <span>Country centre (locality was missing or not in the gazetteer)</span>
+                </div>
+              )}
+              {geomKind === 'none' && (
+                <div className="flex items-center gap-1.5 text-slate-400">
+                  <span className="px-1.5 py-0.2 bg-slate-800 border border-slate-700 rounded text-[10px]">none</span>
+                  <span>No marker (Worldwide or no resolved country)</span>
+                </div>
+              )}
+              {geomKind !== 'locality' && geomKind !== 'country-centroid' && geomKind !== 'none' && (
+                <span className="text-slate-300">{getGeomKindLabel(geomKind)}</span>
+              )}
+            </div>
+          </div>
+
+          {/* Jitter offset statement if jitter is true */}
+          {isJittered && (
+            <div className="p-2.5 bg-cyan-950/40 border border-cyan-800/60 rounded-lg text-xs space-y-1">
+              <div className="flex items-center gap-1.5 font-semibold text-cyan-300 text-[11px] font-mono">
+                <Info className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+                <span>Marker is offset from the country or city centre</span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-cyan-200/90 font-sans">
+                Position for <span className="font-semibold text-white">{signal.properties.location}</span> was offset so markers do not stack. The offset is not a location.
+              </p>
+              {plotCoords && (
+                <div className="text-[10px] font-mono text-cyan-400/80 pt-0.5">
+                  Plotted at: [{plotCoords[0].toFixed(4)}°, {plotCoords[1].toFixed(4)}°]
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Coordinates representation */}
+          {!isUnmapped && truthCoords ? (
             <div className="pt-2 border-t border-slate-800/60 text-[11px] font-mono text-slate-400 flex items-center justify-between">
-              <span>Longitude: {lon?.toFixed(4)}°</span>
-              <span>Latitude: {lat?.toFixed(4)}°</span>
+              <div>
+                <span className="text-slate-500">Truth Lon:</span>{' '}
+                <span className="text-slate-200">{truthCoords[0].toFixed(4)}°</span>
+              </div>
+              <div>
+                <span className="text-slate-500">Truth Lat:</span>{' '}
+                <span className="text-slate-200">{truthCoords[1].toFixed(4)}°</span>
+              </div>
             </div>
           ) : (
             <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono">
               <div className="flex items-center gap-1.5 text-amber-400">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                <span>Awaiting geolocation</span>
+                <span>No marker plotted (geom_kind: none)</span>
               </div>
-              <span className="text-slate-500">geometry: null</span>
+              <span className="text-slate-500">Worldwide/unresolved</span>
             </div>
           )}
         </div>

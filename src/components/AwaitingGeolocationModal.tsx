@@ -51,7 +51,7 @@ export const AwaitingGeolocationModal: React.FC<AwaitingGeolocationModalProps> =
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Features in the authoritative GeoJSON lacking coordinate geometry (<code className="text-amber-300 font-mono">geometry: null</code>).
+                Features lacking map coordinates or marked with <code className="text-amber-300 font-mono">geom_kind: &quot;none&quot;</code> (Worldwide / unresolved country).
               </p>
             </div>
           </div>
@@ -121,6 +121,8 @@ export const AwaitingGeolocationModal: React.FC<AwaitingGeolocationModalProps> =
                           <span className="text-slate-300">Location: {signal.properties?.location || 'Unknown'}</span>
                           <span aria-hidden="true" className="text-slate-600">·</span>
                           <span className="text-slate-400">Type: {signal.properties?.location_type}</span>
+                          <span aria-hidden="true" className="text-slate-600">·</span>
+                          <span className="text-amber-400 font-semibold">{signal.properties?.geom_kind || 'none'}</span>
                         </div>
                       </div>
 

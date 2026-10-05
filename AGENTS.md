@@ -112,8 +112,12 @@ export interface SignalProperties {
   status: 'signal' | 'validated' | 'escalated' | 'archived' | string;
   Details?: string;              // Operational reality & event details
   Implication?: string;          // Strategic, market, or sovereign security implication
-  geom_kind: 'country-centroid' | 'exact' | 'region' | 'none' | string;
+  geom_kind: 'locality' | 'country-centroid' | 'none' | string;
+  coord_source?: string;
   iso3: string;                  // ISO 3166-1 alpha-3 country code
+  truth_coordinates?: [number, number] | null;   // [lon, lat] ground truth (matches geometry.coordinates)
+  display_coordinates?: [number, number] | null; // [lon, lat] plotted marker position
+  jitter?: boolean;              // true if marker was offset to prevent stacking (offset is not a location)
   notes?: string;
   tags?: string[];
 }
@@ -123,6 +127,22 @@ export interface SignalGeometry {
   coordinates: [number, number]; // [Longitude, Latitude] (Note: GeoJSON is [lon, lat])
 }
 ```
+
+### Plot Position & Coordinates Convention
+1. **Plot Position Algorithm**:
+   - If `properties.display_coordinates` exists and is a valid `[lon, lat]` pair, plot that (preferred over other).
+   - Else if `geometry` is a Point, plot `geometry.coordinates`.
+   - Else skip the marker (`geom_kind: "none"`: Worldwide or no resolved country).
+2. **Truth vs. Display**:
+   - `geometry.coordinates` and `properties.truth_coordinates` are the same truth point. Never plot both.
+   - `display_coordinates` may differ when `properties.jitter: true` (marker offset so it does not stack). The offset is not a location.
+3. **Marker Meaning (`geom_kind`)**:
+   - `locality`: City or site from the offline gazetteer.
+   - `country-centroid`: Country centre, because the locality was missing or not in the gazetteer.
+   - `none`: No marker.
+4. **Signal Dossier Location Labels**:
+   - Uses `location`, `location_type`, and `geom_kind`.
+   - If `jitter: true`, labels the place from `properties.location` and states that the marker is offset from the country or city centre.
 
 ### Module Convention
 The `module` property provides a clean, human-readable topic name (e.g. `"HAPS / drones / UAV connectivity"`, `"LEO / satellite internet / space connectivity"`, `"Robotics"`). Function `extractSignalModule()` uses `properties.module` directly, falling back to parsing the ID prefix `<module-slug>:<date>:<identifier>` if omitted.

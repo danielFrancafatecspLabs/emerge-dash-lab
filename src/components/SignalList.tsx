@@ -6,6 +6,8 @@ import {
   RELEVANCE_COLORS,
   CONFIDENCE_COLORS,
   extractSignalModule,
+  getSignalTruthCoordinates,
+  getSignalPlotCoordinates,
 } from '../types/signal';
 import { MapPin, ExternalLink, ArrowUpDown, ChevronRight, AlertCircle, Compass } from 'lucide-react';
 
@@ -108,7 +110,9 @@ export const SignalList: React.FC<SignalListProps> = ({
           <>
             {displayedSignals.map((signal) => {
               const isSelected = signal.id === selectedSignalId;
-              const hasCoords = !!signal.geometry?.coordinates;
+              const truthCoords = getSignalTruthCoordinates(signal);
+              const plotCoords = getSignalPlotCoordinates(signal);
+              const hasCoords = plotCoords !== null && signal.properties.geom_kind !== 'none';
               const domainStyle = getDomainColor(signal.properties.domain);
               const relevanceColor = RELEVANCE_COLORS[signal.properties.stakeholder_relevance] || 'text-slate-400';
 
@@ -162,15 +166,18 @@ export const SignalList: React.FC<SignalListProps> = ({
                   {/* Actions & Geo status indicator */}
                   <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
                     <div className="flex items-center gap-2">
-                      {hasCoords ? (
+                      {hasCoords && truthCoords ? (
                         <span className="text-emerald-400 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                          <span>{signal.geometry!.coordinates[1].toFixed(2)}°, {signal.geometry!.coordinates[0].toFixed(2)}°</span>
+                          <span>{truthCoords[1].toFixed(2)}°, {truthCoords[0].toFixed(2)}°</span>
+                          {signal.properties.jitter && (
+                            <span className="text-[9px] text-cyan-400 font-mono ml-0.5" title="Marker is offset from country or city centre to avoid stacking">(offset)</span>
+                          )}
                         </span>
                       ) : (
                         <span className="text-amber-400 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                          <span>Unmapped location</span>
+                          <span>No marker ({signal.properties.geom_kind || 'none'})</span>
                         </span>
                       )}
                     </div>
