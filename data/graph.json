@@ -1,9 +1,19 @@
 {
   "nodes": [
     {
+      "id": "module:dewi",
+      "type": "module",
+      "label": "DeWi / decentralized wireless"
+    },
+    {
       "id": "module:haps-uav-connectivity",
       "type": "module",
       "label": "HAPS / drones / UAV connectivity"
+    },
+    {
+      "id": "module:identity",
+      "type": "module",
+      "label": "Digital identity / SSI / eIDAS / government ID"
     },
     {
       "id": "module:leo",
@@ -71,6 +81,42 @@
       "label": "Regulator"
     },
     {
+      "id": "subtheme:dewi--carrier-offload-neutral-host",
+      "type": "subtheme",
+      "label": "Carrier offload / neutral-host",
+      "module": "dewi"
+    },
+    {
+      "id": "subtheme:dewi--dewi-network-coverage",
+      "type": "subtheme",
+      "label": "DeWi network / coverage",
+      "module": "dewi"
+    },
+    {
+      "id": "subtheme:dewi--mvno-wholesale",
+      "type": "subtheme",
+      "label": "MVNO / wholesale",
+      "module": "dewi"
+    },
+    {
+      "id": "subtheme:dewi--partnership-m-a",
+      "type": "subtheme",
+      "label": "Partnership / M&A",
+      "module": "dewi"
+    },
+    {
+      "id": "subtheme:dewi--spectrum-licence-sharing",
+      "type": "subtheme",
+      "label": "Spectrum / licence / sharing",
+      "module": "dewi"
+    },
+    {
+      "id": "subtheme:dewi--underserved-rural-last-mile",
+      "type": "subtheme",
+      "label": "Underserved / rural last-mile",
+      "module": "dewi"
+    },
+    {
       "id": "subtheme:haps-uav-connectivity--drone-ntn-d2d",
       "type": "subtheme",
       "label": "Drone NTN/D2D",
@@ -105,6 +151,42 @@
       "type": "subtheme",
       "label": "UTM/U-space comms",
       "module": "haps-uav-connectivity"
+    },
+    {
+      "id": "subtheme:identity--eidas-eudi",
+      "type": "subtheme",
+      "label": "eIDAS/EUDI",
+      "module": "identity"
+    },
+    {
+      "id": "subtheme:identity--liability-standards",
+      "type": "subtheme",
+      "label": "Liability/standards",
+      "module": "identity"
+    },
+    {
+      "id": "subtheme:identity--national-eid-dpi",
+      "type": "subtheme",
+      "label": "National eID / DPI",
+      "module": "identity"
+    },
+    {
+      "id": "subtheme:identity--payments-kyc-identity",
+      "type": "subtheme",
+      "label": "Payments/KYC identity",
+      "module": "identity"
+    },
+    {
+      "id": "subtheme:identity--ssi-credentials",
+      "type": "subtheme",
+      "label": "SSI / credentials",
+      "module": "identity"
+    },
+    {
+      "id": "subtheme:identity--travel-border",
+      "type": "subtheme",
+      "label": "Travel/border",
+      "module": "identity"
     },
     {
       "id": "subtheme:leo--d2d-direct-to-smartphone",
@@ -179,6 +261,34 @@
       "module": "robotics"
     },
     {
+      "id": "place:albania-tirana",
+      "type": "place",
+      "label": "Albania; Tirana",
+      "kind": "locality",
+      "iso3": "ALB"
+    },
+    {
+      "id": "place:albania",
+      "type": "place",
+      "label": "Albania",
+      "kind": "country",
+      "iso3": "ALB"
+    },
+    {
+      "id": "place:belgium",
+      "type": "place",
+      "label": "Belgium",
+      "kind": "country",
+      "iso3": "BEL"
+    },
+    {
+      "id": "place:brazil-brasilia",
+      "type": "place",
+      "label": "Brazil; Brasília",
+      "kind": "locality",
+      "iso3": "BRA"
+    },
+    {
       "id": "place:brazil",
       "type": "place",
       "label": "Brazil",
@@ -198,6 +308,13 @@
       "label": "Canada",
       "kind": "country",
       "iso3": "CAN"
+    },
+    {
+      "id": "place:china-beijing",
+      "type": "place",
+      "label": "China; Beijing",
+      "kind": "locality",
+      "iso3": "CHN"
     },
     {
       "id": "place:china-jiuquan-site-96",
@@ -242,6 +359,13 @@
       "iso3": "CHN"
     },
     {
+      "id": "place:cyprus",
+      "type": "place",
+      "label": "Cyprus",
+      "kind": "country",
+      "iso3": "CYP"
+    },
+    {
       "id": "place:czechia-brdy-protected-landscape-area-nepomuk",
       "type": "place",
       "label": "Czechia; Brdy Protected Landscape Area, Nepomuk",
@@ -261,6 +385,13 @@
       "label": "Europe / global Iridium",
       "kind": "country",
       "iso3": ""
+    },
+    {
+      "id": "place:european-union-brussels",
+      "type": "place",
+      "label": "European Union; Brussels",
+      "kind": "locality",
+      "iso3": "EU"
     },
     {
       "id": "place:european-union-france",
@@ -319,11 +450,25 @@
       "iso3": "FRA"
     },
     {
+      "id": "place:france-paris",
+      "type": "place",
+      "label": "France; Paris",
+      "kind": "locality",
+      "iso3": "FRA"
+    },
+    {
       "id": "place:france",
       "type": "place",
       "label": "France",
       "kind": "country",
       "iso3": "FRA"
+    },
+    {
+      "id": "place:germany-berlin",
+      "type": "place",
+      "label": "Germany; Berlin",
+      "kind": "locality",
+      "iso3": "DEU"
     },
     {
       "id": "place:germany-magdeburg-cochstedt-airport",
@@ -344,7 +489,14 @@
       "type": "place",
       "label": "Hungary",
       "kind": "country",
-      "iso3": ""
+      "iso3": "HUN"
+    },
+    {
+      "id": "place:india-mumbai",
+      "type": "place",
+      "label": "India; Mumbai",
+      "kind": "locality",
+      "iso3": "IND"
     },
     {
       "id": "place:india",
@@ -352,6 +504,41 @@
       "label": "India",
       "kind": "country",
       "iso3": "IND"
+    },
+    {
+      "id": "place:indonesia-jakarta",
+      "type": "place",
+      "label": "Indonesia; Jakarta",
+      "kind": "locality",
+      "iso3": "IDN"
+    },
+    {
+      "id": "place:indonesia",
+      "type": "place",
+      "label": "Indonesia",
+      "kind": "country",
+      "iso3": "IDN"
+    },
+    {
+      "id": "place:italy-milan",
+      "type": "place",
+      "label": "Italy; Milan",
+      "kind": "locality",
+      "iso3": "ITA"
+    },
+    {
+      "id": "place:italy-rome",
+      "type": "place",
+      "label": "Italy; Rome",
+      "kind": "locality",
+      "iso3": "ITA"
+    },
+    {
+      "id": "place:italy",
+      "type": "place",
+      "label": "Italy",
+      "kind": "country",
+      "iso3": "ITA"
     },
     {
       "id": "place:japan-kochi-prefecture-airspace",
@@ -389,11 +576,32 @@
       "iso3": "JPN"
     },
     {
+      "id": "place:malaysia-kuala-lumpur",
+      "type": "place",
+      "label": "Malaysia; Kuala Lumpur",
+      "kind": "locality",
+      "iso3": "MYS"
+    },
+    {
+      "id": "place:malaysia",
+      "type": "place",
+      "label": "Malaysia",
+      "kind": "country",
+      "iso3": "MYS"
+    },
+    {
+      "id": "place:mexico",
+      "type": "place",
+      "label": "Mexico",
+      "kind": "country",
+      "iso3": "MEX"
+    },
+    {
       "id": "place:moldova",
       "type": "place",
       "label": "Moldova",
       "kind": "country",
-      "iso3": ""
+      "iso3": "MDA"
     },
     {
       "id": "place:netherlands-port-of-rotterdam",
@@ -410,6 +618,34 @@
       "iso3": "NLD"
     },
     {
+      "id": "place:new-zealand-wellington",
+      "type": "place",
+      "label": "New Zealand; Wellington",
+      "kind": "locality",
+      "iso3": "NZL"
+    },
+    {
+      "id": "place:new-zealand",
+      "type": "place",
+      "label": "New Zealand",
+      "kind": "country",
+      "iso3": "NZL"
+    },
+    {
+      "id": "place:nigeria-lagos",
+      "type": "place",
+      "label": "Nigeria; Lagos",
+      "kind": "locality",
+      "iso3": "NGA"
+    },
+    {
+      "id": "place:nigeria",
+      "type": "place",
+      "label": "Nigeria",
+      "kind": "country",
+      "iso3": "NGA"
+    },
+    {
       "id": "place:poland-kozowwarszawatczew",
       "type": "place",
       "label": "Poland; Kozłów–Warszawa–Tczew",
@@ -424,6 +660,20 @@
       "iso3": "POL"
     },
     {
+      "id": "place:romania-bucharest",
+      "type": "place",
+      "label": "Romania; Bucharest",
+      "kind": "locality",
+      "iso3": "ROU"
+    },
+    {
+      "id": "place:romania",
+      "type": "place",
+      "label": "Romania",
+      "kind": "country",
+      "iso3": "ROU"
+    },
+    {
       "id": "place:saudi-arabia",
       "type": "place",
       "label": "Saudi Arabia",
@@ -431,11 +681,25 @@
       "iso3": "SAU"
     },
     {
+      "id": "place:south-africa",
+      "type": "place",
+      "label": "South Africa",
+      "kind": "country",
+      "iso3": "ZAF"
+    },
+    {
+      "id": "place:spain-barcelona",
+      "type": "place",
+      "label": "Spain; Barcelona",
+      "kind": "locality",
+      "iso3": "ESP"
+    },
+    {
       "id": "place:spain-kenya-aaltoport",
       "type": "place",
       "label": "Spain; Kenya AALTOport",
       "kind": "locality",
-      "iso3": "ESP"
+      "iso3": "KEN"
     },
     {
       "id": "place:spain",
@@ -452,11 +716,32 @@
       "iso3": "SWE"
     },
     {
+      "id": "place:sweden-solna",
+      "type": "place",
+      "label": "Sweden; Solna",
+      "kind": "locality",
+      "iso3": "SWE"
+    },
+    {
       "id": "place:sweden",
       "type": "place",
       "label": "Sweden",
       "kind": "country",
       "iso3": "SWE"
+    },
+    {
+      "id": "place:switzerland-geneva",
+      "type": "place",
+      "label": "Switzerland; Geneva",
+      "kind": "locality",
+      "iso3": "CHE"
+    },
+    {
+      "id": "place:switzerland",
+      "type": "place",
+      "label": "Switzerland",
+      "kind": "country",
+      "iso3": "CHE"
     },
     {
       "id": "place:taiwan-taipei",
@@ -487,6 +772,20 @@
       "iso3": "GBR"
     },
     {
+      "id": "place:united-kingdom-london",
+      "type": "place",
+      "label": "United Kingdom; London",
+      "kind": "locality",
+      "iso3": "GBR"
+    },
+    {
+      "id": "place:united-kingdom-northern-ireland-border",
+      "type": "place",
+      "label": "United Kingdom; Northern Ireland border",
+      "kind": "locality",
+      "iso3": "GBR"
+    },
+    {
       "id": "place:united-kingdom",
       "type": "place",
       "label": "United Kingdom",
@@ -508,6 +807,13 @@
       "iso3": "USA"
     },
     {
+      "id": "place:united-states-bellevue-wa",
+      "type": "place",
+      "label": "United States; Bellevue, WA",
+      "kind": "locality",
+      "iso3": "USA"
+    },
+    {
       "id": "place:united-states-boone-iowa",
       "type": "place",
       "label": "United States; Boone, Iowa",
@@ -518,6 +824,13 @@
       "id": "place:united-states-cape-canaveral-florida",
       "type": "place",
       "label": "United States; Cape Canaveral, Florida",
+      "kind": "locality",
+      "iso3": "USA"
+    },
+    {
+      "id": "place:united-states-celina-texas",
+      "type": "place",
+      "label": "United States; Celina, Texas",
       "kind": "locality",
       "iso3": "USA"
     },
@@ -599,6 +912,13 @@
       "iso3": "USA"
     },
     {
+      "id": "place:united-states-san-francisco",
+      "type": "place",
+      "label": "United States; San Francisco",
+      "kind": "locality",
+      "iso3": "USA"
+    },
+    {
       "id": "place:united-states-savannah-georgia",
       "type": "place",
       "label": "United States; Savannah, Georgia",
@@ -627,6 +947,13 @@
       "iso3": "USA"
     },
     {
+      "id": "place:united-states-waimea-valley-oahu",
+      "type": "place",
+      "label": "United States; Waimea Valley, Oahu",
+      "kind": "locality",
+      "iso3": "USA"
+    },
+    {
       "id": "place:united-states-washington-dc",
       "type": "place",
       "label": "United States; Washington, DC",
@@ -645,14 +972,28 @@
       "type": "place",
       "label": "Uzbekistan; Tashkent",
       "kind": "locality",
-      "iso3": ""
+      "iso3": "UZB"
     },
     {
       "id": "place:uzbekistan",
       "type": "place",
       "label": "Uzbekistan",
       "kind": "country",
-      "iso3": ""
+      "iso3": "UZB"
+    },
+    {
+      "id": "place:vietnam-hanoi",
+      "type": "place",
+      "label": "Vietnam; Hanoi",
+      "kind": "locality",
+      "iso3": "VNM"
+    },
+    {
+      "id": "place:vietnam",
+      "type": "place",
+      "label": "Vietnam",
+      "kind": "country",
+      "iso3": "VNM"
     },
     {
       "id": "place:worldwide",
@@ -707,6 +1048,11 @@
       "label": "Agility Robotics / The Robot Report"
     },
     {
+      "id": "org:alertify",
+      "type": "org",
+      "label": "Alertify"
+    },
+    {
       "id": "org:amazon-leo-fcc",
       "type": "org",
       "label": "Amazon Leo / FCC"
@@ -722,6 +1068,21 @@
       "label": "Amazon"
     },
     {
+      "id": "org:anatel-brisanet",
+      "type": "org",
+      "label": "Anatel / Brisanet"
+    },
+    {
+      "id": "org:anatel-dcd",
+      "type": "org",
+      "label": "Anatel / DCD"
+    },
+    {
+      "id": "org:anatel-telesintese",
+      "type": "org",
+      "label": "Anatel / TeleSíntese"
+    },
+    {
       "id": "org:anatel",
       "type": "org",
       "label": "Anatel"
@@ -730,6 +1091,11 @@
       "id": "org:anscer-robotics-robotics-24-7",
       "type": "org",
       "label": "ANSCER Robotics / Robotics 24/7"
+    },
+    {
+      "id": "org:antara-kemkomdigi",
+      "type": "org",
+      "label": "ANTARA / Kemkomdigi"
     },
     {
       "id": "org:apptronik-forbes",
@@ -752,14 +1118,39 @@
       "label": "AT&T / Ericsson via DroneXL"
     },
     {
+      "id": "org:atomic-mobile",
+      "type": "org",
+      "label": "Atomic Mobile"
+    },
+    {
+      "id": "org:autoriteti-kombetar-per-sigurine-kibernetike",
+      "type": "org",
+      "label": "Autoriteti Kombëtar për Sigurinë Kibernetike"
+    },
+    {
       "id": "org:bae-systems-uk-defence-journal",
       "type": "org",
       "label": "BAE Systems / UK Defence Journal"
     },
     {
+      "id": "org:bbc-news",
+      "type": "org",
+      "label": "BBC News"
+    },
+    {
+      "id": "org:biometric-update",
+      "type": "org",
+      "label": "Biometric Update"
+    },
+    {
       "id": "org:bis-meity",
       "type": "org",
       "label": "BIS / MeitY"
+    },
+    {
+      "id": "org:bmds",
+      "type": "org",
+      "label": "BMDS"
     },
     {
       "id": "org:bmw-group-figure-ai",
@@ -770,6 +1161,16 @@
       "id": "org:boston-dynamics-automotive-world",
       "type": "org",
       "label": "Boston Dynamics / Automotive World"
+    },
+    {
+      "id": "org:bundesregierung-bmds",
+      "type": "org",
+      "label": "Bundesregierung / BMDS"
+    },
+    {
+      "id": "org:businessday",
+      "type": "org",
+      "label": "BusinessDay"
     },
     {
       "id": "org:carbon-robotics-global-agriculture",
@@ -785,6 +1186,21 @@
       "id": "org:casc",
       "type": "org",
       "label": "CASC"
+    },
+    {
+      "id": "org:cash-app",
+      "type": "org",
+      "label": "Cash App"
+    },
+    {
+      "id": "org:council-of-ministers-id-tech",
+      "type": "org",
+      "label": "Council of Ministers / ID Tech"
+    },
+    {
+      "id": "org:cyberspace-administration-of-china",
+      "type": "org",
+      "label": "Cyberspace Administration of China"
     },
     {
       "id": "org:deutsche-telekom-iot",
@@ -815,6 +1231,21 @@
       "id": "org:elveo-mobile",
       "type": "org",
       "label": "Elveo Mobile"
+    },
+    {
+      "id": "org:epicenter-works-biometric-update",
+      "type": "org",
+      "label": "epicenter.works / Biometric Update"
+    },
+    {
+      "id": "org:euronews",
+      "type": "org",
+      "label": "Euronews"
+    },
+    {
+      "id": "org:european-commission-eur-lex",
+      "type": "org",
+      "label": "European Commission / EUR-Lex"
     },
     {
       "id": "org:european-commission-ibf",
@@ -857,14 +1288,59 @@
       "label": "FedEx / Dexterity"
     },
     {
+      "id": "org:fierce-network",
+      "type": "org",
+      "label": "Fierce Network"
+    },
+    {
+      "id": "org:fime",
+      "type": "org",
+      "label": "Fime"
+    },
+    {
+      "id": "org:fincen",
+      "type": "org",
+      "label": "FinCEN"
+    },
+    {
       "id": "org:french-government-eutelsat",
       "type": "org",
       "label": "French government / Eutelsat"
     },
     {
+      "id": "org:gazzetta-ufficiale",
+      "type": "org",
+      "label": "Gazzetta Ufficiale"
+    },
+    {
       "id": "org:geekplus-robotics-24-7",
       "type": "org",
       "label": "Geekplus / Robotics 24/7"
+    },
+    {
+      "id": "org:governo-federal-secom",
+      "type": "org",
+      "label": "Governo Federal / Secom"
+    },
+    {
+      "id": "org:grain-management",
+      "type": "org",
+      "label": "Grain Management"
+    },
+    {
+      "id": "org:gsa-nextgov",
+      "type": "org",
+      "label": "GSA / Nextgov"
+    },
+    {
+      "id": "org:helium-mobile",
+      "type": "org",
+      "label": "Helium Mobile"
+    },
+    {
+      "id": "org:helium",
+      "type": "org",
+      "label": "Helium"
     },
     {
       "id": "org:hyundai-motor-group-herald-business",
@@ -900,6 +1376,11 @@
       "id": "org:iridium-mlink",
       "type": "org",
       "label": "Iridium / Mlink"
+    },
+    {
+      "id": "org:iso-openwallet-foundation",
+      "type": "org",
+      "label": "ISO / OpenWallet Foundation"
     },
     {
       "id": "org:iso-tc-299",
@@ -947,9 +1428,19 @@
       "label": "Lynk Global"
     },
     {
+      "id": "org:malaysian-wireless",
+      "type": "org",
+      "label": "Malaysian Wireless"
+    },
+    {
       "id": "org:medtronic-urology-times",
       "type": "org",
       "label": "Medtronic / Urology Times"
+    },
+    {
+      "id": "org:meity-uidai",
+      "type": "org",
+      "label": "MeitY / UIDAI"
     },
     {
       "id": "org:miit-insurance-journal",
@@ -957,14 +1448,39 @@
       "label": "MIIT / Insurance Journal"
     },
     {
+      "id": "org:ministerul-afacerilor-interne-ro-wallet",
+      "type": "org",
+      "label": "Ministerul Afacerilor Interne / RO Wallet"
+    },
+    {
       "id": "org:ministry-of-internal-affairs-and-communications-japan",
       "type": "org",
       "label": "Ministry of Internal Affairs and Communications (Japan)"
     },
     {
+      "id": "org:ministry-of-public-security",
+      "type": "org",
+      "label": "Ministry of Public Security / 法治日报"
+    },
+    {
       "id": "org:moldpres-ministry-of-infrastructure",
       "type": "org",
       "label": "Moldpres / Ministry of Infrastructure"
+    },
+    {
+      "id": "org:mybroadband",
+      "type": "org",
+      "label": "MyBroadband"
+    },
+    {
+      "id": "org:new-zealand-parliament-1news",
+      "type": "org",
+      "label": "New Zealand Parliament / 1News"
+    },
+    {
+      "id": "org:nist",
+      "type": "org",
+      "label": "NIST"
     },
     {
       "id": "org:nokia",
@@ -980,6 +1496,16 @@
       "id": "org:ofcom-ast-fcc-filing",
       "type": "org",
       "label": "Ofcom / AST FCC filing"
+    },
+    {
+      "id": "org:ofcom",
+      "type": "org",
+      "label": "Ofcom"
+    },
+    {
+      "id": "org:ofdia-biometric-update",
+      "type": "org",
+      "label": "OfDIA / Biometric Update"
     },
     {
       "id": "org:oira-industry-trackers",
@@ -1032,6 +1558,11 @@
       "label": "Site observers / Teslarati wrap"
     },
     {
+      "id": "org:sky-tg24",
+      "type": "org",
+      "label": "Sky TG24"
+    },
+    {
       "id": "org:softbank-corp-japan-coast-guard",
       "type": "org",
       "label": "SoftBank Corp. / Japan Coast Guard"
@@ -1067,6 +1598,11 @@
       "label": "TDRA"
     },
     {
+      "id": "org:telecompaper-radar-da-telecom",
+      "type": "org",
+      "label": "Telecompaper / Radar da Telecom"
+    },
+    {
       "id": "org:telenor-iot-sateliot",
       "type": "org",
       "label": "Telenor IoT / Sateliot"
@@ -1092,9 +1628,34 @@
       "label": "Transportstyrelsen"
     },
     {
+      "id": "org:tuoi-tre-news",
+      "type": "org",
+      "label": "Tuoi Tre News"
+    },
+    {
+      "id": "org:u-mobile",
+      "type": "org",
+      "label": "U Mobile"
+    },
+    {
       "id": "org:ubtech-global-times",
       "type": "org",
       "label": "UBTECH / Global Times"
+    },
+    {
+      "id": "org:uidai-mint",
+      "type": "org",
+      "label": "UIDAI / Mint"
+    },
+    {
+      "id": "org:uidai",
+      "type": "org",
+      "label": "UIDAI"
+    },
+    {
+      "id": "org:uk-home-office-legislation",
+      "type": "org",
+      "label": "UK Home Office / legislation"
     },
     {
       "id": "org:us-sugar-global-brands-magazine",
@@ -1107,9 +1668,254 @@
       "label": "Verizon / AT&T / T-Mobile"
     },
     {
+      "id": "org:w3c",
+      "type": "org",
+      "label": "W3C"
+    },
+    {
       "id": "org:xinhua-china-org-cn",
       "type": "org",
       "label": "Xinhua / China.org.cn"
+    },
+    {
+      "id": "dewi:2026-09-24:S01",
+      "type": "signal",
+      "label": "Ofcom UK-Ireland 3.8–4.2 GHz MoU takes effect",
+      "date": "2026-05-01",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S02",
+      "type": "signal",
+      "label": "Anatel 700 MHz auction awards regional lots",
+      "date": "2026-05-04",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S28",
+      "type": "signal",
+      "label": "U Mobile signs Vibe Mobile wholesale 5G deal",
+      "date": "2026-05-11",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S03",
+      "type": "signal",
+      "label": "US carrier subscribers roam onto Helium in Mexico",
+      "date": "2026-05-13",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S04",
+      "type": "signal",
+      "label": "Noble Mobile acquires Helium Mobile carrier",
+      "date": "2026-06-02",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S05",
+      "type": "signal",
+      "label": "Helium opens Mexico ISP coverage partnership",
+      "date": "2026-06-03",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S06",
+      "type": "signal",
+      "label": "Google stops taking new CBRS SAS customers",
+      "date": "2026-06-10",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S07",
+      "type": "signal",
+      "label": "Cash App Mobile opens AT&T-hosted MVNO pilot",
+      "date": "2026-06-11",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S08",
+      "type": "signal",
+      "label": "FCC approves T-Mobile 800 MHz assignment to Grain",
+      "date": "2026-07-01",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S27",
+      "type": "signal",
+      "label": "Anatel 2T2026 puts Brazilian MVNO base at 11.31 million",
+      "date": "2026-07-08",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S09",
+      "type": "signal",
+      "label": "Indonesia awards 700 MHz and 2.6 GHz to three MNOs",
+      "date": "2026-07-21",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S10",
+      "type": "signal",
+      "label": "WvA Mobile launches on Telenet in Belgium",
+      "date": "2026-07-27",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S11",
+      "type": "signal",
+      "label": "Anatel grants secondary 2.3 GHz to TIM and Brisanet",
+      "date": "2026-07-30",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S12",
+      "type": "signal",
+      "label": "T-Mobile closes 800 MHz sale to Grain for $2.9B",
+      "date": "2026-08-11",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S29",
+      "type": "signal",
+      "label": "Grain states 800 MHz lease path after close",
+      "date": "2026-08-11",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S13",
+      "type": "signal",
+      "label": "Anatel confines Wi-Fi to lower 6 GHz",
+      "date": "2026-08-12",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S14",
+      "type": "signal",
+      "label": "Vibe Mobile goes live on U Mobile ULTRA5G",
+      "date": "2026-08-12",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S15",
+      "type": "signal",
+      "label": "Vietnam Post launches Pottel MVNO on VNPT",
+      "date": "2026-08-16",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S25",
+      "type": "signal",
+      "label": "NuFibre launches nuSIM on VodafoneThree",
+      "date": "2026-08-25",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S16",
+      "type": "signal",
+      "label": "PayJustNow Mobile soft-launches on Cell C",
+      "date": "2026-08-27",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S17",
+      "type": "signal",
+      "label": "Celina Texas turns city Wi-Fi into Helium coverage",
+      "date": "2026-08-28",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S18",
+      "type": "signal",
+      "label": "Voneus buys Airband rural network out of administration",
+      "date": "2026-08-28",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S19",
+      "type": "signal",
+      "label": "Tasa Hawaiʻi lights 14 Helium Plus APs in Waimea Valley",
+      "date": "2026-08-29",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S20",
+      "type": "signal",
+      "label": "HeliumOS goes live with Affiniti as first customer",
+      "date": "2026-09-01",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S26",
+      "type": "signal",
+      "label": "Helium pitches HeliumOS to carriers and MVNOs",
+      "date": "2026-09-01",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S21",
+      "type": "signal",
+      "label": "Lebara Nigeria starts nationwide MVNO service on Airtel",
+      "date": "2026-09-14",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S22",
+      "type": "signal",
+      "label": "Airspan completes buy of Cambium fixed-wireless lines",
+      "date": "2026-09-22",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S23",
+      "type": "signal",
+      "label": "Sky Italia starts Sky Mobile as a full MVNO",
+      "date": "2026-09-23",
+      "module": "dewi",
+      "confidence": "High"
+    },
+    {
+      "id": "dewi:2026-09-24:S24",
+      "type": "signal",
+      "label": "Brisanet gets more secondary 2.3 GHz in 15 towns",
+      "date": "2026-09-23",
+      "module": "dewi",
+      "confidence": "Medium"
+    },
+    {
+      "id": "dewi:2026-09-24:S30",
+      "type": "signal",
+      "label": "NIST publishes CBRS model-to-measurement validation",
+      "date": "2026-09-23",
+      "module": "dewi",
+      "confidence": "Medium"
     },
     {
       "id": "haps-uav-connectivity:2026-09-21:S08",
@@ -1350,6 +2156,246 @@
       "date": "2026-09-21",
       "module": "haps-uav-connectivity",
       "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S11",
+      "type": "signal",
+      "label": "Albania passes eID, trust and wallet statute",
+      "date": "2026-05-07",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S28",
+      "type": "signal",
+      "label": "W3C opens VC Data Model 2.1 working drafts",
+      "date": "2026-05-11",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S15",
+      "type": "signal",
+      "label": "New Zealand legalises optional digital driver licences",
+      "date": "2026-05-14",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S22",
+      "type": "signal",
+      "label": "UIDAI extends free Aadhaar document updates",
+      "date": "2026-05-19",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S08",
+      "type": "signal",
+      "label": "Brazil CIN passes 55.8 million issued IDs",
+      "date": "2026-06-15",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S05",
+      "type": "signal",
+      "label": "Italy decrees IT-Wallet guidelines and trial rules",
+      "date": "2026-06-17",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S01",
+      "type": "signal",
+      "label": "eIDAS Committee keeps wallet portrait optional",
+      "date": "2026-06-18",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S09",
+      "type": "signal",
+      "label": "CAC opens draft on distributed digital identity",
+      "date": "2026-06-18",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S16",
+      "type": "signal",
+      "label": "Fime opens independent mDL wallet certification",
+      "date": "2026-06-30",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S25",
+      "type": "signal",
+      "label": "Ofcom consults Category 1 identity-verification duty",
+      "date": "2026-07-10",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S10",
+      "type": "signal",
+      "label": "China network ID hits 40 million holders",
+      "date": "2026-07-13",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S02",
+      "type": "signal",
+      "label": "Commission adopts IR 2026/1731 wallet standards",
+      "date": "2026-07-15",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S03",
+      "type": "signal",
+      "label": "IR 2026/1730 automates relying-party certificates",
+      "date": "2026-07-15",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S04",
+      "type": "signal",
+      "label": "IR 2026/1735 updates QEAA authentic-source rules",
+      "date": "2026-07-15",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S21",
+      "type": "signal",
+      "label": "Ofcom reports 69 million UK age checks",
+      "date": "2026-07-16",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S12",
+      "type": "signal",
+      "label": "UK incoming PM scraps national digital ID",
+      "date": "2026-07-18",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S14",
+      "type": "signal",
+      "label": "Aadhaar app crosses 40 million downloads",
+      "date": "2026-07-21",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S07",
+      "type": "signal",
+      "label": "Romania publishes ROWallet site and PID repos",
+      "date": "2026-09-01",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S13",
+      "type": "signal",
+      "label": "UK DVS Trust Framework v1.0 takes effect",
+      "date": "2026-09-01",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S17",
+      "type": "signal",
+      "label": "ISO and OpenWallet make mDL standards free",
+      "date": "2026-09-02",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S24",
+      "type": "signal",
+      "label": "Albania widens ALBTrace digital-ID mandate",
+      "date": "2026-09-03",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S18",
+      "type": "signal",
+      "label": "FinCEN says banks may accept state mDLs",
+      "date": "2026-09-08",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S06",
+      "type": "signal",
+      "label": "German Cabinet backs DIdG and brands d-you",
+      "date": "2026-09-09",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S27",
+      "type": "signal",
+      "label": "UIDAI flags 100 million daily Aadhaar auths",
+      "date": "2026-09-09",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S30",
+      "type": "signal",
+      "label": "Germany names 40 d-you launch-service partners",
+      "date": "2026-09-09",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S20",
+      "type": "signal",
+      "label": "England and Wales accept digital proof of age",
+      "date": "2026-09-15",
+      "module": "identity",
+      "confidence": "High"
+    },
+    {
+      "id": "identity:2026-09-23:S23",
+      "type": "signal",
+      "label": "Italy IT-Wallet reaches multi-million monthly use",
+      "date": "2026-09-16",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S26",
+      "type": "signal",
+      "label": "Identt joins Poland EUDI Wallet sandbox",
+      "date": "2026-09-19",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S29",
+      "type": "signal",
+      "label": "Cyprus tenders €9.8 million EUDI app upgrade",
+      "date": "2026-09-19",
+      "module": "identity",
+      "confidence": "Medium"
+    },
+    {
+      "id": "identity:2026-09-23:S19",
+      "type": "signal",
+      "label": "Login.gov accepts mobile licences in major wallets",
+      "date": "2026-09-22",
+      "module": "identity",
+      "confidence": "High"
     },
     {
       "id": "leo:2026-09-22:S01",
@@ -1944,6 +2990,48 @@
       "confidence": "Medium"
     },
     {
+      "id": "dewi:2026-09-24:W1",
+      "type": "watch",
+      "label": "Oxio consortium close of Movistar Mexico ($450m)",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W2",
+      "type": "watch",
+      "label": "Arqia / Wireless Logic close of Algar IoT (R$720m)",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W3",
+      "type": "watch",
+      "label": "Google Cloud CBRS SAS full shutdown",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W4",
+      "type": "watch",
+      "label": "Helium commercial launch in Brazil or the UK",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W5",
+      "type": "watch",
+      "label": "Anatel 6 GHz Wi-Fi compliance date",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W6",
+      "type": "watch",
+      "label": "Grain 800 MHz first commercial lease (utility or D2D)",
+      "module": "dewi"
+    },
+    {
+      "id": "dewi:2026-09-24:W7",
+      "type": "watch",
+      "label": "Helium Mobile subscriber cutover onto Noble complete",
+      "module": "dewi"
+    },
+    {
       "id": "haps-uav-connectivity:2026-09-21:W1",
       "type": "watch",
       "label": "FAA Part 108 / TSA companion finals publish",
@@ -1984,6 +3072,48 @@
       "type": "watch",
       "label": "ARIA/PHASA-35 power-beaming flight delivers 300 W for a week",
       "module": "haps-uav-connectivity"
+    },
+    {
+      "id": "identity:2026-09-23:W1",
+      "type": "watch",
+      "label": "Germany d-you public go-live",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W2",
+      "type": "watch",
+      "label": "Romania ROWallet v1 in stores",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W3",
+      "type": "watch",
+      "label": "EU member-state wallet offer deadline",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W4",
+      "type": "watch",
+      "label": "ENISA EUDIW certification scheme adopted",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W5",
+      "type": "watch",
+      "label": "ICAO Annex 9 Digital Travel Credential SARPs",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W6",
+      "type": "watch",
+      "label": "Commission age-verification blueprint in member-state production",
+      "module": "identity"
+    },
+    {
+      "id": "identity:2026-09-23:W7",
+      "type": "watch",
+      "label": "Brazil CIN mandatory for benefits without other biometrics",
+      "module": "identity"
     },
     {
       "id": "leo:2026-09-22:W1",
@@ -2072,6 +3202,36 @@
   ],
   "edges": [
     {
+      "from": "subtheme:dewi--carrier-offload-neutral-host",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:dewi--dewi-network-coverage",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:dewi--mvno-wholesale",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:dewi--partnership-m-a",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:dewi--spectrum-licence-sharing",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:dewi--underserved-rural-last-mile",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
       "from": "subtheme:haps-uav-connectivity--drone-ntn-d2d",
       "to": "module:haps-uav-connectivity",
       "rel": "IN_MODULE"
@@ -2099,6 +3259,36 @@
     {
       "from": "subtheme:haps-uav-connectivity--utm-u-space-comms",
       "to": "module:haps-uav-connectivity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--eidas-eudi",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--liability-standards",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--national-eid-dpi",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--payments-kyc-identity",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--ssi-credentials",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "subtheme:identity--travel-border",
+      "to": "module:identity",
       "rel": "IN_MODULE"
     },
     {
@@ -2162,8 +3352,23 @@
       "rel": "IN_MODULE"
     },
     {
+      "from": "place:albania-tirana",
+      "to": "place:albania",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:brazil-brasilia",
+      "to": "place:brazil",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:canada-ottawa",
       "to": "place:canada",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:china-beijing",
+      "to": "place:china",
       "rel": "IN_PLACE"
     },
     {
@@ -2197,6 +3402,11 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:european-union-brussels",
+      "to": "place:european-union",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:finland-ouluzone-oulu",
       "to": "place:finland",
       "rel": "IN_PLACE"
@@ -2222,8 +3432,38 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:france-paris",
+      "to": "place:france",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:germany-berlin",
+      "to": "place:germany",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:germany-magdeburg-cochstedt-airport",
       "to": "place:germany",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:india-mumbai",
+      "to": "place:india",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:indonesia-jakarta",
+      "to": "place:indonesia",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:italy-milan",
+      "to": "place:italy",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:italy-rome",
+      "to": "place:italy",
       "rel": "IN_PLACE"
     },
     {
@@ -2247,13 +3487,38 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:malaysia-kuala-lumpur",
+      "to": "place:malaysia",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:netherlands-port-of-rotterdam",
       "to": "place:netherlands",
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:new-zealand-wellington",
+      "to": "place:new-zealand",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:nigeria-lagos",
+      "to": "place:nigeria",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:poland-kozowwarszawatczew",
       "to": "place:poland",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:romania-bucharest",
+      "to": "place:romania",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:spain-barcelona",
+      "to": "place:spain",
       "rel": "IN_PLACE"
     },
     {
@@ -2267,12 +3532,32 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:sweden-solna",
+      "to": "place:sweden",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:switzerland-geneva",
+      "to": "place:switzerland",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:taiwan-taipei",
       "to": "place:taiwan",
       "rel": "IN_PLACE"
     },
     {
       "from": "place:united-kingdom-harwell",
+      "to": "place:united-kingdom",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:united-kingdom-london",
+      "to": "place:united-kingdom",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:united-kingdom-northern-ireland-border",
       "to": "place:united-kingdom",
       "rel": "IN_PLACE"
     },
@@ -2287,12 +3572,22 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:united-states-bellevue-wa",
+      "to": "place:united-states",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:united-states-boone-iowa",
       "to": "place:united-states",
       "rel": "IN_PLACE"
     },
     {
       "from": "place:united-states-cape-canaveral-florida",
+      "to": "place:united-states",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:united-states-celina-texas",
       "to": "place:united-states",
       "rel": "IN_PLACE"
     },
@@ -2347,6 +3642,11 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:united-states-san-francisco",
+      "to": "place:united-states",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:united-states-savannah-georgia",
       "to": "place:united-states",
       "rel": "IN_PLACE"
@@ -2367,6 +3667,11 @@
       "rel": "IN_PLACE"
     },
     {
+      "from": "place:united-states-waimea-valley-oahu",
+      "to": "place:united-states",
+      "rel": "IN_PLACE"
+    },
+    {
       "from": "place:united-states-washington-dc",
       "to": "place:united-states",
       "rel": "IN_PLACE"
@@ -2375,6 +3680,911 @@
       "from": "place:uzbekistan-tashkent",
       "to": "place:uzbekistan",
       "rel": "IN_PLACE"
+    },
+    {
+      "from": "place:vietnam-hanoi",
+      "to": "place:vietnam",
+      "rel": "IN_PLACE"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "place:united-kingdom-northern-ireland-border",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S01",
+      "to": "org:ofcom",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "place:brazil-brasilia",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S02",
+      "to": "org:anatel-brisanet",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "place:malaysia-kuala-lumpur",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S28",
+      "to": "org:u-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "subtheme:dewi--carrier-offload-neutral-host",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "place:mexico",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S03",
+      "to": "org:helium",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S04",
+      "to": "org:helium-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "subtheme:dewi--dewi-network-coverage",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "place:mexico",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S05",
+      "to": "org:helium",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S06",
+      "to": "org:fierce-network",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "place:united-states-san-francisco",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S07",
+      "to": "org:cash-app",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "place:united-states-washington-dc",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S08",
+      "to": "org:t-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "place:brazil-brasilia",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S27",
+      "to": "org:anatel",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "place:indonesia-jakarta",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S09",
+      "to": "org:antara-kemkomdigi",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "place:belgium",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S10",
+      "to": "org:atomic-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "place:brazil",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S11",
+      "to": "org:anatel-dcd",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "place:united-states-bellevue-wa",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S12",
+      "to": "org:t-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "place:united-states-washington-dc",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S29",
+      "to": "org:grain-management",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "place:brazil-brasilia",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S13",
+      "to": "org:anatel-telesintese",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "place:malaysia-kuala-lumpur",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S14",
+      "to": "org:malaysian-wireless",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "place:vietnam-hanoi",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S15",
+      "to": "org:tuoi-tre-news",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S25",
+      "to": "org:alertify",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "place:south-africa",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S16",
+      "to": "org:mybroadband",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "subtheme:dewi--dewi-network-coverage",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "place:united-states-celina-texas",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S17",
+      "to": "org:helium",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S18",
+      "to": "org:reuters",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "loctype:launch-test-site",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "place:united-states-waimea-valley-oahu",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S19",
+      "to": "org:helium",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "subtheme:dewi--dewi-network-coverage",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S20",
+      "to": "org:helium",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "subtheme:dewi--carrier-offload-neutral-host",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S26",
+      "to": "org:fierce-network",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "place:nigeria-lagos",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S21",
+      "to": "org:businessday",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S22",
+      "to": "org:atomic-mobile",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "place:italy-milan",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S23",
+      "to": "org:sky-tg24",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "place:brazil",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S24",
+      "to": "org:telecompaper-radar-da-telecom",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "loctype:lab-hospital",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "dewi:2026-09-24:S30",
+      "to": "org:nist",
+      "rel": "SOURCED_FROM"
     },
     {
       "from": "haps-uav-connectivity:2026-09-21:S08",
@@ -3277,6 +5487,906 @@
       "rel": "SOURCED_FROM"
     },
     {
+      "from": "identity:2026-09-23:S11",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S11",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S11",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S11",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S11",
+      "to": "place:albania-tirana",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S11",
+      "to": "org:autoriteti-kombetar-per-sigurine-kibernetike",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "loctype:lab-hospital",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "place:worldwide",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S28",
+      "to": "org:w3c",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "subtheme:identity--travel-border",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "place:new-zealand-wellington",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S15",
+      "to": "org:new-zealand-parliament-1news",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "place:india",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S22",
+      "to": "org:uidai",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "place:brazil",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S08",
+      "to": "org:governo-federal-secom",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "place:italy-rome",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S05",
+      "to": "org:gazzetta-ufficiale",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "place:european-union-brussels",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S01",
+      "to": "org:epicenter-works-biometric-update",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "place:china-beijing",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S09",
+      "to": "org:cyberspace-administration-of-china",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "loctype:lab-hospital",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "place:france",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S16",
+      "to": "org:fime",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S25",
+      "to": "org:ofcom",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "place:china",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S10",
+      "to": "org:ministry-of-public-security",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "place:european-union-brussels",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S02",
+      "to": "org:european-commission-eur-lex",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "place:european-union-brussels",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S03",
+      "to": "org:european-commission-eur-lex",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "subtheme:identity--liability-standards",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "place:european-union-brussels",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S04",
+      "to": "org:european-commission-eur-lex",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "domain:social",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S21",
+      "to": "org:ofcom",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "place:united-kingdom-london",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S12",
+      "to": "org:bbc-news",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "place:india",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S14",
+      "to": "org:meity-uidai",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "place:romania-bucharest",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S07",
+      "to": "org:ministerul-afacerilor-interne-ro-wallet",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S13",
+      "to": "org:ofdia-biometric-update",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "subtheme:identity--liability-standards",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "place:switzerland-geneva",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S17",
+      "to": "org:iso-openwallet-foundation",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "place:albania-tirana",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S24",
+      "to": "org:council-of-ministers-id-tech",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "place:united-states-washington-dc",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S18",
+      "to": "org:fincen",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "place:germany-berlin",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S06",
+      "to": "org:bundesregierung-bmds",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "loctype:actor-hq",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "place:india-mumbai",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S27",
+      "to": "org:uidai-mint",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "place:germany-berlin",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S30",
+      "to": "org:bmds",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "domain:political",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "place:united-kingdom",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S20",
+      "to": "org:uk-home-office-legislation",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "domain:social",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "place:italy",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S23",
+      "to": "org:euronews",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "place:poland",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S26",
+      "to": "org:biometric-update",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "domain:economic",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "loctype:regulator",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "place:cyprus",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S29",
+      "to": "org:biometric-update",
+      "rel": "SOURCED_FROM"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "domain:technological",
+      "rel": "IN_DOMAIN"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "loctype:market",
+      "rel": "HAS_LOCATION_TYPE"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "place:united-states",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "identity:2026-09-23:S19",
+      "to": "org:gsa-nextgov",
+      "rel": "SOURCED_FROM"
+    },
+    {
       "from": "leo:2026-09-22:S01",
       "to": "module:leo",
       "rel": "IN_MODULE"
@@ -3358,7 +6468,12 @@
     },
     {
       "from": "leo:2026-09-22:S34",
-      "to": "place:sweden-solna-spain-barcelona",
+      "to": "place:sweden-solna",
+      "rel": "LOCATED_IN"
+    },
+    {
+      "from": "leo:2026-09-22:S34",
+      "to": "place:spain-barcelona",
       "rel": "LOCATED_IN"
     },
     {
@@ -3598,7 +6713,7 @@
     },
     {
       "from": "leo:2026-09-22:S23",
-      "to": "place:united-states-global-iridium-mesh",
+      "to": "place:united-states",
       "rel": "LOCATED_IN"
     },
     {
@@ -4078,7 +7193,7 @@
     },
     {
       "from": "leo:2026-09-22:S14",
-      "to": "place:france-european-spaceport-chain",
+      "to": "place:france",
       "rel": "LOCATED_IN"
     },
     {
@@ -4108,7 +7223,7 @@
     },
     {
       "from": "leo:2026-09-22:S17",
-      "to": "place:france-paris-toulouse",
+      "to": "place:france-paris",
       "rel": "LOCATED_IN"
     },
     {
@@ -4168,7 +7283,7 @@
     },
     {
       "from": "leo:2026-09-22:S35",
-      "to": "place:european-union-france",
+      "to": "place:france",
       "rel": "LOCATED_IN"
     },
     {
@@ -4198,7 +7313,7 @@
     },
     {
       "from": "leo:2026-09-22:S24",
-      "to": "place:europe-global-iridium",
+      "to": "place:european-union",
       "rel": "LOCATED_IN"
     },
     {
@@ -4498,7 +7613,7 @@
     },
     {
       "from": "leo:2026-09-28:S02",
-      "to": "place:united-states-kansas-texas-arizona",
+      "to": "place:united-states",
       "rel": "LOCATED_IN"
     },
     {
@@ -4528,7 +7643,7 @@
     },
     {
       "from": "leo:2026-09-22:S20",
-      "to": "place:poland-kozowwarszawatczew",
+      "to": "place:poland",
       "rel": "LOCATED_IN"
     },
     {
@@ -5158,7 +8273,7 @@
     },
     {
       "from": "robotics:2026-09-23:S19",
-      "to": "place:european-union",
+      "to": "place:european-union-brussels",
       "rel": "LOCATED_IN"
     },
     {
@@ -5497,6 +8612,346 @@
       "rel": "SOURCED_FROM"
     },
     {
+      "from": "domain:economic",
+      "to": "subtheme:dewi--mvno-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:dewi--partnership-m-a",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:haps-uav-connectivity--haps-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:haps-uav-connectivity--uav-backhaul",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:haps-uav-connectivity--utm-u-space-comms",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:identity--liability-standards",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:leo--d2d-direct-to-smartphone",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:leo--ground-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:leo--launch-sat-tech",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:leo--leo-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:leo--satellite-iot",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:robotics--component-manufacturing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:robotics--humanoid-general-purpose",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:robotics--industrial-amr",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:economic",
+      "to": "subtheme:robotics--medical-ag-field",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:haps-uav-connectivity--spectrum-airspace-rule",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:haps-uav-connectivity--utm-u-space-comms",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--liability-standards",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:identity--travel-border",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:leo--d2d-direct-to-smartphone",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:leo--ground-wholesale",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:leo--launch-sat-tech",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:leo--leo-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:leo--spectrum-licence",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:robotics--autonomy-stack",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:political",
+      "to": "subtheme:robotics--safety-labour-rule",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:social",
+      "to": "subtheme:haps-uav-connectivity--haps-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:social",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:social",
+      "to": "subtheme:identity--payments-kyc-identity",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:dewi--carrier-offload-neutral-host",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:dewi--dewi-network-coverage",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:dewi--spectrum-licence-sharing",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:dewi--underserved-rural-last-mile",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:haps-uav-connectivity--drone-ntn-d2d",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:haps-uav-connectivity--haps-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:haps-uav-connectivity--launch-platform-tech",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:haps-uav-connectivity--uav-backhaul",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:haps-uav-connectivity--utm-u-space-comms",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:identity--eidas-eudi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:identity--national-eid-dpi",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:identity--ssi-credentials",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:leo--d2d-direct-to-smartphone",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:leo--launch-sat-tech",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:leo--leo-broadband",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:leo--satellite-iot",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:robotics--autonomy-stack",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:robotics--humanoid-general-purpose",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:robotics--industrial-amr",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:robotics--medical-ag-field",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "domain:technological",
+      "to": "subtheme:robotics--safety-labour-rule",
+      "rel": "HAS_SUBTHEME"
+    },
+    {
+      "from": "dewi:2026-09-24:W1",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W2",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W3",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W4",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W5",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W6",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "dewi:2026-09-24:W7",
+      "to": "module:dewi",
+      "rel": "IN_MODULE"
+    },
+    {
       "from": "haps-uav-connectivity:2026-09-21:W1",
       "to": "module:haps-uav-connectivity",
       "rel": "IN_MODULE"
@@ -5529,6 +8984,41 @@
     {
       "from": "haps-uav-connectivity:2026-09-21:W7",
       "to": "module:haps-uav-connectivity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W1",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W2",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W3",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W4",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W5",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W6",
+      "to": "module:identity",
+      "rel": "IN_MODULE"
+    },
+    {
+      "from": "identity:2026-09-23:W7",
+      "to": "module:identity",
       "rel": "IN_MODULE"
     },
     {

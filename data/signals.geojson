@@ -3,6 +3,1236 @@
   "features": [
     {
       "type": "Feature",
+      "id": "dewi:2026-09-24:S01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.3,
+          54.45
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S01",
+        "title": "Ofcom UK-Ireland 3.8–4.2 GHz MoU takes effect",
+        "date": "2026-05-01",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United Kingdom; Northern Ireland border",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.ofcom.org.uk/spectrum/radio-equipment/licensing-updates",
+        "status": "signal",
+        "Details": "On 1 May 2026 Ofcom brought into force an updated UK–Ireland frequency-coordination memorandum covering 3.8–4.2 GHz, the core Shared Access band used for local 5G, private networks and neutral-host cells. The agency also refreshed Shared Access Licence Guidance so applicants in Northern Ireland know the cross-border procedures that may apply. The change is operational, not a consultation: new and existing Shared Access licensees near the border must plan against Irish use of the same mid-band.",
+        "Implication": "Shared-spectrum local licensing now has a binding cross-border rule, which is the practical constraint for UK DeWi and private-RAN buildout on the island.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -7.3,
+          54.45
+        ],
+        "display_coordinates": [
+          -7.3,
+          54.45
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.88,
+          -15.79
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S02",
+        "title": "Anatel 700 MHz auction awards regional lots",
+        "date": "2026-05-04",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Brazil; Brasília",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "2–5 years",
+        "source_url": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&numProtocolo=1515549&descTipo=IPE&CodigoInstituicao=1",
+        "status": "signal",
+        "Details": "On 4 May 2026 Anatel ran the 700 MHz radiofrequency auction designed as a coverage instrument rather than a fiscal one. Regional winners included Brisanet (lots A2 and A3 in the Northeast and Centre-West, 10+10 MHz each to 2044, bids at the reserve of about R$8.1 million combined), Unifique, Amazônia 5G and iez! telecom. Outorgas were about R$23 million; build commitments are estimated near R$2 billion toward 864 localities and 6,500 km of federal highways by 2030.",
+        "Implication": "Secondary national operators now hold low-band rights that change who can cover Brazil’s remaining silent zones without buying a nationwide MNO.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -47.88,
+          -15.79
+        ],
+        "display_coordinates": [
+          -47.88,
+          -15.69956
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S28",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.69,
+          3.14
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S28",
+        "title": "U Mobile signs Vibe Mobile wholesale 5G deal",
+        "date": "2026-05-11",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Partnership / M&A",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Malaysia; Kuala Lumpur",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.u.com.my/en/about-us/newsroom/press-releases/u-mobile-adds-vibe-mobile-to-its-mvno-portfolio--enabling-5g-con",
+        "status": "signal",
+        "Details": "On 11 May 2026 U Mobile announced it had added Vibe Mobile (Elite Links (M) Sdn Bhd) as an MVNO partner on its 4G/5G network for data, domestic and international service and roaming. U Mobile’s consumer chief said the company is extending ULTRA5G to partners rather than only its own retail. Vibe’s CEO said the host deal was the launch foundation. Commercial prepaid service followed on 12 August; this row is the dated wholesale contract, not the later consumer open.",
+        "Implication": "The scarce event in many Asian 5G markets is the host agreeing to sell capacity; the brand launch is downstream of that signature.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "MYS",
+        "truth_coordinates": [
+          101.69,
+          3.14
+        ],
+        "display_coordinates": [
+          101.81154,
+          3.00663
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.55,
+          23.63
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S03",
+        "title": "US carrier subscribers roam onto Helium in Mexico",
+        "date": "2026-05-13",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Carrier offload / neutral-host",
+        "domain": "Technological",
+        "location_type": "Market",
+        "location": "Mexico",
+        "confidence": "Medium",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://x.com/helium/status/2055360166552318269",
+        "status": "signal",
+        "Details": "On 13 May 2026 Helium’s official account stated that one of the top US carriers now lets subscribers roam onto the Helium Network when they travel in Mexico, with local hotspot deployers paid for the sessions. The claim is an operating consequence of the earlier Movistar offload design: visitor devices attach to people-built Wi-Fi/Passpoint coverage instead of a new roaming tower. Helium repeated the fact on 15 May. The post does not name the US carrier in the public text.",
+        "Implication": "Carrier offload is no longer only a domestic densification trick; it is a roaming product that monetises community access points in Mexico.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "MEX",
+        "truth_coordinates": [
+          -102.55,
+          23.63
+        ],
+        "display_coordinates": [
+          -102.55,
+          23.88322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S04",
+        "title": "Noble Mobile acquires Helium Mobile carrier",
+        "date": "2026-06-02",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Partnership / M&A",
+        "domain": "Economic",
+        "location_type": "Actor HQ",
+        "location": "United States",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://blog.heliummobile.com/noble/",
+        "status": "signal",
+        "Details": "On 2 June 2026 Helium Mobile and Noble Mobile said Noble is acquiring the Helium Mobile consumer carrier. Noble also committed to use the Helium Network so its subscribers attach to community hotspots as well as the nationwide 5G host (T-Mobile, unnamed in the release but confirmed to Fierce). Terms were undisclosed. Nova Labs / Helium keep the network and carrier-enablement business. Both MVNOs already ran on the same host, so coverage continuity was the design point of the close.",
+        "Implication": "DeWi splits: the retail MVNO can be sold while the crowd-built offload layer is kept as infrastructure for several carriers.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -98.58,
+          40.08322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.55,
+          23.63
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S05",
+        "title": "Helium opens Mexico ISP coverage partnership",
+        "date": "2026-06-03",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "DeWi network / coverage",
+        "domain": "Technological",
+        "location_type": "Market",
+        "location": "Mexico",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.helium.com/blog/helium-network-the-new-secret-weapon-for-internet-service-providers-in-mexico",
+        "status": "signal",
+        "Details": "On 3 June 2026 Helium published that Mexican ISPs can extend wireless coverage on the Helium Network without funding macro capex. The post states the Mexico coverage layer is already live, with hundreds of hotspots and converted (Helium Plus) networks onboarded by local hosts, and invites ISPs to host, convert Aruba/Cisco/Meraki/Ruckus/Ubiquiti gear, or operate locally. Traffic rewards depend on actual data carried for carrier subscribers already offloading in-country.",
+        "Implication": "DeWi in Mexico moves from a single-carrier pilot to an ISP-hosted coverage market sitting under existing MNO and MVNO traffic.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "MEX",
+        "truth_coordinates": [
+          -102.55,
+          23.63
+        ],
+        "display_coordinates": [
+          -102.17909,
+          23.25656
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S06",
+        "title": "Google stops taking new CBRS SAS customers",
+        "date": "2026-06-10",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Economic",
+        "location_type": "Actor HQ",
+        "location": "United States",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.fierce-network.com/wireless/google-exits-cbrs-sas-administration-business",
+        "status": "signal",
+        "Details": "On 10 June 2026 Google Cloud said it will wind down its Citizens Broadband Radio Service Spectrum Access System. New customers were cut off from 10 June 2026; existing grants stay up through a transition and the service shuts on 10 June 2027. Operators must move CBSDs to another FCC-certified SAS (Federated Wireless, Nokia, RED Technologies, Sony, Keybridge). Federated Wireless said it had already migrated more than 180,000 devices and invited Google-SAS users to plan early.",
+        "Implication": "Shared-spectrum offload and private CBRS now concentrate on fewer SAS vendors, which is an operational risk for cable, rural and neutral-host users of the band.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -98.13751,
+          39.45656
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.42,
+          37.77
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S07",
+        "title": "Cash App Mobile opens AT&T-hosted MVNO pilot",
+        "date": "2026-06-11",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "United States; San Francisco / Oakland",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://cash.app/press/cash-app-mobile",
+        "status": "signal",
+        "Details": "On 11 June 2026 Cash App launched a pilot of Cash App Mobile: unlimited 5G talk, text and data at $40 a month including taxes, no contract or credit check, eSIM-only, running on AT&T and powered by Gigs. The plan includes 10 GB hotspot and Canada/Mexico roaming. Block said it is rolling out to selected users first. Terms of service were updated on 8 June around the product. The offer sits in the same embedded-MVNO pattern as Klarna Mobile on AT&T.",
+        "Implication": "Wholesale 5G is being packaged inside consumer-finance apps, which enlarges MVNO demand for host capacity and offload quality.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -122.42,
+          37.77
+        ],
+        "display_coordinates": [
+          -122.42,
+          37.77
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.04,
+          38.91
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S08",
+        "title": "FCC approves T-Mobile 800 MHz assignment to Grain",
+        "date": "2026-07-01",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United States; Washington, DC",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.t-mobile.com/news/business/t-mobile-completes-sale-of-800-mhz-spectrum-portfolio-to-grain-management",
+        "status": "signal",
+        "Details": "On 1 July 2026 the FCC approved the assignment of T-Mobile’s 800 MHz (Band 26) licences to Grain Management and the reverse assignment of Grain’s 600 MHz holdings to T-Mobile. The Commission called the 817–824 / 862–869 MHz pair underutilised broadband-ready low-band and attached buildout conditions to stop warehousing. Grain told the agency it would market the band to utilities, critical infrastructure and satellite D2D lessees rather than run a fourth consumer MNO.",
+        "Implication": "A nationwide low-band block is being recast as wholesale input for private wireless and D2D instead of another nationwide retail network.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -77.04,
+          38.91
+        ],
+        "display_coordinates": [
+          -77.04,
+          39.00044
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S27",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.88,
+          -15.79
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S27",
+        "title": "Anatel 2T2026 puts Brazilian MVNO base at 11.31 million",
+        "date": "2026-07-08",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Regulator",
+        "location": "Brazil; Brasília",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://sistemas.anatel.gov.br/anexar-api/publico/anexos/download/5262bda77a6a328d1851f1bb29d60623",
+        "status": "signal",
+        "Details": "In its 2T2026 competition monitoring report, using May 2026 access data and citing an 8 July 2026 pull of Anatel’s economic publications, the agency recorded 11.31 million MVNO accesses and said the virtual-SMP wholesale market and the spectrum market had been added to the monitored set alongside PGMC markets. Small operators plus MVNOs rose from 5.0 to 6.5 percent of mobile share year-on-year, leaving Vivo, Claro and TIM at 93.5 percent. The report also flags the 2T2026 700 MHz auction as the spectrum-market event of the quarter.",
+        "Implication": "Brazil’s MVNO book is now large enough that Anatel measures it as a wholesale market, which is the precondition for access-rule fights.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -47.88,
+          -15.79
+        ],
+        "display_coordinates": [
+          -48.10451,
+          -15.77091
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S09",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.85,
+          -6.21
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S09",
+        "title": "Indonesia awards 700 MHz and 2.6 GHz to three MNOs",
+        "date": "2026-07-21",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Indonesia; Jakarta",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "2–5 years",
+        "source_url": "https://kalteng.antaranews.com/berita/835680/menkomdigi-umumkan-hasil-seleksi-frekuensi-700-mhz-dan-26-ghz",
+        "status": "signal",
+        "Details": "On 21 July 2026 Indonesia’s Minister of Communication and Digital, Meutya Hafid, announced the completed 700 MHz and 2.6 GHz selection that had run since April. XLSmart received 30 MHz of 700 MHz; Telkomsel and Indosat received 20 MHz each. Telkomsel separately stated the largest combined award, 100 MHz, as 2×10 MHz at 700 MHz plus 80 MHz at 2.6 GHz. Winners must deliver at least LTE in named villages and IMT-2020/5G in named cities, and pay upfront and annual spectrum fees.",
+        "Implication": "Asia’s largest mobile market just added low-band for coverage and 2.6 GHz for capacity under explicit inclusion buildouts, not a beauty contest.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "IDN",
+        "truth_coordinates": [
+          106.85,
+          -6.21
+        ],
+        "display_coordinates": [
+          106.85,
+          -6.21
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.47,
+          50.5
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S10",
+        "title": "WvA Mobile launches on Telenet in Belgium",
+        "date": "2026-07-27",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Belgium",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://atomicmobile.com/telecom-intelligence/launches",
+        "status": "signal",
+        "Details": "On 27 July 2026 WvA Mobile launched as a consumer prepaid MVNO in Belgium hosted on Telenet (Liberty Global Technology Services), according to the Atomic Mobile launch ledger last updated 21 September 2026. The entry records the host and segment but does not publish launch pricing or a subscriber target. Telenet already supports other virtual brands on its cable-mobile footprint, so the event is a wholesale-access sale rather than a new radio network.",
+        "Implication": "Benelux wholesale remains open enough that a new consumer brand can still buy a host rather than build.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "BEL",
+        "truth_coordinates": [
+          4.47,
+          50.5
+        ],
+        "display_coordinates": [
+          4.47,
+          50.5
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.93,
+          -14.24
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S11",
+        "title": "Anatel grants secondary 2.3 GHz to TIM and Brisanet",
+        "date": "2026-07-30",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Brazil",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.datacenterdynamics.com/br/not%C3%ADcias/anatel-autoriza-uso-secund%C3%A1rio-de-espectro-para-tim-e-brisanet-at%C3%A9-2031/",
+        "status": "signal",
+        "Details": "Anatel acts published in the Diário Oficial da União on 30 July 2026 authorised secondary, non-exclusive, precarious use of additional radiofrequencies until 2031. TIM received extra mid-band across seven states; Brisanet received a 40 MHz block of 2.3 GHz in 20 municipalities across six Northeastern states. Secondary use carries no interference protection and requires coordination with primary holders. The grants sit in a summer series of Anatel loans of idle blocks to relieve data load.",
+        "Implication": "Brazil is using secondary assignments as a DeWi-adjacent sharing tool so regional mobile ISPs can add capacity without waiting for a primary auction.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -51.93,
+          -14.24
+        ],
+        "display_coordinates": [
+          -51.93,
+          -13.98678
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.2,
+          47.61
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S12",
+        "title": "T-Mobile closes 800 MHz sale to Grain for $2.9B",
+        "date": "2026-08-11",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Partnership / M&A",
+        "domain": "Economic",
+        "location_type": "Actor HQ",
+        "location": "United States; Bellevue, WA",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.t-mobile.com/news/business/t-mobile-completes-sale-of-800-mhz-spectrum-portfolio-to-grain-management",
+        "status": "signal",
+        "Details": "On 11 August 2026 T-Mobile and Grain Management closed the spectrum exchange the FCC had approved on 1 July. T-Mobile transferred its 800 MHz portfolio — about 4.85 to 14 MHz across 3,224 counties — and received $2.9 billion cash plus Grain’s 600 MHz licences (10 MHz in 212 counties). Grain said it now holds one of the largest privately held low-band books in the US and will pursue leases to utilities, enterprises and D2D operators under the FCC framework.",
+        "Implication": "Closed title on Band 26 lets a financial owner start a wholesale low-band market instead of leaving the block idle inside T-Mobile.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -122.2,
+          47.61
+        ],
+        "display_coordinates": [
+          -122.2,
+          47.61
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S29",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.04,
+          38.91
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S29",
+        "title": "Grain states 800 MHz lease path after close",
+        "date": "2026-08-11",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Partnership / M&A",
+        "domain": "Economic",
+        "location_type": "Actor HQ",
+        "location": "United States; Washington, DC",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://graingp.com/grain-management-completes-acquisition-of-nationwide-800-mhz-spectrum-portfolio/",
+        "status": "signal",
+        "Details": "On 11 August 2026 Grain Management’s close release said the newly acquired nationwide 800 MHz book — about 14 MHz blended depth, including rural counties — would be put to private wireless for electric utilities and other critical infrastructure, enterprise communications, and next-generation D2D satellite, using existing mobile protocols and device compatibility. Inside Towers separately reported Grain had already told the FCC it expected a competitive process to lease the band to D2D operators. That is a use-of-spectrum decision on close day, distinct from T-Mobile’s cash receipt.",
+        "Implication": "Low-band that sat idle in a national MNO is being offered as a shared or leased input to utilities and satellite D2D.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -77.04,
+          38.91
+        ],
+        "display_coordinates": [
+          -76.88404,
+          38.77663
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.88,
+          -15.79
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S13",
+        "title": "Anatel confines Wi-Fi to lower 6 GHz",
+        "date": "2026-08-12",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Brazil; Brasília",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://telesintese.com.br/anatel-restringe-wi-fi-a-porcao-inferior-dos-6-ghz-a-partir-de-2027/",
+        "status": "signal",
+        "Details": "On 11 August 2026 Anatel’s Board unanimously approved, and on 12 August published Acórdão nº 203 and Ato nº 10.400, amending Ato 14.448/2017. Certified WAS/RLAN (Wi-Fi 6E/7 clients, indoor APs, VLP) may operate only in 5925–6425 MHz. The 6425–7125 MHz block is reserved for collective-interest services including SMP/IMT. The act is in force on publication; mandatory compliance is 1 March 2027, with certified stock adapted at periodic maintenance.",
+        "Implication": "Community and indoor offload that assumed a full 1200 MHz of 6 GHz in Brazil now has 500 MHz and a 2027 cutover.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -47.88,
+          -15.79
+        ],
+        "display_coordinates": [
+          -47.75388,
+          -15.92337
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.69,
+          3.14
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S14",
+        "title": "Vibe Mobile goes live on U Mobile ULTRA5G",
+        "date": "2026-08-12",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Malaysia; Kuala Lumpur",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.malaysianwireless.com/2026/08/vibe-mobile-malaysia-u-mobile-ultra5g/",
+        "status": "signal",
+        "Details": "On 12 August 2026 Vibe Mobile, an Elite Links company, launched prepaid plans from RM17 to RM47 on U Mobile’s ULTRA5G host, following a May wholesale agreement. U Mobile supplies radio, domestic and international service and roaming; Vibe owns brand, plans and care. Plans include unlimited on-net/off-net voice and split mobile/hotspot quotas on the lower tiers. U Mobile said the deal extends its 5G footprint into a partner brand rather than only its own retail.",
+        "Implication": "A second-wave Asian 5G MNO is using MVNO wholesale to fill the network it just built, which is the classic DeWi-adjacent access sale.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "MYS",
+        "truth_coordinates": [
+          101.69,
+          3.14
+        ],
+        "display_coordinates": [
+          101.69,
+          3.23044
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.83,
+          21.03
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S15",
+        "title": "Vietnam Post launches Pottel MVNO on VNPT",
+        "date": "2026-08-16",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Vietnam; Hanoi",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://news.tuoitre.vn/vietnam-post-enters-domestic-mobile-telecom-market-as-new-mvno-103260816182300993.htm",
+        "status": "signal",
+        "Details": "On 16 August 2026 Vietnam Post said its Pottel tourist SIM was on sale in Vietnam, the first retail product under a December 2025 licence to run a nationwide public mobile network without its own spectrum. VNPT/VinaPhone supplies 4G/5G radio; Vietnam Post owns brand, distribution (Hanoi and Phu Quoc points named) and care. Voice, SMS, M2M and internet are in the licence. Vietnam already had five MVNOs; Pottel is the sixth.",
+        "Implication": "Postal retail plus a host MNO is how a state actor enters mobile without a spectrum auction — a wholesale pattern, not a new RAN.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "VNM",
+        "truth_coordinates": [
+          105.83,
+          21.03
+        ],
+        "display_coordinates": [
+          105.83,
+          21.03
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S25",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S25",
+        "title": "NuFibre launches nuSIM on VodafoneThree",
+        "date": "2026-08-25",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "United Kingdom",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://alertify.eu/nufibre-launches-nusim-with-unlimited-data-from-15/",
+        "status": "signal",
+        "Details": "On or about 25–26 August 2026 UK broadband provider NuFibre launched nuSIM, an eSIM-only mobile service advertised at £15 a month for unlimited UK data, calls and texts plus 20 GB of EU roaming, running across the combined Vodafone and Three network. Orders go through the website and nuHub portal; activation is a QR eSIM with no physical SIM. The Atomic tracker dates the launch 26 August and names VodafoneThree as host. NuFibre said the product is open to non-broadband customers as well.",
+        "Implication": "Fixed altnets are buying MVNO seats on the merged UK host so last-mile fibre brands can sell a mobile line without radio assets.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -2.84188,
+          55.00656
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.94,
+          -30.56
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S16",
+        "title": "PayJustNow Mobile soft-launches on Cell C",
+        "date": "2026-08-27",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "South Africa",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://mybroadband.co.za/news/cellular/665417-top-south-african-fintech-company-launches-mobile-service-provider.html",
+        "status": "signal",
+        "Details": "On 27 August 2026 Weaver Fintech began a phased rollout of PayJustNow Mobile on Cell C, confirmed by managing executive Andre Hugo and by MyBroadband on 1 September after a hands-on check. The first cohort was staff; BNPL, insurance and loan customers were scheduled through September before a full public open. Cell C is hosting multiple new MVNOs in 2026. Screenshots on PayJustNow’s site pointed to a WhatsApp-data reward, but public pricing was not a national tariff yet.",
+        "Implication": "South Africa’s fourth MNO is filling unused radio with fintech MVNOs, which is wholesale utilisation rather than new coverage.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "ZAF",
+        "truth_coordinates": [
+          22.94,
+          -30.56
+        ],
+        "display_coordinates": [
+          22.94,
+          -30.56
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.78,
+          33.32
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S17",
+        "title": "Celina Texas turns city Wi-Fi into Helium coverage",
+        "date": "2026-08-28",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "DeWi network / coverage",
+        "domain": "Technological",
+        "location_type": "Market",
+        "location": "United States; Celina, Texas",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.helium.com/blog/celina-texas-helium",
+        "status": "signal",
+        "Details": "On 28 August 2026 Helium and the City of Celina said municipal Wi-Fi at the public library, the Ralph O’Dell Senior Center and participating downtown businesses is live as Helium Network coverage. Compatible carrier phones attach automatically via Passpoint with no app or login. Helium reported about 100 GB a day already on those sites, with more locations due in the autumn. IT director Amy Alexander said the city spent nothing on new towers. Census figures cited in the post put Celina’s one-year growth at 12,700 people, 24.6 percent.",
+        "Implication": "Municipal Wi-Fi is being productised as a carrier coverage layer, which is the DeWi pattern applied to city assets rather than hobbyist hotspots.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -96.78,
+          33.32
+        ],
+        "display_coordinates": [
+          -96.78,
+          33.32
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S18",
+        "title": "Voneus buys Airband rural network out of administration",
+        "date": "2026-08-28",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Underserved / rural last-mile",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "United Kingdom",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.reuters.com/legal/transactional/aberdeen-fund-take-271-million-hit-after-broadband-provider-airbands-collapse-2026-08-28/",
+        "status": "signal",
+        "Details": "On 27 August 2026 AlixPartners were appointed joint administrators of Airband Community Internet; on 28 August they completed a sale of the business and assets to Macquarie-backed Voneus, transferring all staff and about 34,000 customers. Reuters and the FT reported Aberdeen taking a roughly £200 million fund hit and a single-digit-million sale price. Combined, Voneus said coverage reaches about 170,000 gigabit-ready rural premises. Airband had mixed full-fibre and fixed-wireless plant across England and Wales.",
+        "Implication": "Rural last-mile wireless and fibre is consolidating at distressed prices, which changes who actually keeps underserved UK premises online.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -3.44,
+          55.63322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -158.05,
+          21.64
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S19",
+        "title": "Tasa Hawaiʻi lights 14 Helium Plus APs in Waimea Valley",
+        "date": "2026-08-29",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Underserved / rural last-mile",
+        "domain": "Technological",
+        "location_type": "Launch/test site",
+        "location": "United States; Waimea Valley, Oahu",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.helium.com/blog/waimea-valley-helium-network",
+        "status": "signal",
+        "Details": "On 29 August 2026 Helium published that Tasa Hawaiʻi (Viktor Savchenko and William Todd) had finished a Helium Plus overlay in 1,800-acre Waimea Valley. Fourteen access points cover the three-quarter-mile trail from the visitor centre to the waterfall with 802.11r handoff. Over a recent 30-day window the sites averaged about 1,206 connected devices a day against roughly 1,200–1,300 daily visitors. Fibre used existing conduit; work ran after hours so the conservation landscape was not opened for a tower.",
+        "Implication": "DeWi is being used as the legally and economically feasible way to cover places a macro RAN will not enter.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -158.05,
+          21.64
+        ],
+        "display_coordinates": [
+          -158.05,
+          21.64
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S20",
+        "title": "HeliumOS goes live with Affiniti as first customer",
+        "date": "2026-09-01",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "DeWi network / coverage",
+        "domain": "Technological",
+        "location_type": "Actor HQ",
+        "location": "United States",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.helium.com/blog/introducing-heliumos",
+        "status": "signal",
+        "Details": "On 1 September 2026 Helium launched HeliumOS, stating it is live rather than a roadmap, with Affiniti Ventures (owner of Noble Mobile and the acquired Helium Mobile brand) as the first customer. The stack packages carrier-enablement BSS/OSS (SIM, billing, provisioning), WOX session control for Wi-Fi offload onto the Helium Network, HeliumAI analytics and a Passpoint toolkit for venues. Fierce reported the same day that Helium is pitching the platform to MNOs, MVNOs, ISPs and brands, with AT&T already an offload user.",
+        "Implication": "The DeWi network is being sold as an operating system other carriers can point traffic at, not only as a token-incentivised hotspot map.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -99.3677,
+          39.88345
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S26",
+        "title": "Helium pitches HeliumOS to carriers and MVNOs",
+        "date": "2026-09-01",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Carrier offload / neutral-host",
+        "domain": "Technological",
+        "location_type": "Actor HQ",
+        "location": "United States",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://www.fierce-network.com/wireless/helium-pitches-its-playbook-carriers-mvnos-and-brands",
+        "status": "signal",
+        "Details": "On 1 September 2026 Fierce Network reported Helium CEO Mario Di Dio opening HeliumOS to wireless operators, MVNOs, ISPs and brands. Affiniti (Noble / Helium Mobile) is live on Carrier Enablement, the Wi-Fi Toolkit and analytics. Di Dio said Helium already has carrier partnerships in the United States and Mexico, that most traffic is US-driven by the AT&T offload, and that expansion into Brazil and the UK is underway. This is the trade confirmation of the HeliumOS product launch, with named MNO relationships.",
+        "Implication": "AT&T offload plus a sold MVNE stack is the wholesale path by which DeWi coverage becomes a carrier input rather than a consumer brand.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -98.75115,
+          39.08194
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.38,
+          6.52
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S21",
+        "title": "Lebara Nigeria starts nationwide MVNO service on Airtel",
+        "date": "2026-09-14",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Nigeria; Lagos",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://businessday.ng/brands-advertising/article/lebara-nigeria-goes-live-nigerias-first-self-onboarding-telecom-network-now-open-nationwide/",
+        "status": "signal",
+        "Details": "On 14 September 2026 Lebara Nigeria said its network was commercially live nationwide after a February Lagos soft launch. The brand rides Airtel Nigeria’s radio under an NCC Tier-5 MVNO licence that took effect in March 2024, with VAS2Nets as the local licence partner. Customers can self-KYC in the My LebaraNG app, take a physical SIM or eSIM, and buy through more than 1,000 agents including Slot stores. ITWeb Africa noted only Vitel Wireless had launched commercially before, in October 2025, despite 46 NCC licences.",
+        "Implication": "Nigeria’s MVNO licences are finally converting into live wholesale brands, which is the access event the 2022 rules were written to create.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "NGA",
+        "truth_coordinates": [
+          3.38,
+          6.52
+        ],
+        "display_coordinates": [
+          3.38,
+          6.52
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S22",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S22",
+        "title": "Airspan completes buy of Cambium fixed-wireless lines",
+        "date": "2026-09-22",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Partnership / M&A",
+        "domain": "Economic",
+        "location_type": "Actor HQ",
+        "location": "United States",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Adjacent",
+        "horizon": "12 months",
+        "source_url": "https://atomicmobile.com/telecom-intelligence/acquisitions",
+        "status": "signal",
+        "Details": "On 22 September 2026 Airspan Networks Holdings LLC completed the acquisition of Cambium Networks Ltd’s fixed-wireless product lines, per Atomic Mobile’s acquisition ledger (undisclosed value, status completed, market global). Cambium access points are widely used by WISPs, community networks and, in 2025–26, by XNET-style neutral-host Wi-Fi offload. Combining Airspan’s 4G/5G small-cell line with Cambium’s FWA radios concentrates a supplier that rural and DeWi builders actually install.",
+        "Implication": "The radio kit under many underserved and offload deployments now sits with one vendor group, which is a supply-side concentration risk.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -97.86986,
+          40.25093
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.19,
+          45.46
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S23",
+        "title": "Sky Italia starts Sky Mobile as a full MVNO",
+        "date": "2026-09-23",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "MVNO / wholesale",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Italy; Milan",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://tg24.sky.it/tecnologia/2026/09/23/sky-mobile-offerte",
+        "status": "signal",
+        "Details": "On 23 September 2026 Sky Italia began selling Sky Mobile Maxi (€7.90, 150 GB 5G) and Ultra (€9.90, 250 GB) as an MVNO after Mimit authorisation, ending the prior “powered by Fastweb” reseller model. Radio remains Fastweb+Vodafone. CEO Andrea Duilio presented the change as control of offers and care inside a TV-plus-Wi-Fi bundle (triple-play from €35.90 for 18 months). Existing Fastweb-powered customers may migrate. Sky TG24 and Il Sole 24 Ore carried the same-day launch.",
+        "Implication": "EU media groups are stepping up from branded reseller to MVNO so they, not the host, set the mobile contract sitting next to broadband and TV.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "ITA",
+        "truth_coordinates": [
+          9.19,
+          45.46
+        ],
+        "display_coordinates": [
+          9.19,
+          45.46
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S24",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.93,
+          -14.24
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S24",
+        "title": "Brisanet gets more secondary 2.3 GHz in 15 towns",
+        "date": "2026-09-23",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Underserved / rural last-mile",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Brazil; Maranhão, Bahia, Alagoas",
+        "confidence": "Medium",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.telecompaper.com/news/brisanet-secures-secondary-23-ghz-spectrum-in-northeast-brazil--1583660",
+        "status": "signal",
+        "Details": "On 23 September 2026 Brazilian trade desks reported Anatel had granted Brisanet secondary use of an additional 40 MHz 2.3 GHz block in 15 small municipalities — 11 in Maranhão, three in Bahia, one in Alagoas — valid to August 2031, non-exclusive and unprotected. The grant is separate from the 30 July secondary package. Brisanet is a regional fibre-and-mobile operator using borrowed mid-band to thicken coverage where it already holds 700 MHz build duties from the May auction.",
+        "Implication": "Repeated secondary loans are how Brazil is quietly sharing mid-band into towns that will not see a primary 2.3 GHz winner.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -51.93,
+          -14.24
+        ],
+        "display_coordinates": [
+          -51.57942,
+          -14.61344
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dewi:2026-09-24:S30",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "dewi:2026-09-24:S30",
+        "title": "NIST publishes CBRS model-to-measurement validation",
+        "date": "2026-09-23",
+        "module": "DeWi / decentralized wireless",
+        "module_slug": "dewi",
+        "subtheme": "Spectrum / licence / sharing",
+        "domain": "Technological",
+        "location_type": "Lab/hospital",
+        "location": "United States",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Adjacent",
+        "horizon": "2–5 years",
+        "source_url": "https://www.nist.gov/news-events/news/2026/09/validating-spectrum-cbrs-band-models-measurements",
+        "status": "signal",
+        "Details": "On 23 September 2026 NIST published a technical note on validating Citizens Broadband Radio Service sharing models against measurements. The piece restates the FCC three-tier design: federal incumbents, SAS-assigned commercial CBSDs, and ESC sensors that force commercial stations off a channel when a protected federal system appears. NIST frames measurement-based validation as the evidence base federal agencies, industry and standards bodies need to balance incumbent protection with commercial use of 3550–3700 MHz.",
+        "Implication": "CBRS only works if the sharing model matches the field; a dated NIST validation is input to whether offload and private LTE in the band keep their rules.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -99.14889,
+          40.52142
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
       "id": "haps-uav-connectivity:2026-09-21:S08",
       "geometry": {
         "type": "Point",
@@ -77,8 +1307,8 @@
           39.83
         ],
         "display_coordinates": [
-          -98.58,
-          40.08322
+          -97.48892,
+          39.60324
         ],
         "jitter": true
       }
@@ -229,8 +1459,8 @@
           38.91
         ],
         "display_coordinates": [
-          -76.88404,
-          38.77663
+          -76.7897,
+          39.06033
         ],
         "jitter": true
       }
@@ -311,8 +1541,8 @@
           38.91
         ],
         "display_coordinates": [
-          -76.7897,
-          39.06033
+          -77.24051,
+          39.15693
         ],
         "jitter": true
       }
@@ -393,8 +1623,8 @@
           39.83
         ],
         "display_coordinates": [
-          -98.13751,
-          39.45656
+          -99.6397,
+          39.40449
         ],
         "jitter": true
       }
@@ -844,8 +2074,8 @@
           38.91
         ],
         "display_coordinates": [
-          -77.31764,
-          38.92909
+          -77.10032,
+          38.64284
         ],
         "jitter": true
       }
@@ -967,8 +2197,8 @@
           38.91
         ],
         "display_coordinates": [
-          -77.04,
-          39.00044
+          -77.31764,
+          38.92909
         ],
         "jitter": true
       }
@@ -1008,8 +2238,8 @@
           55.38
         ],
         "display_coordinates": [
-          -3.44,
-          55.63322
+          -4.50475,
+          55.43345
         ],
         "jitter": true
       }
@@ -1090,8 +2320,8 @@
           55.38
         ],
         "display_coordinates": [
-          -2.84188,
-          55.00656
+          -2.4801,
+          55.80093
         ],
         "jitter": true
       }
@@ -1221,6 +2451,1224 @@
     },
     {
       "type": "Feature",
+      "id": "identity:2026-09-23:S11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.82,
+          41.33
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S11",
+        "title": "Albania passes eID, trust and wallet statute",
+        "date": "2026-05-07",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Albania; Tirana",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://aksk.gov.al/en/the-law-on-electronic-identification-trust-services-and-the-digital-identity-wallet-has-been-approved/",
+        "status": "signal",
+        "Details": "On 7 May 2026 the Parliament of Albania approved the law On Electronic Identification, Trust Services, and the Digital Identity Wallet after committee review on 4–5 May. The National Authority on Cyber Security says the act aligns with eIDAS 1 and 2 and creates a free Digital Identity Wallet for storing and presenting identification data and electronic attestations, including identity documents, driving licences and diplomas. It is milestone 1 of Reform 3.1.1 in the 2024–2027 National Reform Agenda. The law entered into force in June.",
+        "Implication": "A candidate country put EUDI-class wallet law on the books before most member states finished certification. Accession DPI now has a statutory hook. Implementing acts and a live wallet remain to be built.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "ALB",
+        "truth_coordinates": [
+          19.82,
+          41.33
+        ],
+        "display_coordinates": [
+          19.82,
+          41.42044
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S28",
+      "geometry": null,
+      "properties": {
+        "id": "identity:2026-09-23:S28",
+        "title": "W3C opens VC Data Model 2.1 working drafts",
+        "date": "2026-05-11",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "SSI / credentials",
+        "domain": "Technological",
+        "location_type": "Lab/hospital",
+        "location": "Worldwide",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Adjacent",
+        "horizon": "12 months",
+        "source_url": "https://www.w3.org/standards/history/vc-data-model-2.1/",
+        "status": "signal",
+        "Details": "After publishing the Verifiable Credentials 2.0 family as W3C Recommendations on 15 May 2025, the Verifiable Credentials Working Group issued a First Public Working Draft of Verifiable Credentials Data Model v2.1 on 9 April 2026 and continued dated Working Drafts on 29 April, 11 May, 9 August, 16 August, 5 September, 13 September and 20 September 2026. The 2.0 recs remain the stable reference; 2.1 is the in-window maintenance and clarification track used by EUDI and national wallet profiles that cite VCDM.",
+        "Implication": "SSI specs did not freeze at VCDM 2.0. Implementers pinning ARF and OpenID4VP to VCDM must watch 2.1 diffs for breaking clarifications. Pin implementations to 2.0 recs until 2.1 is itself a rec.",
+        "geom_kind": "none",
+        "coord_source": "none",
+        "iso3": "",
+        "truth_coordinates": null,
+        "display_coordinates": null,
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          174.78,
+          -41.29
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S15",
+        "title": "New Zealand legalises optional digital driver licences",
+        "date": "2026-05-14",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Travel/border",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "New Zealand; Wellington",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.1news.co.nz/2026/05/14/digital-driver-licences-are-now-legal-what-you-need-to-know/",
+        "status": "signal",
+        "Details": "On 14 May 2026 New Zealand’s Parliament passed the third reading of the Regulatory Systems (Transport) Amendment Bill, making digital driver licences a legal optional alternative to the plastic card. The Act also allows digital substitutes for warrant-of-fitness and registration labels and electronic regulatory notices. Licences are expected to live in the Govt.nz app. NZTA is designing the scheme with Austroads. Physical cards remain available indefinitely. Detailed rules still needed consultation later in 2026.",
+        "Implication": "A small high-trust state put mDL into statute without retiring plastic. Implementation, not the Act, is now the constraint for rental and police acceptors. Consultation on detailed rules was still required after Royal assent.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "NZL",
+        "truth_coordinates": [
+          174.78,
+          -41.29
+        ],
+        "display_coordinates": [
+          174.78,
+          -41.29
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S22",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.96,
+          20.59
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S22",
+        "title": "UIDAI extends free Aadhaar document updates",
+        "date": "2026-05-19",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Payments/KYC identity",
+        "domain": "Economic",
+        "location_type": "Regulator",
+        "location": "India",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.business-standard.com/finance/personal-finance/aadhaar-free-online-update-extended-until-june-how-to-conduct-process-126051901206_1.html",
+        "status": "signal",
+        "Details": "On 19 May 2026 UIDAI said free online proof-of-identity and proof-of-address updates on the myAadhaar portal, due to end in June 2026, would run from 15 June 2026 to 14 June 2027. The authority is pushing holders who enrolled years ago to upload fresh documents so the database stays usable for banking, tax, insurance and subsidy KYC. Biometric updates between ages 7 and 15 stay free until 30 September 2026; other biometric updates still cost Rs 125. The older mAadhaar app is slated for retirement.",
+        "Implication": "Keeping the foundational ID current is now an explicit one-year public subsidy. Stale Aadhaar records were becoming a KYC failure mode for banks. Chargeable biometric updates stay on a separate price list.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "IND",
+        "truth_coordinates": [
+          78.96,
+          20.59
+        ],
+        "display_coordinates": [
+          79.323,
+          20.21656
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.93,
+          -14.24
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S08",
+        "title": "Brazil CIN passes 55.8 million issued IDs",
+        "date": "2026-06-15",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Brazil",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/06/mais-de-55-milhoes-de-brasileiros-ja-emitiram-a-nova-carteira-de-identidade-nacional",
+        "status": "signal",
+        "Details": "On 15 June 2026 the Secretaria de Comunicação Social reported that 55.8 million Brazilians had been issued the Carteira de Identidade Nacional as of 12 June, about 1.13 million a month and 39,600 a day. First issue is free in every state; the number is the CPF. The digital CIN sits in the gov.br app document wallet after the printed card is received and supports Gold-level gov.br recovery. Federal notices in June pushed holders to download the digital copy.",
+        "Implication": "Brazil’s civil-registry modernisation is no longer a pilot. Benefit-biometric mandates in 2027–28 now have a mass CPF-keyed credential to attach to. States that still run old RG numbers are now the exception.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "BRA",
+        "truth_coordinates": [
+          -51.93,
+          -14.24
+        ],
+        "display_coordinates": [
+          -52.55409,
+          -14.18655
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.5,
+          41.9
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S05",
+        "title": "Italy decrees IT-Wallet guidelines and trial rules",
+        "date": "2026-06-17",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Italy; Rome",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2026-07-23&atto.codiceRedazionale=26A03678&elenco30giorni=false",
+        "status": "signal",
+        "Details": "A 17 June 2026 decree of the Presidency of the Council of Ministers, Department for Digital Transformation, approved the Linee guida del Sistema IT-Wallet and the rules for experimentation under CAD art. 64-quater. Published in Gazzetta Ufficiale Serie Generale n.169 on 23 July 2026 (26A03678). Specs will be drafted and updated during the trial by the Department, adopted by decree, and shared with AgID and the National Cybersecurity Agency, with later alignment to eIDAS 2.0.",
+        "Implication": "Italy locked a live national wallet path instead of waiting for full Union certification. Private wallets can register against published trial rules this year. That is a production legal basis, not a slide.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "ITA",
+        "truth_coordinates": [
+          12.5,
+          41.9
+        ],
+        "display_coordinates": [
+          12.5,
+          41.9
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.35,
+          50.85
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S01",
+        "title": "eIDAS Committee keeps wallet portrait optional",
+        "date": "2026-06-18",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "European Union; Brussels",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://epicenter.works/en/content/eu-digital-identity-the-law-cannot-fix-what-technology-has-broken",
+        "status": "signal",
+        "Details": "On 18 June 2026 the eIDAS Committee settled a standoff on Person Identification Data. Ten member states had opposed a Commission push to make a biometric portrait mandatory in every EUDI Wallet. The compromise lets national authorities offer users an opt-out while states still issue a portrait field. Privacy groups said revocation and unlinkability text was also softened. The vote unblocked the mid-July implementing-act package that updates wallet standards ahead of the December 2026 offer deadline.",
+        "Implication": "PID payload is no longer uniform across the Union. Cross-border face-to-face checks and ISO mDL readers will split by how each state designs the portrait opt-out.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "EU",
+        "truth_coordinates": [
+          4.35,
+          50.85
+        ],
+        "display_coordinates": [
+          4.54222,
+          50.71663
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S09",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.41,
+          39.9
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S09",
+        "title": "CAC opens draft on distributed digital identity",
+        "date": "2026-06-18",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "SSI / credentials",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "China; Beijing",
+        "confidence": "Medium",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.biometricupdate.com/202606/china-seeks-feedback-on-state-backed-decentralized-digital-identity-framework",
+        "status": "signal",
+        "Details": "On 18 June 2026 the Cyberspace Administration of China opened public comment, through 18 July, on draft Provisions on Promoting the Interoperability and Mutual Recognition of Distributed Digital Identities. The text defines distributed digital identity as blockchain-based user-managed identity built from identifiers, keys, verifiable credentials and presentations. The public service layer is to run on the national blockchain network with authorised identity providers, VC issuers and verifiers. Goal: cross-region, cross-industry, cross-platform recognition.",
+        "Implication": "China is coding SSI vocabulary into a state trust framework rather than a private DID method. Mutual recognition will sit on a government chain. Comment closed 18 July; a final regulation is still pending.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "CHN",
+        "truth_coordinates": [
+          116.41,
+          39.9
+        ],
+        "display_coordinates": [
+          116.41,
+          39.9
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.21,
+          46.23
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S16",
+        "title": "Fime opens independent mDL wallet certification",
+        "date": "2026-06-30",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "SSI / credentials",
+        "domain": "Technological",
+        "location_type": "Lab/hospital",
+        "location": "France",
+        "confidence": "High",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://www.biometricupdate.com/202607/fime-launches-mdl-certification-scheme-for-wallets-readers",
+        "status": "signal",
+        "Details": "On 30 June 2026 testing house Fime launched a certification scheme for mobile driving-licence wallets and readers, the first in a planned family that it says will later cover EUDI Wallets. Products are assessed against ISO/IEC 18013-5:2021 for in-person presentation and ISO/IEC TS 18013-7:2025 for remote presentation. Governance follows ISO/IEC 17065; labs run to ISO/IEC 17025; certification decisions are separated from Fime’s advisory work. Certified products may use a Fime mark.",
+        "Implication": "mDL interoperability is moving from bilateral pilots to a paid third-party mark. EUDI certification will likely reuse this same lab network. Without a mark, reader vendors keep doing pairwise tests.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "FRA",
+        "truth_coordinates": [
+          2.21,
+          46.23
+        ],
+        "display_coordinates": [
+          2.21,
+          46.48322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S25",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S25",
+        "title": "Ofcom consults Category 1 identity-verification duty",
+        "date": "2026-07-10",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Payments/KYC identity",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United Kingdom",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.ofcom.org.uk/siteassets/resources/documents/consultations/giving-users-more-choice-control-and-trust-in-their-online-experience/documents/draft-user-identity-verification-guidance.pdf",
+        "status": "signal",
+        "Details": "On 10 July 2026 Ofcom published draft guidance for Category 1 service providers on Online Safety Act sections 64 and 65. Section 64(1) requires those providers to offer all UK adult users the option to verify their identity. The draft lists acceptable attributes (legal name, age, facial similarity, residence, employer) and methods, including government documents and verifiable digital credentials. Consultation closes 2 October 2026. The text points providers at the UK DVS register and the forthcoming CertifID trust mark.",
+        "Implication": "Identity verification on large platforms becomes an OSA product duty, separate from age assurance. DVS credentials are the path Ofcom is writing down. Consultation closed 2 October 2026; final guidance is next.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -4.87241,
+          54.95449
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.2,
+          35.86
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S10",
+        "title": "China network ID hits 40 million holders",
+        "date": "2026-07-13",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "China",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://legal.gmw.cn/2026-07/13/content_38881672.htm",
+        "status": "signal",
+        "Details": "On 13 July 2026, marking one year of the National Network Identity Authentication Public Service Measures, the Ministry of Public Security said 40 million people had obtained a national network ID, the app had 90 million downloads, and the service had run 280 million authentications. More than 400 agencies and firms and 530 apps were connected. WeChat, QQ, Weibo, Taobao, JD, Pinduoduo, Douyin and others offer one-tap login so platforms get a real-name check without receiving the underlying civil identity. Seventeen provincial gov-service systems are in.",
+        "Implication": "A voluntary national web ID is already a production login rail on the large consumer platforms. ‘Real name without revealing name’ is now an operating pattern.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "CHN",
+        "truth_coordinates": [
+          104.2,
+          35.86
+        ],
+        "display_coordinates": [
+          104.2,
+          36.11322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.35,
+          50.85
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S02",
+        "title": "Commission adopts IR 2026/1731 wallet standards",
+        "date": "2026-07-15",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "European Union; Brussels",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2026/1731/oj/eng",
+        "status": "signal",
+        "Details": "Commission Implementing Regulation (EU) 2026/1731 of 15 July 2026 amends IRs 2024/2977, 2024/2979, 2024/2980 and 2024/2982. It realigns wallet specifications with the evolved Architecture and Reference Framework, inserts Article 3a requiring an explicit user warning before portrait disclosure, adds an EU Digital Identity Wallet Trust Mark, and profiles OpenID4VP plus ISO/IEC 18013-5/7 presentation. Published in the Official Journal as 2026/1731 on 22 July; in force twenty days later and binding in all member states.",
+        "Implication": "The late-cycle standards lock is now law, not ARF guidance. Builders shipping to the 2026 offer date must certify protocols, PID and the trust mark against this package.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "EU",
+        "truth_coordinates": [
+          4.35,
+          50.85
+        ],
+        "display_coordinates": [
+          4.00781,
+          50.86909
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.35,
+          50.85
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S03",
+        "title": "IR 2026/1730 automates relying-party certificates",
+        "date": "2026-07-15",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "European Union; Brussels",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2026/1730/oj/eng",
+        "status": "signal",
+        "Details": "Commission Implementing Regulation (EU) 2026/1730 of 15 July 2026 amends IR 2025/848. Member states must authorise at least one certificate authority to issue wallet-relying-party registration certificates automatically and without undue delay. Certificates may go only to registered parties, must encode intended use, and must carry a Union-harmonised general access policy so wallets can refuse over-asking. Published OJ L 2026/1730 on 22 July.",
+        "Implication": "Over-asking controls move from civil-society demand into binding certificate semantics. Unregistered verifiers will fail wallet presentation checks across the Union. Over-asking becomes a machine-checkable certificate claim.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "EU",
+        "truth_coordinates": [
+          4.35,
+          50.85
+        ],
+        "display_coordinates": [
+          4.65849,
+          51.00033
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.35,
+          50.85
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S04",
+        "title": "IR 2026/1735 updates QEAA authentic-source rules",
+        "date": "2026-07-15",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Liability/standards",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "European Union; Brussels",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202601735",
+        "status": "signal",
+        "Details": "Commission Implementing Regulation (EU) 2026/1735 of 15 July 2026 amends IR 2025/1569 on applicable standards and specifications for qualified electronic attestations of attributes and public-sector authentic-source attestations. It replaces Annexes I and II, adds Annex IV, and sets rules for signing and sealing verification results against authentic sources. Article 1(3) applies from 1 January 2027; the rest enters into force twenty days after OJ publication.",
+        "Implication": "Attribute catalogues and revocation semantics are now a dated legal artefact. National PID and diploma issuers cannot stay on the 2025 annexes after January 2027.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "EU",
+        "truth_coordinates": [
+          4.35,
+          50.85
+        ],
+        "display_coordinates": [
+          4.27565,
+          50.58284
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S21",
+        "title": "Ofcom reports 69 million UK age checks",
+        "date": "2026-07-16",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Payments/KYC identity",
+        "domain": "Social",
+        "location_type": "Regulator",
+        "location": "United Kingdom",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://assets.publishing.service.gov.uk/media/6a5770ae6d6d5c7e2845c9d0/Web-_accessible_Report_on_the_use_of_age_assurance_1.pdf",
+        "status": "signal",
+        "Details": "On 16 July 2026 Ofcom laid before Parliament its Online Safety Act section 157 report on age assurance. Between July and December 2025 a sample of 32 UK-facing services completed more than 69 million age checks, a 23-fold rise on the prior six months. The report records the government’s 15 June 2026 plan to restrict under-16s on social media and says Ofcom will deliver a technical assessment of highly effective age assurance at 16 by the end of October 2026. Checks are now an operating reality, not a pilot.",
+        "Implication": "Age assurance volume is large enough to reshape identity demand in the UK even after the national ID scrap. Providers, not a state wallet, hold the rail.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -1.96518,
+          55.15324
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.13,
+          51.51
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S12",
+        "title": "UK incoming PM scraps national digital ID",
+        "date": "2026-07-18",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United Kingdom; London",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.bbc.co.uk/news/articles/c5y08z25q8eo",
+        "status": "signal",
+        "Details": "On 18 July 2026 Andy Burnham, taking office as prime minister, pledged to scrap the government-issued digital ID scheme launched under Keir Starmer. Starmer had first made digital ID mandatory for right-to-work checks, then recast it as voluntary after a petition near three million signatures. Burnham said time and money would move to cost-of-living measures. TechCrunch put the three-year cost estimate at £1.8 billion. The National Audit Office later said fragmented data and trust problems remain even without a national ID.",
+        "Implication": "The UK state wallet path is closed for this parliament. Age assurance and right-to-work now lean on the private DVS trust framework instead. GOV.UK Wallet documents are not a substitute national eID.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -0.13,
+          51.51
+        ],
+        "display_coordinates": [
+          -0.13,
+          51.51
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.96,
+          20.59
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S14",
+        "title": "Aadhaar app crosses 40 million downloads",
+        "date": "2026-07-21",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "India",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.biometricupdate.com/202607/aadhaar-app-tops-40m-downloads-as-india-embraces-digital-first-identity",
+        "status": "signal",
+        "Details": "On 21 July 2026 India’s Ministry of Electronics and IT said the Aadhaar app had passed 40 million downloads, up from 31 million a month earlier. UIDAI figures for early July showed 1.16 million address updates, 4.9 million mobile updates and 1.25 million email updates through the app, plus 19.1 million biometric lock or unlock actions. Email update was made free through 31 December. UIDAI also said the older mAadhaar app would be retired in favour of QR-based sharing and tighter privacy controls.",
+        "Implication": "India’s identity layer is moving from centre visits and PDF e-Aadhaar to an app that updates and shares attributes. KYC copy-culture is the casualty. Photocopy KYC is the process being displaced.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "IND",
+        "truth_coordinates": [
+          78.96,
+          20.59
+        ],
+        "display_coordinates": [
+          78.96,
+          20.84322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.1,
+          44.43
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S07",
+        "title": "Romania publishes ROWallet site and PID repos",
+        "date": "2026-09-01",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Technological",
+        "location_type": "Actor HQ",
+        "location": "Romania; Bucharest",
+        "confidence": "High",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://rowallet.gov.ro/despre-proiect",
+        "status": "signal",
+        "Details": "On 1 September 2026 Romania’s Ministry of Internal Affairs opened rowallet.gov.ro and published technical documentation on GitHub (rowallet-documentation, rowallet-pid). Official calendar: public repos 31 August, test build 31 October, certified MVP beta 22 December, ROWallet v1 on 14 January 2027. The stack is adapted from Germany’s open-source RoEUDIW; personal data is to stay on national infrastructure. The app is not yet in stores.",
+        "Implication": "A late-starting member state chose publication and a sandbox over a 2026 store release. Cross-border testers now have a national PID profile to hit. Store presence is still a 2027 event.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "ROU",
+        "truth_coordinates": [
+          26.1,
+          44.43
+        ],
+        "display_coordinates": [
+          26.1,
+          44.43
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S13",
+        "title": "UK DVS Trust Framework v1.0 takes effect",
+        "date": "2026-09-01",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "SSI / credentials",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United Kingdom",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.biometricupdate.com/202608/uk-digital-verification-services-trust-framework-v1-0-takes-effect",
+        "status": "signal",
+        "Details": "From 1 September 2026 version 1.0 of the UK Digital Verification Services Trust Framework is in force, replacing the prior DIATF 0.4 path for new certifications. Providers certified against 1.0 may use the trust mark; new applicants certify only to 1.0; existing 0.4 services have at least fifteen months to uplift, with an extra year option at the next evaluation. The register listed 46 providers and 63 certified services by mid-September. Age-restricted alcohol sales now require a registered DVS result.",
+        "Implication": "Private UK digital identity finally has a live legal mark. Public-sector ID cancellation and private certification now run on separate tracks. Alcohol and OSA duties now point at that mark.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -3.67135,
+          54.63194
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.14,
+          46.2
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S17",
+        "title": "ISO and OpenWallet make mDL standards free",
+        "date": "2026-09-02",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Liability/standards",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Switzerland; Geneva",
+        "confidence": "High",
+        "stakeholder_relevance": "Medium",
+        "horizon": "Now",
+        "source_url": "https://www.biometricupdate.com/202609/key-digital-identity-players-partner-to-make-iso-iec-mdl-credential-standards-free",
+        "status": "signal",
+        "Details": "At the Global Digital Collaboration Conference 2026 in Geneva, ISO, IEC, DIN and the OpenWallet Foundation launched a programme to make ISO/IEC 18013 and ISO/IEC 23220 series standards free to download. OpenWallet will manage the effort. Sponsors include AAMVA, Austroads, France Titres, Fime, Idemia, FaceTec and others. Those series currently list between about CHF 18 and CHF 227 per part. AAMVA, Austroads and France Titres already run national mDL or wallet programmes on the same texts.",
+        "Implication": "A paywalled ISO stack was a real adoption tax. Free texts lower the cost of national mDL and EUDI reader work in poorer administrations. National DMVs can now put the text in every RFP.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "CHE",
+        "truth_coordinates": [
+          6.14,
+          46.2
+        ],
+        "display_coordinates": [
+          6.14,
+          46.2
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S24",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.82,
+          41.33
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S24",
+        "title": "Albania widens ALBTrace digital-ID mandate",
+        "date": "2026-09-03",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Albania; Tirana",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://idtechwire.com/albania-expands-albtraceco-mandate-across-biometric-and-digital-identity-systems/",
+        "status": "signal",
+        "Details": "In early September 2026 Albania’s Council of Ministers expanded the mandate of the state-owned biometric-document company backed by ALBTraceCo. The amended 2023 measure now covers design, operation and maintenance of biometric identity systems, electronic identification, authentication, verification and protection of identity and biometric data, plus blank biometric documents and critical platforms. The Interior Ministry, the document company and ALBTraceCo must implement the decision after Official Gazette publication. The May wallet law has been in force since June.",
+        "Implication": "Legal alignment with eIDAS is being paired with a sovereign operator, not a multi-vendor market. Procurement and data residency follow the state firm. Data residency follows the state firm, not a vendor cloud.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "ALB",
+        "truth_coordinates": [
+          19.82,
+          41.33
+        ],
+        "display_coordinates": [
+          19.98162,
+          41.19663
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.04,
+          38.91
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S18",
+        "title": "FinCEN says banks may accept state mDLs",
+        "date": "2026-09-08",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Payments/KYC identity",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United States; Washington, DC",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.fincen.gov/news/news-releases/fincen-issues-frequently-asked-questions-regarding-treatment-verifiable-digital",
+        "status": "signal",
+        "Details": "On 8 September 2026 FinCEN, jointly with Federal Reserve, FDIC, NCUA and OCC staff, issued two new FAQs and updated one existing FAQ on verifiable digital credentials under the Customer Identification Program rule. An unexpired state mDL or other government-issued VDC that evidences nationality or residence and bears a photograph or similar safeguard qualifies as government-issued identification. Institutions may use it in person or remotely if they can extract the data and their CIP permits it. The rule neither requires nor forbids acceptance.",
+        "Implication": "The long CIP ambiguity on phone-held licences is closed. Large US banks can wire mDL into onboarding without waiting for a no-action letter. Remote account opening is explicitly in scope if CIP allows it.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -77.04,
+          38.91
+        ],
+        "display_coordinates": [
+          -76.65543,
+          38.82901
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.52
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S06",
+        "title": "German Cabinet backs DIdG and brands d-you",
+        "date": "2026-09-09",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "Germany; Berlin",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "12 months",
+        "source_url": "https://www.bundesregierung.de/breg-de/aktuelles/digital-wallet-2452384",
+        "status": "signal",
+        "Details": "On 9 September 2026 the Federal Cabinet adopted the draft Digitale Identitätengesetz, the national legal basis for EUDI Wallet use in Germany. The same day Digital Minister Karsten Wildberger unveiled the state wallet brand d-you and listed about 40 launch partners, including Deutsche Post, Vodafone, BVR, DSGV, Bundesagentur für Arbeit and several Länder. Go-live is set for 2 January 2027, nine days after the Union offer deadline. The app is voluntary, free, and device-stored.",
+        "Implication": "Germany chose a post-deadline launch with a partner ecosystem rather than a thin 24 December drop. Bundestag passage of DIdG is now the gate. Bundestag passage of DIdG remains the last legal gate.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "DEU",
+        "truth_coordinates": [
+          13.4,
+          52.52
+        ],
+        "display_coordinates": [
+          13.4,
+          52.61044
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S27",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.88,
+          19.08
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S27",
+        "title": "UIDAI flags 100 million daily Aadhaar auths",
+        "date": "2026-09-09",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Technological",
+        "location_type": "Actor HQ",
+        "location": "India; Mumbai",
+        "confidence": "Medium",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.livemint.com/news/aadhaar-prepares-for-threefold-jump-in-daily-authentications-uidai-chief-neelkanth-mishra-11788953180553.html",
+        "status": "signal",
+        "Details": "On 9 September 2026 UIDAI chair Neelkanth Mishra told the Global Fintech Festival that Aadhaar handles about 100 million authentications a day across more than 600 entities and is engineering toward 250–300 million. The authority holds identity data for about 1.44 billion people. The Aadhaar app was approaching 50–60 million downloads. Mishra said UIDAI is working on post-quantum cryptography, AI fraud detection, liveness for face and fingerprint, and zero-trust micro-segmentation, while refusing ‘scope creep’ beyond being a database.",
+        "Implication": "The world’s largest identity API is treating volume and crypto-agility as current operations, not a roadmap slide. That sets the DPI performance bar. 250–300 million a day is a target, not a measured cutover.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "IND",
+        "truth_coordinates": [
+          72.88,
+          19.08
+        ],
+        "display_coordinates": [
+          72.88,
+          19.08
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S30",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.52
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S30",
+        "title": "Germany names 40 d-you launch-service partners",
+        "date": "2026-09-09",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Economic",
+        "location_type": "Market",
+        "location": "Germany; Berlin",
+        "confidence": "High",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://bmds.bund.de/aktuelles/pressemitteilungen/detail/d-you-deutschland-startet-digitale-identitaet-fuer-alle",
+        "status": "signal",
+        "Details": "BMDS press release 53/2026 on 9 September listed launch partners that are to offer live services on 2 January 2027: AKDB, A-Trust, Bundesagentur für Arbeit, Bundesdruckerei, tax-adviser chamber, BVR, plus Deutsche Post, Vodafone, Rossmann, Deutsche Rentenversicherung, several Länder and universities. Promised day-one uses are age proof, legally binding contracts and online bank-account opening. The wallet stores data encrypted on device. Partner list is the economic counterpart of the same-day Cabinet bill.",
+        "Implication": "A national wallet without relying parties is a store listing. Publishing 40 named acceptors is the market event, even though go-live is 2027. Unnamed acceptors should not be counted as live rails.",
+        "geom_kind": "locality",
+        "coord_source": "gazetteer",
+        "iso3": "DEU",
+        "truth_coordinates": [
+          13.4,
+          52.52
+        ],
+        "display_coordinates": [
+          13.59945,
+          52.38663
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.44,
+          55.38
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S20",
+        "title": "England and Wales accept digital proof of age",
+        "date": "2026-09-15",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "Payments/KYC identity",
+        "domain": "Political",
+        "location_type": "Regulator",
+        "location": "United Kingdom; England and Wales",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.zyphe.com/resources/news/digital-proof-of-age-alcohol-sales-england-wales-september-2026",
+        "status": "signal",
+        "Details": "The Licensing Act 2003 (Mandatory Licensing Conditions) (Amendment) Order 2026 (SI 2026 No. 1022) was made on 14 September and came into force on 15 September in England and Wales. It lets an age-verification policy accept digital identification only through a registered provider that returns a verified age result. OfDIA told licence holders that age estimation cannot support alcohol sales and that unregistered tools are forbidden even for testing. The live register held 46 providers and 63 certified services on 14 September.",
+        "Implication": "A high-volume offline age market is now wired to the DVS mark. Face-scan toys and raw wallet screenshots are out of the licensed trade. Staff glancing at a phone screen is no longer a lawful check.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "GBR",
+        "truth_coordinates": [
+          -3.44,
+          55.38
+        ],
+        "display_coordinates": [
+          -4.20897,
+          56.07142
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.57,
+          41.87
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S23",
+        "title": "Italy IT-Wallet reaches multi-million monthly use",
+        "date": "2026-09-16",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Social",
+        "location_type": "Market",
+        "location": "Italy",
+        "confidence": "Medium",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.euronews.com/my-europe/2026/09/16/eu-digital-wallet-24-of-27-members-will-miss-the-deadline",
+        "status": "signal",
+        "Details": "Euronews reported on 16 September 2026 that Italy is the only member state at scale ahead of the 24 December wallet-offer deadline, with almost 8 million monthly users on the IT-Wallet path inside the IO app. Citizens load digital driving licences, the European Disability Card and the health card after CIE or SPID identification. EU-funded pilots issued more than 1,500 credentials and completed over 8,000 cross-border transactions. Twenty-four of 27 states were still expected to miss the date.",
+        "Implication": "Uneven Union rollout is now a measured fact. Service providers cannot assume a single EU-wide wallet install base when acceptance duties hit in 2027. Italy is the install-base outlier, not the template.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "ITA",
+        "truth_coordinates": [
+          12.57,
+          41.87
+        ],
+        "display_coordinates": [
+          12.57,
+          41.87
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.15,
+          51.92
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S26",
+        "title": "Identt joins Poland EUDI Wallet sandbox",
+        "date": "2026-09-19",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "SSI / credentials",
+        "domain": "Technological",
+        "location_type": "Market",
+        "location": "Poland",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://www.biometricupdate.com/202609/digital-identity-wallet-deadlines-collide-with-expanding-use-cases",
+        "status": "signal",
+        "Details": "In mid-September 2026 Identt joined Poland’s new EUDI Wallet sandbox, preparing its identity-verification platform to work with the European wallet being added to the mObywatel ecosystem. The same week’s roundup recorded Cyprus opening bidding on a €9.8 million contract to upgrade its public-service app for EUDI integration, and Fime buying France’s Red Alert Labs after launching mDL certification. Poland already runs a widely used national app; the sandbox is the interoperability step toward Union certification.",
+        "Implication": "Large existing national apps are being wrapped with EUDI profiles rather than replaced. Sandbox access is how verifiers in Poland will get ready. mObywatel remains the citizen surface.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "POL",
+        "truth_coordinates": [
+          19.15,
+          51.92
+        ],
+        "display_coordinates": [
+          19.15,
+          52.17322
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S29",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.43,
+          35.13
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S29",
+        "title": "Cyprus tenders €9.8 million EUDI app upgrade",
+        "date": "2026-09-19",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "eIDAS/EUDI",
+        "domain": "Economic",
+        "location_type": "Regulator",
+        "location": "Cyprus",
+        "confidence": "Medium",
+        "stakeholder_relevance": "Medium",
+        "horizon": "12 months",
+        "source_url": "https://www.biometricupdate.com/202609/digital-identity-wallet-deadlines-collide-with-expanding-use-cases",
+        "status": "signal",
+        "Details": "In the week of 19 September 2026 Cyprus opened bidding on a €9.8 million (about US$11.3 million) contract to upgrade its public-service app and prepare it for EUDI Wallet integration. The tender sits beside Poland’s sandbox and Germany’s d-you unveil as late-window catch-up spend. Member states must offer at least one certified wallet by late December 2026; Cyprus has not yet shipped one. Contract award and delivery still lie ahead of that date.",
+        "Implication": "Procurement is the event that shows a small state will not self-build in time. Integrators should treat the tender as Cyprus’s national wallet vehicle. Award and delivery can still miss December.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "CYP",
+        "truth_coordinates": [
+          33.43,
+          35.13
+        ],
+        "display_coordinates": [
+          33.43,
+          35.13
+        ],
+        "jitter": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "identity:2026-09-23:S19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.58,
+          39.83
+        ]
+      },
+      "properties": {
+        "id": "identity:2026-09-23:S19",
+        "title": "Login.gov accepts mobile licences in major wallets",
+        "date": "2026-09-22",
+        "module": "Digital identity / SSI / eIDAS / government ID",
+        "module_slug": "identity",
+        "subtheme": "National eID / DPI",
+        "domain": "Technological",
+        "location_type": "Market",
+        "location": "United States",
+        "confidence": "High",
+        "stakeholder_relevance": "High",
+        "horizon": "Now",
+        "source_url": "https://www.nextgov.com/digital-government/2026/09/logingov-now-accepting-mobile-drivers-licenses/416146/",
+        "status": "signal",
+        "Details": "On 22 September 2026 GSA said Login.gov had begun widely accepting mobile driver’s licences for identity proofing, after a last-month rollout. Users with an eligible mDL in Google Wallet or Samsung Wallet can present selected attributes instead of photographing a plastic card. GSA cited TSA figures that 20 states and one territory offered mDLs as of March 2026, covering about 71.5 million drivers. Use is optional. The Login.gov help centre lists mDL as an accepted ID type. Apple Wallet support is still pending.",
+        "Implication": "The federal shared IdP is now an mDL relying party. That is the first mass US public-sector verifier for ISO-style mobile licences. Apple Wallet support is the remaining consumer gap.",
+        "geom_kind": "country-centroid",
+        "coord_source": "country-centroid",
+        "iso3": "USA",
+        "truth_coordinates": [
+          -98.58,
+          39.83
+        ],
+        "display_coordinates": [
+          -98.14985,
+          40.74062
+        ],
+        "jitter": true
+      }
+    },
+    {
+      "type": "Feature",
       "id": "leo:2026-09-22:S01",
       "geometry": {
         "type": "Point",
@@ -1254,8 +3702,8 @@
           38.91
         ],
         "display_coordinates": [
-          -77.10032,
-          38.64284
+          -77.41351,
+          38.75803
         ],
         "jitter": true
       }
@@ -1295,8 +3743,8 @@
           39.83
         ],
         "display_coordinates": [
-          -99.14889,
-          40.52142
+          -99.31312,
+          38.85195
         ],
         "jitter": true
       }
@@ -1377,8 +3825,8 @@
           38.91
         ],
         "display_coordinates": [
-          -76.88839,
-          39.23522
+          -76.56451,
+          39.02684
         ],
         "jitter": true
       }
@@ -1418,8 +3866,8 @@
           38.91
         ],
         "display_coordinates": [
-          -76.65543,
-          38.82901
+          -76.86381,
+          38.57562
         ],
         "jitter": true
       }
@@ -1541,8 +3989,8 @@
           46.23
         ],
         "display_coordinates": [
-          2.70122,
-          45.85656
+          1.33555,
+          46.28345
         ],
         "jitter": true
       }
@@ -1582,8 +4030,8 @@
           -14.24
         ],
         "display_coordinates": [
-          -52.55409,
-          -14.18655
+          -52.38072,
+          -13.54858
         ],
         "jitter": true
       }
@@ -1664,8 +4112,8 @@
           39.83
         ],
         "display_coordinates": [
-          -97.86986,
-          40.25093
+          -99.81477,
+          40.27673
         ],
         "jitter": true
       }
@@ -1787,8 +4235,8 @@
           -14.24
         ],
         "display_coordinates": [
-          -51.57942,
-          -14.61344
+          -52.0656,
+          -14.98806
         ],
         "jitter": true
       }
@@ -1828,8 +4276,8 @@
           55.38
         ],
         "display_coordinates": [
-          -4.50475,
-          55.43345
+          -2.85857,
+          56.29062
         ],
         "jitter": true
       }
@@ -1869,8 +4317,8 @@
           38.91
         ],
         "display_coordinates": [
-          -77.41351,
-          38.75803
+          -77.47522,
+          39.06955
         ],
         "jitter": true
       }
@@ -2115,8 +4563,8 @@
           39.83
         ],
         "display_coordinates": [
-          -99.3677,
-          39.88345
+          -98.08011,
+          38.89373
         ],
         "jitter": true
       }
@@ -2156,8 +4604,8 @@
           39.83
         ],
         "display_coordinates": [
-          -98.75115,
-          39.08194
+          -97.23097,
+          40.15714
         ],
         "jitter": true
       }
@@ -2238,8 +4686,8 @@
           -14.24
         ],
         "display_coordinates": [
-          -51.36736,
-          -13.81907
+          -51.06555,
+          -14.46676
         ],
         "jitter": true
       }
@@ -2320,8 +4768,8 @@
           46.23
         ],
         "display_coordinates": [
-          2.21,
-          46.48322
+          2.70122,
+          45.85656
         ],
         "jitter": true
       }
@@ -2443,8 +4891,8 @@
           46.23
         ],
         "display_coordinates": [
-          1.33555,
-          46.28345
+          2.99835,
+          46.65093
         ],
         "jitter": true
       }
@@ -2484,8 +4932,8 @@
           50.85
         ],
         "display_coordinates": [
-          4.88822,
-          50.47656
+          3.65803,
+          51.54142
         ],
         "jitter": true
       }
@@ -2566,8 +5014,8 @@
           -14.24
         ],
         "display_coordinates": [
-          -51.93,
-          -13.98678
+          -51.36736,
+          -13.81907
         ],
         "jitter": true
       }
@@ -2648,8 +5096,8 @@
           38.91
         ],
         "display_coordinates": [
-          -77.24051,
-          39.15693
+          -76.88839,
+          39.23522
         ],
         "jitter": true
       }
@@ -2812,8 +5260,8 @@
           35.86
         ],
         "display_coordinates": [
-          104.2,
-          36.11322
+          104.61928,
+          35.48656
         ],
         "jitter": true
       }
@@ -2894,8 +5342,8 @@
           39.83
         ],
         "display_coordinates": [
-          -97.48892,
-          39.60324
+          -98.9039,
+          40.96903
         ],
         "jitter": true
       }
@@ -2935,10 +5383,10 @@
           51.92
         ],
         "display_coordinates": [
-          19.15,
-          51.92
+          19.70096,
+          51.54656
         ],
-        "jitter": false
+        "jitter": true
       }
     },
     {
@@ -3181,8 +5629,8 @@
           39.83
         ],
         "display_coordinates": [
-          -98.14985,
-          40.74062
+          -100.16282,
+          39.67142
         ],
         "jitter": true
       }
@@ -3468,8 +5916,8 @@
           39.83
         ],
         "display_coordinates": [
-          -99.81477,
-          40.27673
+          -98.51067,
+          38.53381
         ],
         "jitter": true
       }
@@ -3509,8 +5957,8 @@
           35.86
         ],
         "display_coordinates": [
-          103.45361,
-          35.91345
+          104.8729,
+          36.28093
         ],
         "jitter": true
       }
@@ -3550,8 +5998,8 @@
           39.83
         ],
         "display_coordinates": [
-          -99.6397,
-          39.40449
+          -97.30952,
+          39.13944
         ],
         "jitter": true
       }
@@ -3632,8 +6080,8 @@
           35.86
         ],
         "display_coordinates": [
-          104.61928,
-          35.48656
+          103.45361,
+          35.91345
         ],
         "jitter": true
       }
@@ -3796,8 +6244,8 @@
           50.85
         ],
         "display_coordinates": [
-          4.65849,
-          51.00033
+          3.88965,
+          50.69803
         ],
         "jitter": true
       }
@@ -3948,8 +6396,8 @@
           39.83
         ],
         "display_coordinates": [
-          -98.08011,
-          38.89373
+          -97.52462,
+          40.79814
         ],
         "jitter": true
       }
@@ -3989,10 +6437,10 @@
           20.59
         ],
         "display_coordinates": [
-          78.96,
-          20.59
+          78.31381,
+          20.64345
         ],
-        "jitter": false
+        "jitter": true
       }
     },
     {
@@ -4071,8 +6519,8 @@
           38.91
         ],
         "display_coordinates": [
-          -76.86381,
-          38.57562
+          -77.2984,
+          38.5607
         ],
         "jitter": true
       }
@@ -4153,8 +6601,8 @@
           50.85
         ],
         "display_coordinates": [
-          3.39187,
-          50.90345
+          5.67714,
+          50.62324
         ],
         "jitter": true
       }
@@ -4194,8 +6642,8 @@
           50.85
         ],
         "display_coordinates": [
-          4.14182,
-          50.10194
+          4.87321,
+          51.76062
         ],
         "jitter": true
       }
@@ -4235,8 +6683,8 @@
           39.83
         ],
         "display_coordinates": [
-          -97.23097,
-          40.15714
+          -99.79123,
+          40.77102
         ],
         "jitter": true
       }
