@@ -1,4 +1,4 @@
-import { SignalFeatureCollection, SignalFeature } from '../types/signal';
+import { SignalFeatureCollection, WatchlistCollection } from '../types/signal';
 import { GraphData } from '../types/graph';
 
 export type FeedSourceType = 'url' | 'local-file' | 'local-folder' | 'manual';
@@ -21,10 +21,13 @@ export interface SyncStatus {
   hasChanged: boolean;
 }
 
-// In-memory file handle storage for File System Access API
-let activeFileHandle: FileSystemFileHandle | null = null;
-let activeDirectoryHandle: FileSystemDirectoryHandle | null = null;
-let lastKnownFileTimestamp: number = 0;
+export type SyncDataset = 'signals' | 'watchlist';
+
+type SyncCollection = SignalFeatureCollection | WatchlistCollection;
+
+// In-memory file bindings are isolated by dataset so Signals and Watchlist can poll independently.
+const activeFileHandles: Record<SyncDataset, FileSystemFileHandle | null> = { signals: null, watchlist: null };
+const lastKnownFileTimestamps: Record<SyncDataset, number> = { signals: 0, watchlist: 0 };
 let lastContentFingerprint: string = '';
 
 // Quick string hash for change detection
@@ -77,6 +80,42 @@ export async function fetchGeoJsonFromUrl(url: string): Promise<{ data: SignalFe
 
 let lastGraphFingerprint: string = '';
 
+let lastWatchlistFingerprint: string = '';
+
+/** Fetch the generated vault watchlist with the same no-cache semantics as the signal feed. */
+export async function fetchWatchlistFromUrl(
+  url: string = '/data/watchlist.json'
+): Promise<{ data: WatchlistCollection; changed: boolean }> {
+  const cacheBuster = `_t=${Date.now()}`;
+  const fetchUrl = url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
+  const response = await fetch(fetchUrl, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const raw = await response.json();
+  if (!raw || raw.type !== 'WatchlistCollection' || !Array.isArray(raw.items)) {
+    throw new Error('Invalid watchlist JSON: Expected a WatchlistCollection with an items array.');
+  }
+
+  const fingerprint = computeFingerprint(raw);
+  const changed = fingerprint !== lastWatchlistFingerprint;
+  lastWatchlistFingerprint = fingerprint;
+  return { data: raw as WatchlistCollection, changed };
+}
+
+function validateCollection(dataset: SyncDataset, data: unknown): data is SyncCollection {
+  if (!data || typeof data !== 'object') return false;
+  if (dataset === 'signals') {
+    return (data as SignalFeatureCollection).type === 'FeatureCollection' && Array.isArray((data as SignalFeatureCollection).features);
+  }
+  return (data as WatchlistCollection).type === 'WatchlistCollection' && Array.isArray((data as WatchlistCollection).items);
+}
+
 // Fetch Graph JSON from an HTTP endpoint / public directory
 export async function fetchGraphFromUrl(url: string = '/data/graph.json'): Promise<{ data: GraphData; changed: boolean }> {
   const cacheBuster = `_t=${Date.now()}`;
@@ -110,8 +149,8 @@ export function isFileSystemAccessSupported(): boolean {
   return typeof window !== 'undefined' && 'showOpenFilePicker' in window;
 }
 
-// Pick a local GeoJSON file using the File System Access API
-export async function pickLocalGeoJsonFile(): Promise<{ fileName: string; data: SignalFeatureCollection }> {
+/** Pick a locally shared Signals GeoJSON or Watchlist JSON file. */
+export async function pickLocalDatasetFile(dataset: SyncDataset): Promise<{ fileName: string; data: SyncCollection }> {
   if (!isFileSystemAccessSupported()) {
     throw new Error('The File System Access API is not supported in this browser. Please use the URL sync option or upload manually.');
   }
@@ -119,9 +158,9 @@ export async function pickLocalGeoJsonFile(): Promise<{ fileName: string; data: 
   const [handle] = await (window as any).showOpenFilePicker({
     types: [
       {
-        description: 'GeoJSON & JSON Feeds',
+        description: dataset === 'signals' ? 'GeoJSON Signal Feed' : 'Watchlist JSON Feed',
         accept: {
-          'application/geo+json': ['.geojson'],
+          ...(dataset === 'signals' ? { 'application/geo+json': ['.geojson'] } : {}),
           'application/json': ['.json'],
         },
       },
@@ -129,48 +168,56 @@ export async function pickLocalGeoJsonFile(): Promise<{ fileName: string; data: 
     multiple: false,
   });
 
-  activeFileHandle = handle;
+  activeFileHandles[dataset] = handle;
   const file = await handle.getFile();
-  lastKnownFileTimestamp = file.lastModified;
+  lastKnownFileTimestamps[dataset] = file.lastModified;
 
   const text = await file.text();
   const json = JSON.parse(text);
 
-  if (!json || json.type !== 'FeatureCollection' || !Array.isArray(json.features)) {
-    throw new Error('Selected file does not appear to be a valid GeoJSON FeatureCollection.');
+  if (!validateCollection(dataset, json)) {
+    throw new Error(dataset === 'signals'
+      ? 'Selected file does not appear to be a valid GeoJSON FeatureCollection.'
+      : 'Selected file does not appear to be a WatchlistCollection with an items array.');
   }
 
-  lastContentFingerprint = computeFingerprint(json);
-  return { fileName: file.name, data: json as SignalFeatureCollection };
+  if (dataset === 'signals') lastContentFingerprint = computeFingerprint(json);
+  else lastWatchlistFingerprint = computeFingerprint(json);
+  return { fileName: file.name, data: json };
 }
 
-// Poll currently attached local file handle
-export async function pollLocalFileHandle(): Promise<{ data: SignalFeatureCollection; changed: boolean } | null> {
+/** Poll a selected local file, without affecting the other dashboard dataset. */
+export async function pollLocalDatasetFile(dataset: SyncDataset): Promise<{ data: SyncCollection | null; changed: boolean } | null> {
+  const activeFileHandle = activeFileHandles[dataset];
   if (!activeFileHandle) return null;
 
   try {
     const file = await activeFileHandle.getFile();
     // Fast path: if file modification timestamp hasn't changed, skip parsing
-    if (file.lastModified === lastKnownFileTimestamp) {
-      return { data: null as any, changed: false };
+    if (file.lastModified === lastKnownFileTimestamps[dataset]) {
+      return { data: null, changed: false };
     }
 
-    lastKnownFileTimestamp = file.lastModified;
+    lastKnownFileTimestamps[dataset] = file.lastModified;
     const text = await file.text();
     const json = JSON.parse(text);
 
+    if (!validateCollection(dataset, json)) {
+      throw new Error(`Local ${dataset} file has an invalid collection structure.`);
+    }
     const fingerprint = computeFingerprint(json);
-    const changed = fingerprint !== lastContentFingerprint;
-    lastContentFingerprint = fingerprint;
+    const changed = dataset === 'signals' ? fingerprint !== lastContentFingerprint : fingerprint !== lastWatchlistFingerprint;
+    if (dataset === 'signals') lastContentFingerprint = fingerprint;
+    else lastWatchlistFingerprint = fingerprint;
 
-    return { data: json as SignalFeatureCollection, changed };
+    return { data: json, changed };
   } catch (err: any) {
     throw new Error(`Failed to read local file handle: ${err?.message || err}`);
   }
 }
 
-// Pick a local shared folder and discover GeoJSON files
-export async function pickLocalFolder(): Promise<{ folderName: string; fileName: string; data: SignalFeatureCollection }> {
+/** Pick a local folder and bind the matching Signals or Watchlist dataset file within it. */
+export async function pickLocalDatasetFolder(dataset: SyncDataset): Promise<{ folderName: string; fileName: string; data: SyncCollection }> {
   if (typeof window === 'undefined' || !('showDirectoryPicker' in window)) {
     throw new Error('Directory access is not supported in this browser. Please use the URL or File picker.');
   }
@@ -178,16 +225,17 @@ export async function pickLocalFolder(): Promise<{ folderName: string; fileName:
   const dirHandle = await (window as any).showDirectoryPicker({
     mode: 'read',
   });
-  activeDirectoryHandle = dirHandle;
-
-  // Find the first or newest .geojson or signals.json file
+  // Prefer the conventional filename, otherwise accept a compatible extension.
   let candidateFileHandle: FileSystemFileHandle | null = null;
   let candidateName = '';
 
   for await (const entry of (dirHandle as any).values()) {
     if (entry.kind === 'file') {
       const name = entry.name.toLowerCase();
-      if (name.endsWith('.geojson') || name === 'signals.json') {
+      const isCandidate = dataset === 'signals'
+        ? name === 'signals.geojson' || name === 'signals.json' || name.endsWith('.geojson')
+        : name === 'watchlist.json';
+      if (isCandidate) {
         candidateFileHandle = entry;
         candidateName = entry.name;
         break;
@@ -196,65 +244,25 @@ export async function pickLocalFolder(): Promise<{ folderName: string; fileName:
   }
 
   if (!candidateFileHandle) {
-    throw new Error(`No .geojson files found in folder "${dirHandle.name}". Please ensure your periodic process writes .geojson files here.`);
+    throw new Error(dataset === 'signals'
+      ? `No Signals GeoJSON file found in folder "${dirHandle.name}".`
+      : `No watchlist.json file found in folder "${dirHandle.name}".`);
   }
 
-  activeFileHandle = candidateFileHandle;
+  activeFileHandles[dataset] = candidateFileHandle;
   const file = await candidateFileHandle.getFile();
-  lastKnownFileTimestamp = file.lastModified;
+  lastKnownFileTimestamps[dataset] = file.lastModified;
   const text = await file.text();
   const json = JSON.parse(text);
+  if (!validateCollection(dataset, json)) {
+    throw new Error(`Selected ${dataset} folder file has an invalid collection structure.`);
+  }
+  if (dataset === 'signals') lastContentFingerprint = computeFingerprint(json);
+  else lastWatchlistFingerprint = computeFingerprint(json);
 
   return {
     folderName: dirHandle.name,
     fileName: candidateName,
-    data: json as SignalFeatureCollection,
-  };
-}
-
-// Generate simulated incoming intelligence signals (for testing periodic ingest)
-export function generateSimulatedFeedBatch(currentCount: number): SignalFeatureCollection {
-  const timestamp = new Date().toISOString().split('T')[0];
-  const timeStr = new Date().toLocaleTimeString();
-  const idNum = currentCount + 1;
-  const sampleModules = ['haps-uav-connectivity', 'leo', 'direct-to-device', 'quantum-optics'];
-  const assignedModule = sampleModules[Math.floor(Math.random() * sampleModules.length)];
-  const fullId = `${assignedModule}:${timestamp}:S${idNum}`;
-
-  const mockNewFeatures: SignalFeature[] = [
-    {
-      type: 'Feature',
-      id: fullId,
-      geometry: {
-        type: 'Point',
-        coordinates: [
-          Number((Math.random() * 260 - 130).toFixed(4)),
-          Number((Math.random() * 120 - 60).toFixed(4)),
-        ],
-      },
-      properties: {
-        id: fullId,
-        title: `Automated Telemetry Drop #${idNum} (Ingested ${timeStr})`,
-        date: timestamp,
-        module: assignedModule,
-        subtheme: 'Periodic Ingest Stream',
-        domain: ['Technological', 'Economic', 'Regulatory', 'Political'][Math.floor(Math.random() * 4)] as any,
-        location: 'Tactical Remote Teleport Station',
-        location_type: 'Ground Gateway',
-        stakeholder_relevance: ['High', 'Medium', 'Low'][Math.floor(Math.random() * 3)] as any,
-        horizon: ['Now', '12 months', '2-3 years', 'Long-term'][Math.floor(Math.random() * 4)] as any,
-        confidence: 'High',
-        source_url: 'https://aegis.internal/telemetry',
-        status: 'signal',
-        geom_kind: 'exact',
-        iso3: 'USA',
-        notes: `Live signal ingested automatically from shared directory batch drop at ${timeStr}. Frequency lock achieved with 99.98% SNR reliability.`,
-      },
-    },
-  ];
-
-  return {
-    type: 'FeatureCollection',
-    features: mockNewFeatures,
+    data: json,
   };
 }

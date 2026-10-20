@@ -16,8 +16,10 @@ The platform operates as a **hybrid, dual-mode system**:
 - **Tactical Signal Dossier**: Detailed inspection panel for selected signals with on-demand AI strategic assessments (situational summary, strategic implications, adversary dynamics, monitoring indicators).
 - **2D Strategic Impact Matrix**: Evaluates signal distributions across strategic horizons (*Now*, *12 months*, *2–3 years*, *Long-term*) and domains.
 - **Tabular Signal Registry**: Filterable, searchable, and sortable registry table with CSV export.
+- **Vault Watchlist**: A synchronized, filterable registry of deferred vault observations with their evidence gaps and explicit promotion triggers.
 - **Flexible Data Synchronization**:
   - Auto-loads bundled baseline dataset or custom mounted `./data/signals.geojson`.
+  - Auto-loads and refreshes vault-generated `./data/watchlist.json` every 30 seconds.
   - In-app Data Ingest Modal (paste GeoJSON, drag-and-drop, server upload).
   - Live Feed & Directory Sync Toolbar (URL polling, File System Access API bindings).
   - Unmapped Signal Review modal for entries awaiting geolocation coordinates.
@@ -141,6 +143,9 @@ The dashboard accepts GeoJSON `FeatureCollection` datasets matching the Aegis Si
    cp /path/to/my-signals.geojson data/signals.geojson
    ```
 3. The server automatically serves this file at `/data/signals.geojson` with no-cache headers.
+
+### Vault Watchlist
+Place the generated vault projection at `./data/watchlist.json`. The **Watchlist** tab reads it from `/data/watchlist.json` with no-cache headers and checks for updates every 30 seconds. It is deliberately read-only: promote an item into `signals.geojson` only after its `promotion_trigger` is verified.
 
 ### Method B: In-App Ingestion Modal
 1. Click **Data Ingest** in the top navigation bar.

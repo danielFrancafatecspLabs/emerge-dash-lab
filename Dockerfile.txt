@@ -17,8 +17,9 @@ RUN npm run build
 # Create local data directory for mounting external local GeoJSON
 RUN mkdir -p /app/data
 
-# Pre-populate with baseline signals if available
+# Pre-populate baseline datasets if available
 RUN if [ -f /app/public/data/signals.geojson ]; then cp /app/public/data/signals.geojson /app/data/signals.geojson; fi
+RUN if [ -f /app/public/data/watchlist.json ]; then cp /app/public/data/watchlist.json /app/data/watchlist.json; fi
 
 EXPOSE 3000
 

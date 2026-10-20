@@ -7,6 +7,7 @@ import React, { useState, useMemo } from 'react';
 import {
   SignalFeature,
   SignalFeatureCollection,
+  WatchlistCollection,
   ViewTab,
   FilterState,
   extractSignalModule,
@@ -28,8 +29,9 @@ import { DataIngestModal } from './components/DataIngestModal';
 import { AwaitingGeolocationModal } from './components/AwaitingGeolocationModal';
 import { MapErrorBoundary } from './components/MapErrorBoundary';
 import { KnowledgeGraphView } from './components/KnowledgeGraphView';
+import { WatchlistView } from './components/WatchlistView';
 import { GraphData, deriveGraphFromSignals } from './types/graph';
-import { SyncMode, setContentFingerprint, fetchGraphFromUrl } from './utils/feedSyncService';
+import { SyncMode, setContentFingerprint, fetchGraphFromUrl, fetchWatchlistFromUrl } from './utils/feedSyncService';
 
 export default function App() {
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
@@ -46,7 +48,8 @@ export default function App() {
   });
 
   const [activeDatasetSource, setActiveDatasetSource] = useState<string>(() => {
-    return localStorage.getItem('aegis_dataset_source') || 'Default Feed';
+    const storedSource = localStorage.getItem('aegis_dataset_source');
+    return storedSource && storedSource !== 'Default Feed' ? storedSource : '/data/signals.geojson';
   });
 
   const [isManualUploadActive, setIsManualUploadActive] = useState<boolean>(() => {
@@ -67,6 +70,11 @@ export default function App() {
   });
   const [currentTab, setCurrentTab] = useState<ViewTab>('map');
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(true);
+  const [watchlist, setWatchlist] = useState<WatchlistCollection | null>(null);
+  const [isWatchlistLoading, setIsWatchlistLoading] = useState(true);
+  const [watchlistSyncError, setWatchlistSyncError] = useState<string | null>(null);
+  const [watchlistLastSyncedAt, setWatchlistLastSyncedAt] = useState<Date | null>(null);
+  const [activeWatchlistSource, setActiveWatchlistSource] = useState<string>('URL: /data/watchlist.json');
 
   // Master toggle for AI features (synced with build env & /api/health)
   const [isAiEnabled, setIsAiEnabled] = useState<boolean>(() => {
@@ -126,6 +134,29 @@ export default function App() {
           // Fallback silently to default in-memory GeoJSON
         });
     }
+  }, []);
+
+  // Load the vault-generated watchlist and keep it aligned with mounted /data refreshes.
+  React.useEffect(() => {
+    let isMounted = true;
+    const syncWatchlist = async () => {
+      try {
+        const { data } = await fetchWatchlistFromUrl('/data/watchlist.json');
+        if (!isMounted) return;
+        setWatchlist(data);
+        setWatchlistLastSyncedAt(new Date());
+        setWatchlistSyncError(null);
+      } catch (error: any) {
+        if (isMounted) setWatchlistSyncError(error?.message || 'Unable to load watchlist.json');
+      } finally {
+        if (isMounted) setIsWatchlistLoading(false);
+      }
+    };
+
+    void syncWatchlist();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Knowledge Graph Data State
@@ -420,6 +451,14 @@ export default function App() {
     }
   };
 
+  const handleWatchlistUpdated = (incoming: WatchlistCollection, sourceDesc: string) => {
+    setWatchlist(incoming);
+    setIsWatchlistLoading(false);
+    setWatchlistSyncError(null);
+    setWatchlistLastSyncedAt(new Date());
+    setActiveWatchlistSource(sourceDesc);
+  };
+
   const handleExportFilteredCSV = () => {
     const headers = [
       'id',
@@ -491,38 +530,43 @@ export default function App() {
       <Header
         currentTab={currentTab}
         onTabChange={setCurrentTab}
-        onOpenDataModal={() => setIsDataModalOpen(true)}
-        onUploadGeoJSON={handleImportGeoJSON}
         isAiEnabled={isAiEnabled}
       />
 
       {/* 2. Live Shared Feed & Directory Sync Toolbar */}
       <FeedSyncToolbar
         currentSignalsCount={geoJson.features.length}
-        onFeedUpdated={handleFeedUpdated}
+        currentWatchlistCount={watchlist?.items.length || 0}
+        onSignalsUpdated={handleFeedUpdated}
+        onWatchlistUpdated={handleWatchlistUpdated}
         isManualUploadActive={isManualUploadActive}
-        activeSourceLabel={activeDatasetSource}
+        activeSignalsSourceLabel={activeDatasetSource}
+        activeWatchlistSourceLabel={activeWatchlistSource}
       />
 
-      {/* 3. Zero-Pill Tabular Metrics Bar */}
-      <MetricsBar
-        signals={geoJson.features}
-        totalSignalsCount={geoJson.features.length}
-        filteredCount={filteredSignals.length}
-        onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
-      />
+      {currentTab !== 'watchlist' && (
+        <>
+          {/* 3. Zero-Pill Tabular Metrics Bar */}
+          <MetricsBar
+            signals={geoJson.features}
+            totalSignalsCount={geoJson.features.length}
+            filteredCount={filteredSignals.length}
+            onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
+          />
 
-      {/* 4. Filter Toolbar */}
-      <FilterToolbar
-        filters={filters}
-        onFilterChange={setFilters}
-        availableModules={availableModules}
-        availableDomains={availableDomains}
-        availableHorizons={availableHorizons}
-        availableRelevance={availableRelevance}
-        availableLocationTypes={availableLocationTypes}
-        activeFilterCount={activeFilterCount}
-      />
+          {/* 4. Signal Filter Toolbar */}
+          <FilterToolbar
+            filters={filters}
+            onFilterChange={setFilters}
+            availableModules={availableModules}
+            availableDomains={availableDomains}
+            availableHorizons={availableHorizons}
+            availableRelevance={availableRelevance}
+            availableLocationTypes={availableLocationTypes}
+            activeFilterCount={activeFilterCount}
+          />
+        </>
+      )}
 
       {/* 5. Main Content Viewport */}
       <main className="flex-1 flex overflow-hidden relative">
@@ -621,6 +665,15 @@ export default function App() {
               />
             )}
           </div>
+        )}
+
+        {currentTab === 'watchlist' && (
+          <WatchlistView
+            collection={watchlist}
+            isLoading={isWatchlistLoading}
+            syncError={watchlistSyncError}
+            lastSyncedAt={watchlistLastSyncedAt}
+          />
         )}
 
         {currentTab === 'matrix' && (

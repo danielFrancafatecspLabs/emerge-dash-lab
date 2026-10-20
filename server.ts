@@ -71,6 +71,8 @@ async function startServer() {
     const hasPublicFile = fs.existsSync(path.join(publicDataDir, 'signals.geojson'));
     const hasLocalGraph = fs.existsSync(path.join(localDataDir, 'graph.json'));
     const hasPublicGraph = fs.existsSync(path.join(publicDataDir, 'graph.json'));
+    const hasLocalWatchlist = fs.existsSync(path.join(localDataDir, 'watchlist.json'));
+    const hasPublicWatchlist = fs.existsSync(path.join(publicDataDir, 'watchlist.json'));
     res.json({
       status: 'ok',
       aiEnabled: isAiEnabled,
@@ -80,6 +82,7 @@ async function startServer() {
       localDataDir: activeDataDir,
       signalsAvailable: hasLocalFile || hasPublicFile,
       graphAvailable: hasLocalGraph || hasPublicGraph,
+      watchlistAvailable: hasLocalWatchlist || hasPublicWatchlist,
     });
   });
 
