@@ -36,7 +36,7 @@ import { SyncMode, setContentFingerprint, fetchGraphFromUrl, fetchWatchlistFromU
 export default function App() {
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_signals_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && parsed.type === 'FeatureCollection' && Array.isArray(parsed.features) && parsed.features.length > 0) {
@@ -48,17 +48,17 @@ export default function App() {
   });
 
   const [activeDatasetSource, setActiveDatasetSource] = useState<string>(() => {
-    const storedSource = localStorage.getItem('aegis_dataset_source');
+    const storedSource = localStorage.getItem('signal_dashboard_dataset_source');
     return storedSource && storedSource !== 'Default Feed' ? storedSource : '/data/signals.geojson';
   });
 
   const [isManualUploadActive, setIsManualUploadActive] = useState<boolean>(() => {
-    return !!localStorage.getItem('aegis_user_signals_v1');
+    return !!localStorage.getItem('signal_dashboard_user_signals_v1');
   });
 
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_signals_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && parsed.features?.[0]?.id) {
@@ -120,7 +120,7 @@ export default function App() {
 
   // Auto-load /data/signals.geojson on startup ONLY if user hasn't uploaded a custom dataset
   React.useEffect(() => {
-    if (!localStorage.getItem('aegis_user_signals_v1')) {
+    if (!localStorage.getItem('signal_dashboard_user_signals_v1')) {
       fetch('/data/signals.geojson')
         .then((res) => (res.ok ? res.json() : null))
         .then((loaded) => {
@@ -162,7 +162,7 @@ export default function App() {
   // Knowledge Graph Data State
   const [graphData, setGraphData] = useState<GraphData>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_graph_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_graph_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges) && parsed.nodes.length > 0) {
@@ -180,7 +180,7 @@ export default function App() {
         if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
           setGraphData(data);
           try {
-            localStorage.setItem('aegis_user_graph_v1', JSON.stringify(data));
+            localStorage.setItem('signal_dashboard_user_graph_v1', JSON.stringify(data));
           } catch {}
         }
       })
@@ -346,15 +346,15 @@ export default function App() {
 
     // Save to localStorage for persistence
     try {
-      localStorage.setItem('aegis_user_signals_v1', JSON.stringify(imported));
-      localStorage.setItem('aegis_dataset_source', sourceLabel);
+      localStorage.setItem('signal_dashboard_user_signals_v1', JSON.stringify(imported));
+      localStorage.setItem('signal_dashboard_dataset_source', sourceLabel);
     } catch {}
 
     // Update graph data to match imported signals
     const derivedGraph = deriveGraphFromSignals(imported.features);
     setGraphData(derivedGraph);
     try {
-      localStorage.setItem('aegis_user_graph_v1', JSON.stringify(derivedGraph));
+      localStorage.setItem('signal_dashboard_user_graph_v1', JSON.stringify(derivedGraph));
     } catch {}
 
     // Update fingerprint so background sync doesn't overwrite
@@ -390,9 +390,9 @@ export default function App() {
 
   const handleResetDefault = () => {
     try {
-      localStorage.removeItem('aegis_user_signals_v1');
-      localStorage.removeItem('aegis_dataset_source');
-      localStorage.removeItem('aegis_user_graph_v1');
+      localStorage.removeItem('signal_dashboard_user_signals_v1');
+      localStorage.removeItem('signal_dashboard_dataset_source');
+      localStorage.removeItem('signal_dashboard_user_graph_v1');
     } catch {}
     setGeoJson(INITIAL_SIGNALS_GEOJSON);
     setIsManualUploadActive(false);

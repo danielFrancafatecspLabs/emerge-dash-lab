@@ -1,7 +1,7 @@
-# Project Memory: Aegis Signals (OSINT Intelligence Dashboard)
+# Project Memory: Signal Strategic Dashboard (OSINT Intelligence Dashboard)
 
 ## Project Overview
-- **Name**: Aegis Signals: Strategic OSINT Intelligence Dashboard
+- **Name**: Signal Strategic Dashboard
 - **Directory**: `/home/anton/pocs/signal-osint`
 - **Purpose**: Strategic OSINT intelligence dashboard for monitoring and plotting geospatial signals, regulatory developments, market expansions, and satellite infrastructure (LEO telecommunications, orbital launches, spectrum governance, sovereign market access).
 - **Core Value Proposition**: Dual-mode operational capability: runs 100% offline/air-gapped without API keys using deterministic TypeScript synthesis, or runs with live LLM synthesis via Google Gemini (`gemini-3.8-flash`).

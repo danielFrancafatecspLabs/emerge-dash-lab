@@ -18,8 +18,10 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+      # Master switch for external LLM features; both this and GEMINI_API_KEY are required.
+      - AI_ENABLED=${AI_ENABLED:-false}
       # (Optional) Provide your Gemini API key to activate live LLM synthesis & strategic assessments
-      # If not provided, the app operates cleanly offline without AI features.
+      # With AI_ENABLED=false, the app operates without external LLM features.
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]

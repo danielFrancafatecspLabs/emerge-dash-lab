@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & Identity
 
-**Aegis Signals: Strategic OSINT Intelligence Dashboard** is a geospatial open-source intelligence (OSINT) monitoring and analysis platform. It tracks, filters, visualizes, and synthesizes strategic developments across:
+**Signal Strategic Dashboard** is a geospatial open-source intelligence (OSINT) monitoring and analysis platform. It tracks, filters, visualizes, and synthesizes strategic developments across:
 - **Low Earth Orbit (LEO) & Mega-Constellations** (e.g., Starlink, Amazon Leo/Kuiper)
 - **Space Infrastructure & Orbital Launch Cadence** (e.g., Starship, heavy-lift economics)
 - **Spectrum Regulatory Filings & Authorizations** (e.g., FCC STAs, ITU filings, landing rights)
