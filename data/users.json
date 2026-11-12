@@ -57,9 +57,9 @@
   {
     "id": "local-admin",
     "username": "admin",
-    "passwordHash": "a6975778f6dc7e7f0cf3f1ebfef0bd6d:f86c5694c4a625a852e1367e15725aadec352f40245890ecc3c6e7eddddc6ffb15f5b1e4be5d41207e469dd63bcfd8b0009161f1e3689b66d3ab7f7a5dadab82",
+    "passwordHash": "549b4b9a70b3d01f808fba4e6a2290c7:4235a2ddce2a4879dd4747296ca33b30fd51ecac94ef98434b4c0524631bdc02938c355a6e3f5ced6782c11e7ecac550ba25a50ab236c11f6134b4b70a0329e9",
     "role": "admin",
-    "nome": "Admin",
+    "nome": "Admin Local",
     "laboratorio": "BeOn Lab",
     "avatar": "",
     "createdAt": "2026-09-18T00:00:00.000Z",

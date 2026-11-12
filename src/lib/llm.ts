@@ -6,7 +6,14 @@ export function getAzureOpenAIClient(): OpenAI {
   const endpoint = process.env.AZURE_OPENAI_ENDPOINT
   if (!apiKey || !endpoint)
     throw new Error('AZURE_OPENAI_API_KEY e AZURE_OPENAI_ENDPOINT são obrigatórios')
-  return new OpenAI({ baseURL: endpoint, apiKey })
+  const isHttps = endpoint.startsWith('https')
+  return new OpenAI({
+    baseURL: endpoint,
+    apiKey,
+    httpAgent: isHttps && process.env.LLM_TLS_VERIFY !== '1'
+      ? new https.Agent({ rejectUnauthorized: false })
+      : undefined,
+  })
 }
 
 export const DEPLOYMENT =
