@@ -44,6 +44,20 @@ public/comunidade/*
 .tmp/
 .worktrees/
 
+# OSINT app — arquivos de deploy e dados locais
+osint/.dockerignore
+osint/Dockerfile
+osint/Dockerfile.txt
+osint/SIGNAL-OSINT
+osint/bun.lock
+osint/bundle/data/
+osint/data/
+osint/docker-compose.yml
+osint/github_claro
+osint/nginx.conf
+osint/public/
+osint/server.ts
+
 # Editores e sistema
 .vscode/*
 !.vscode/extensions.json
