@@ -1,8 +1,8 @@
-# AGENT.md — Developer & AI Agent Guide
+﻿# AGENT.md ÔÇö Developer & AI Agent Guide
 
 ## 1. Project Overview & Identity
 
-**Aegis Signals: Strategic OSINT Intelligence Dashboard** is a geospatial open-source intelligence (OSINT) monitoring and analysis platform. It tracks, filters, visualizes, and synthesizes strategic developments across:
+**Signal Strategic Dashboard** is a geospatial open-source intelligence (OSINT) monitoring and analysis platform. It tracks, filters, visualizes, and synthesizes strategic developments across:
 - **Low Earth Orbit (LEO) & Mega-Constellations** (e.g., Starlink, Amazon Leo/Kuiper)
 - **Space Infrastructure & Orbital Launch Cadence** (e.g., Starship, heavy-lift economics)
 - **Spectrum Regulatory Filings & Authorizations** (e.g., FCC STAs, ITU filings, landing rights)
@@ -32,60 +32,60 @@ The application operates as a **hybrid, dual-mode system**:
 
 ```
 .
-├── server.ts                               # Full-stack Express server + Vite dev middleware + AI endpoints
-├── package.json                            # Scripts, dependencies (React 19, Vite 8, Express, Google GenAI)
-├── bun.lock                                # Bun lockfile
-├── tsconfig.json                           # TypeScript configuration
-├── vite.config.ts                          # Vite config with React & Tailwind plugins
-├── index.html                              # HTML entry point (Leaflet CSS imported here)
-├── metadata.json                           # AI Studio metadata & capabilities
-├── docker-compose.yml                      # Container orchestrator with ./data volume mount
-├── Dockerfile.txt                          # Multi-stage container recipe (Node 20 Alpine)
-├── nginx.conf                              # Nginx configuration for static builds with /data proxy
-├── .env.example                            # Template for GEMINI_API_KEY, PORT, NODE_ENV
-├── README.md                               # AI Studio quickstart
-│
-├── documentation/                          # Architectural documentation PDFs
-│   ├── Signal_Dashboard_NO_LLM_Version_Config.pdf
-│   ├── Signal_Dashboard_WITH_LLM_Version_Config.pdf
-│   └── Signal_Dashboard_updated_runtime_instructions.pdf
-│
-├── public/
-│   └── data/
-│       └── signals.geojson                 # Bundled baseline GeoJSON dataset
-│
-└── src/
-    ├── main.tsx                            # React DOM root entry
-    ├── App.tsx                             # Top-level state (dataset, filters, active tab, selected signal)
-    ├── index.css                           # Tailwind CSS v4 theme and custom styles
-    │
-    ├── types/
-    │   ├── signal.ts                       # Signal schema, GeoJSON types, domain color mappings, filter state
-    │   └── graph.ts                        # Knowledge Graph schema, node type configs, filtering, fallback
-    │
-    ├── data/
-    │   └── defaultSignals.ts               # In-memory default FeatureCollection fallback
-    │
-    ├── utils/
-    │   ├── feedSyncService.ts              # URL fetch, fingerprinting, File System Access API bindings
-    │   └── tacticalGlobeTexture.ts         # Procedural 2048x1024 canvas texture generator for Earth globe
-    │
-    └── components/
-        ├── Header.tsx                      # Top app banner, dataset stats badge, ingest/review triggers
-        ├── FeedSyncToolbar.tsx             # Polling config, auto-refresh intervals, file picker sync
-        ├── MetricsBar.tsx                  # KPI ribbon (total, high-relevance, geocoded, domain breakdowns)
-        ├── FilterToolbar.tsx               # Multi-facet filter controls (search, domain, horizon, geoStatus)
-        ├── TacticalMap.tsx                 # Leaflet interactive map with custom domain markers & footprints
-        ├── KnowledgeGraphView.tsx          # 2D Canvas force-directed knowledge graph network visualization
-        ├── SignalList.tsx                  # Feed sidebar of signal cards with relevance badges
-        ├── SignalDossier.tsx               # Slide-over dossier drawer for selected signal (+ AI assessment)
-        ├── BriefingGenerator.tsx           # Multi-signal executive briefing engine (+ AI / algorithmic fallback)
-        ├── FormattedBriefingReport.tsx     # Structured rendering for briefing memorandum with export options
-        ├── ImpactMatrix.tsx                # Strategic domain vs horizon 2D impact grid
-        ├── SignalRegistryTable.tsx         # Sortable, filterable tabular registry with CSV export
-        ├── DataIngestModal.tsx             # Modal to paste, drag-and-drop, or server-upload custom GeoJSON
-        ├── AwaitingGeolocationModal.tsx    # Modal inspector for unmapped signals (geometry: null)
-        └── MapErrorBoundary.tsx            # Component error boundary for Leaflet/WebGL rendering resilience
+Ôö£ÔöÇÔöÇ server.ts                               # Full-stack Express server + Vite dev middleware + AI endpoints
+Ôö£ÔöÇÔöÇ package.json                            # Scripts, dependencies (React 19, Vite 8, Express, Google GenAI)
+Ôö£ÔöÇÔöÇ bun.lock                                # Bun lockfile
+Ôö£ÔöÇÔöÇ tsconfig.json                           # TypeScript configuration
+Ôö£ÔöÇÔöÇ vite.config.ts                          # Vite config with React & Tailwind plugins
+Ôö£ÔöÇÔöÇ index.html                              # HTML entry point (Leaflet CSS imported here)
+Ôö£ÔöÇÔöÇ metadata.json                           # AI Studio metadata & capabilities
+Ôö£ÔöÇÔöÇ docker-compose.yml                      # Container orchestrator with ./data volume mount
+Ôö£ÔöÇÔöÇ Dockerfile.txt                          # Multi-stage container recipe (Node 20 Alpine)
+Ôö£ÔöÇÔöÇ nginx.conf                              # Nginx configuration for static builds with /data proxy
+Ôö£ÔöÇÔöÇ .env.example                            # Template for GEMINI_API_KEY, PORT, NODE_ENV
+Ôö£ÔöÇÔöÇ README.md                               # AI Studio quickstart
+Ôöé
+Ôö£ÔöÇÔöÇ documentation/                          # Architectural documentation PDFs
+Ôöé   Ôö£ÔöÇÔöÇ Signal_Dashboard_NO_LLM_Version_Config.pdf
+Ôöé   Ôö£ÔöÇÔöÇ Signal_Dashboard_WITH_LLM_Version_Config.pdf
+Ôöé   ÔööÔöÇÔöÇ Signal_Dashboard_updated_runtime_instructions.pdf
+Ôöé
+Ôö£ÔöÇÔöÇ public/
+Ôöé   ÔööÔöÇÔöÇ data/
+Ôöé       ÔööÔöÇÔöÇ signals.geojson                 # Bundled baseline GeoJSON dataset
+Ôöé
+ÔööÔöÇÔöÇ src/
+    Ôö£ÔöÇÔöÇ main.tsx                            # React DOM root entry
+    Ôö£ÔöÇÔöÇ App.tsx                             # Top-level state (dataset, filters, active tab, selected signal)
+    Ôö£ÔöÇÔöÇ index.css                           # Tailwind CSS v4 theme and custom styles
+    Ôöé
+    Ôö£ÔöÇÔöÇ types/
+    Ôöé   Ôö£ÔöÇÔöÇ signal.ts                       # Signal schema, GeoJSON types, domain color mappings, filter state
+    Ôöé   ÔööÔöÇÔöÇ graph.ts                        # Knowledge Graph schema, node type configs, filtering, fallback
+    Ôöé
+    Ôö£ÔöÇÔöÇ data/
+    Ôöé   ÔööÔöÇÔöÇ defaultSignals.ts               # In-memory default FeatureCollection fallback
+    Ôöé
+    Ôö£ÔöÇÔöÇ utils/
+    Ôöé   Ôö£ÔöÇÔöÇ feedSyncService.ts              # URL fetch, fingerprinting, File System Access API bindings
+    Ôöé   ÔööÔöÇÔöÇ tacticalGlobeTexture.ts         # Procedural 2048x1024 canvas texture generator for Earth globe
+    Ôöé
+    ÔööÔöÇÔöÇ components/
+        Ôö£ÔöÇÔöÇ Header.tsx                      # Top app banner, dataset stats badge, ingest/review triggers
+        Ôö£ÔöÇÔöÇ FeedSyncToolbar.tsx             # Polling config, auto-refresh intervals, file picker sync
+        Ôö£ÔöÇÔöÇ MetricsBar.tsx                  # KPI ribbon (total, high-relevance, geocoded, domain breakdowns)
+        Ôö£ÔöÇÔöÇ FilterToolbar.tsx               # Multi-facet filter controls (search, domain, horizon, geoStatus)
+        Ôö£ÔöÇÔöÇ TacticalMap.tsx                 # Leaflet interactive map with custom domain markers & footprints
+        Ôö£ÔöÇÔöÇ KnowledgeGraphView.tsx          # 2D Canvas force-directed knowledge graph network visualization
+        Ôö£ÔöÇÔöÇ SignalList.tsx                  # Feed sidebar of signal cards with relevance badges
+        Ôö£ÔöÇÔöÇ SignalDossier.tsx               # Slide-over dossier drawer for selected signal (+ AI assessment)
+        Ôö£ÔöÇÔöÇ BriefingGenerator.tsx           # Multi-signal executive briefing engine (+ AI / algorithmic fallback)
+        Ôö£ÔöÇÔöÇ FormattedBriefingReport.tsx     # Structured rendering for briefing memorandum with export options
+        Ôö£ÔöÇÔöÇ ImpactMatrix.tsx                # Strategic domain vs horizon 2D impact grid
+        Ôö£ÔöÇÔöÇ SignalRegistryTable.tsx         # Sortable, filterable tabular registry with CSV export
+        Ôö£ÔöÇÔöÇ DataIngestModal.tsx             # Modal to paste, drag-and-drop, or server-upload custom GeoJSON
+        Ôö£ÔöÇÔöÇ AwaitingGeolocationModal.tsx    # Modal inspector for unmapped signals (geometry: null)
+        ÔööÔöÇÔöÇ MapErrorBoundary.tsx            # Component error boundary for Leaflet/WebGL rendering resilience
 ```
 
 ---

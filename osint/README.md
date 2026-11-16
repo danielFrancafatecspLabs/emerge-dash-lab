@@ -1,189 +1,169 @@
-# Aegis Signals: Strategic OSINT Intelligence Dashboard
+﻿# Signal Strategic Dashboard
 
-A geospatial open-source intelligence (OSINT) monitoring and analysis platform. Aegis Signals tracks, filters, visualizes, and synthesizes strategic developments across low Earth orbit (LEO) satellite constellations, heavy-lift launch cadence, spectrum regulatory filings, and sovereign telecommunications access.
+Signal Strategic Dashboard is a geospatial open-source intelligence (OSINT) workspace for collecting, filtering, mapping, and reviewing strategic signals. It is designed for datasets covering satellite connectivity, launch infrastructure, spectrum and regulatory activity, telecommunications market access, and other domain-specific observations.
 
-The platform operates as a **hybrid, dual-mode system**:
-- **Offline / Air-Gapped Mode**: 100% deterministic client-side algorithmic synthesis with zero external API calls, zero cloud costs, and complete privacy.
-- **AI-Enhanced Mode**: Server-side Google Gemini integration (`gemini-3.8-flash` with resilient fallbacks and quota cooldown circuit breaker) generating executive intelligence memoranda and deep-dive tactical signal dossiers.
+The dashboard remains useful without external AI services: signal data, map views, filters, registry exports, impact analysis, watchlists, and local data synchronization all operate without a Gemini key. AI-assisted briefings and dossier assessments are an explicitly enabled server-side capability.
 
----
+## Capabilities
 
-## Key Features
+- **Tactical map** ÔÇö Leaflet-based global map with domain-coded markers, coverage footprints, coordinate-aware signal cards, and multiple basemaps.
+- **Signal analysis** ÔÇö Search and filter by module, domain, date, relevance, confidence, location type, horizon, and geolocation status.
+- **Registry and matrix views** ÔÇö Sortable, exportable signal registry and a domain-by-horizon impact matrix.
+- **Watchlist** ÔÇö Read-only review of observations that have not met their promotion criteria for the main signal feed.
+- **Data ingestion and synchronization** ÔÇö Import GeoJSON in the browser, load a mounted dataset, poll URL sources, or bind local files/folders in browsers that support the File System Access API.
+- **Unmapped-signal review** ÔÇö Inspect signals without a usable map position.
+- **Optional AI assistance** ÔÇö Generate an executive OSINT briefing and a structured signal dossier through server-side Google Gemini calls, with caching, model fallback, and quota cooldown handling.
 
-- **Interactive Tactical Geospatial Map**: Leaflet-powered global map with custom domain-coded SVG markers, coverage footprint rings, coordinate tracking, and dark/satellite/positron basemaps.
-- **Multi-Domain Intelligence Tracking**: Categorizes signals across Technological, Economic, Political, Regulatory, Military, Infrastructure, Social, and Environmental vectors.
-- **Executive Intelligence Briefing Generator**: Synthesizes high-stakeholder-relevance signals into executive memoranda covering Macro Trends, Cross-Domain Convergence Vectors, Strategic Sector Impacts, and 30–90 day Foresight Directives (with Markdown export).
-- **Tactical Signal Dossier**: Detailed inspection panel for selected signals with on-demand AI strategic assessments (situational summary, strategic implications, adversary dynamics, monitoring indicators).
-- **2D Strategic Impact Matrix**: Evaluates signal distributions across strategic horizons (*Now*, *12 months*, *2–3 years*, *Long-term*) and domains.
-- **Tabular Signal Registry**: Filterable, searchable, and sortable registry table with CSV export.
-- **Flexible Data Synchronization**:
-  - Auto-loads bundled baseline dataset or custom mounted `./data/signals.geojson`.
-  - In-app Data Ingest Modal (paste GeoJSON, drag-and-drop, server upload).
-  - Live Feed & Directory Sync Toolbar (URL polling, File System Access API bindings).
-  - Unmapped Signal Review modal for entries awaiting geolocation coordinates.
+## Technology
 
----
+| Area | Implementation |
+| --- | --- |
+| Application server | Node.js 20+, Express, `tsx` |
+| Client | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| Mapping and visualization | Leaflet, Three.js, Three-Globe |
+| Optional AI provider | `@google/genai` |
+| Deployment | Docker and Docker Compose |
 
-## Technology Stack
+## Requirements
 
-- **Backend**: Node.js (v20+), Express 4.21, `tsx`
-- **Frontend**: React 19, React DOM 19, TypeScript 7
-- **Build & Bundler**: Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`)
-- **Mapping & Visuals**: Leaflet 1.9, Three.js, Three-Globe
-- **AI Integration**: `@google/genai` (Google Gen AI SDK v2.4.0)
-- **Containerization**: Docker, Docker Compose, Nginx (Alpine)
+- Node.js 20 or later
+- npm (or another package manager compatible with `package.json`)
+- Optional: a Google Gemini API key for AI-assisted features
 
----
+## Quick start
+
+```bash
+cd /home/anton/Documents/signal-workspace/signal-dashboard
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+The development command starts the Express server and attaches Vite middleware. With AI disabled (the default), no Gemini requests are made and the AI-only controls are hidden.
 
 ## Configuration
 
-Configuration is managed via environment variables.
-
-1. Copy the sample environment file:
-   ```bash
-   cp .env.example .env
-   # Or for local Vite/Node development:
-   cp .env.example .env.local
-   ```
-
-2. Available environment variables:
-   | Variable | Description | Default | Required? |
-   | :--- | :--- | :--- | :--- |
-   | `GEMINI_API_KEY` | Google Gemini API key for AI briefings and dossiers | *None* | Optional (runs in offline mode if omitted) |
-   | `PORT` | Web server listening port | `3000` | Optional |
-   | `NODE_ENV` | Runtime environment (`development` or `production`) | `production` | Optional |
-   | `APP_URL` | Base URL of the hosted application | `http://localhost:3000` | Optional |
-
-> **Note**: An API key is **not required** to use the application. If `GEMINI_API_KEY` is not set, all AI features automatically switch to built-in deterministic rule-based OSINT algorithms. Obtain a key at [Google AI Studio](https://aistudio.google.com/app/apikey).
-
----
-
-## Quickstart & Running Locally
-
-### Option 1: Running with Node.js / Bun
-
-#### Prerequisites
-- Node.js 20+ (or Bun)
-- npm (or Bun)
-
-#### 1. Install Dependencies
-```bash
-npm install
-```
-
-#### 2. Start in Development Mode
-Starts the Express server with Vite middleware and hot module reloading:
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-#### 3. Build & Run in Production Mode
-```bash
-# Build the client bundle to dist/
-npm run build
-
-# Start the production server
-npm start
-```
-
----
-
-### Option 2: Running with Docker Compose (Recommended)
-
-Docker Compose builds the application container and mounts your local `./data` folder so you can supply or update signals dynamically without restarting.
+Copy the supplied template before changing configuration:
 
 ```bash
-# 1. (Optional) Provide your environment file
 cp .env.example .env
+```
 
-# 2. Build and launch container in detached mode
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | HTTP listening port | `3000` |
+| `NODE_ENV` | Runtime mode (`development` or `production`) | `production` in the template |
+| `APP_URL` | Public application URL for deployment reference | `http://localhost:3000` |
+| `AI_ENABLED` | Master switch for external LLM functionality; must be the literal value `true` to enable AI routes and UI | `false` |
+| `GEMINI_API_KEY` | Google Gemini API key, required when `AI_ENABLED=true` | empty |
+
+To enable Gemini features, configure **both** values:
+
+```dotenv
+AI_ENABLED=true
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+When `AI_ENABLED` is absent, empty, or not `true`, the OSINT Briefing tab and the external strategic-assessment card are not rendered. `POST /api/ai/briefing` and `POST /api/ai/dossier` return `403` in that state. If AI is enabled but no key is available or quota is cooling down, the server reports its rule-based fallback status rather than failing the request.
+
+## Data files and precedence
+
+The server serves data from `/data` with no-cache headers. It selects a project-local `data/` directory when it exists, falling back to the bundled `public/data/` directory for missing files.
+
+| File | Purpose |
+| --- | --- |
+| `data/signals.geojson` | Active GeoJSON signal feed; overrides the bundled baseline when present |
+| `data/watchlist.json` | Watchlist collection used by the Watchlist view |
+| `data/graph.json` | Optional knowledge-graph data; the client can derive a graph from signals when needed |
+
+The in-app **Data Ingest** workflow replaces the active browser dataset. `POST /api/feed/upload` can persist a valid `FeatureCollection` to the active server data directory. Mount or copy a dataset to `./data/signals.geojson` for a durable local or containerized deployment.
+
+### GeoJSON requirements
+
+Signals are GeoJSON `Feature` objects in a `FeatureCollection`. Each signal should include an `id`, `properties`, and either a Point geometry or `geometry: null` for an unmapped observation. Important fields include:
+
+```json
+{
+  "type": "Feature",
+  "id": "leo:2026-01-01:S01",
+  "geometry": { "type": "Point", "coordinates": [-97.15, 25.99] },
+  "properties": {
+    "id": "leo:2026-01-01:S01",
+    "title": "Example strategic signal",
+    "date": "2026-01-01",
+    "module": "LEO / satellite internet / space connectivity",
+    "subtheme": "Launch Manifest",
+    "domain": "Technological",
+    "location_type": "Launch Site",
+    "location": "Example location",
+    "confidence": "High",
+    "stakeholder_relevance": "High",
+    "horizon": "Now",
+    "source_url": "https://example.com/source",
+    "status": "signal",
+    "geom_kind": "locality",
+    "iso3": "USA"
+  }
+}
+```
+
+Coordinates always use GeoJSON order: `[longitude, latitude]`. The map prefers `properties.display_coordinates` when supplied; otherwise it uses `geometry.coordinates`. `truth_coordinates` represents the same ground-truth point as the geometry and must not be plotted as a separate marker. Use `geom_kind: "none"` for observations that should not receive a marker.
+
+## HTTP API
+
+| Method and route | Description |
+| --- | --- |
+| `GET /api/health` | Returns server status, AI configuration/readiness, selected data directory, and data-file availability. |
+| `POST /api/feed/upload` | Validates and writes a GeoJSON `FeatureCollection` to `data/signals.geojson`, then clears AI response caches. |
+| `POST /api/ai/briefing` | Accepts `{ "signals": [...] }` and produces a briefing when AI is enabled. Returns `403` when AI is disabled. |
+| `POST /api/ai/dossier` | Accepts `{ "signal": { ... } }` and produces a structured assessment when AI is enabled. Returns `403` when AI is disabled. |
+| `GET /data/signals.geojson` | Serves the active signal feed. |
+
+AI results are cached in memory. The server tries `gemini-3.8-flash` and then `gemini-3.1-flash-lite`; a quota-related response enables a 60-second cooldown.
+
+## Scripts
+
+```bash
+npm run dev      # Start the Express + Vite development server
+npm run build    # Build the frontend into dist/
+npm start        # Run the production Express server
+npm run preview  # Preview the Vite frontend build
+npm run lint     # Run TypeScript checking (tsc --noEmit)
+npm run clean    # Remove build artifacts
+```
+
+For a production run outside Docker:
+
+```bash
+npm run build
+NODE_ENV=production npm start
+```
+
+## Docker
+
+The repository includes a usable `Dockerfile` and `docker-compose.yml`.
+
+```bash
+cp .env.example .env
 docker compose up --build -d
-
-# 3. View logs
 docker compose logs -f
+```
 
-# 4. Stop the container
+The Compose configuration mounts `./data` at `/app/data`. Add `data/signals.geojson`, `data/watchlist.json`, or `data/graph.json` before starting the container to supply local datasets. Stop the stack with:
+
+```bash
 docker compose down
 ```
-Access the application at [http://localhost:3000](http://localhost:3000).
 
----
+## Development notes
 
-### Option 3: Running with Standalone Docker CLI
+- Preserve the no-external-service workflow; data views and synchronization must remain usable with AI disabled.
+- Keep GeoJSON coordinate order as `[longitude, latitude]`; Leaflet APIs use `[latitude, longitude]`.
+- Use `getDomainColor()` from `src/types/signal.ts` for domain styling so custom domains receive deterministic colors.
+- Clear or refresh client and server caches when changing the active dataset.
+- Run `npm run lint` after TypeScript changes.
 
-```bash
-# Build Docker image
-docker build -t aegis-signals .
-
-# Run with optional Gemini key and mounted data volume
-docker run -d \
-  --name aegis-signals \
-  -p 3000:3000 \
-  -e GEMINI_API_KEY="your-gemini-api-key" \
-  -v "$(pwd)/data:/app/data" \
-  aegis-signals
-```
-
----
-
-## Loading Custom Signal Datasets
-
-The dashboard accepts GeoJSON `FeatureCollection` datasets matching the Aegis Signal schema.
-
-### Method A: Host Directory Mount (Recommended for Docker)
-1. Create a `data` folder at the root of the project:
-   ```bash
-   mkdir -p data
-   ```
-2. Copy your GeoJSON file to `./data/signals.geojson`:
-   ```bash
-   cp /path/to/my-signals.geojson data/signals.geojson
-   ```
-3. The server automatically serves this file at `/data/signals.geojson` with no-cache headers.
-
-### Method B: In-App Ingestion Modal
-1. Click **Data Ingest** in the top navigation bar.
-2. Paste raw GeoJSON text, drop a `.geojson` file, or click **Upload to Server Feed** to persist it to the active server directory.
-
-### Method C: Live Feed Toolbar
-Use the top toolbar to configure automatic polling intervals (e.g., 30s, 60s) or use the **Select File** button to bind directly to a local file using the browser's File System Access API.
-
----
-
-## Using Local / Self-Hosted LLMs (Model Agnosticism)
-
-The platform is designed to be model-agnostic. To use local or self-hosted models (such as Ollama, vLLM, or LocalAI) instead of Gemini:
-
-1. Open [`server.ts`](./server.ts).
-2. In `callGeminiWithResilience()`, replace or augment the call with a standard fetch to your local endpoint:
-   ```typescript
-   const res = await fetch('http://localhost:11434/v1/chat/completions', {
-     method: 'POST',
-     headers: { 'Content-Type': 'application/json' },
-     body: JSON.stringify({
-       model: 'llama3.3:70b', // or qwen2.5:32b, mistral-small:24b
-       messages: [{ role: 'user', content: prompt }]
-     })
-   });
-   const data = await res.json();
-   return { text: data.choices[0].message.content, model: 'llama3.3:70b' };
-   ```
-
----
-
-## Available Scripts
-
-- `npm run dev`: Runs the full-stack Express + Vite development server.
-- `npm run build`: Bundles the React frontend into `dist/`.
-- `npm start`: Runs the production Express server using `tsx`.
-- `npm run lint`: Performs static type checking via `tsc --noEmit`.
-- `npm run clean`: Cleans build artifacts (`dist`).
-
----
-
-## Additional Documentation
-
-- [`AGENTS.md`](./AGENTS.md): Complete architecture guide, GeoJSON schema, and developer guidelines for AI agents and contributors.
-- [`MEMORY.md`](./MEMORY.md): Persistent repository memory, technical facts, and system invariants.
-- [`documentation/`](./documentation/): Architectural guides and configuration blueprints.
+For implementation details and contributor invariants, see [`AGENT.md`](./AGENT.md), [`AGENTS.md`](./AGENTS.md), and [`MEMORY.md`](./MEMORY.md).

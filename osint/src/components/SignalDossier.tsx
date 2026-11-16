@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   SignalFeature,
   DOMAIN_COLORS,
@@ -29,7 +29,6 @@ import {
   TrendingUp,
   Info,
 } from 'lucide-react';
-import { API_BASE } from '../utils/paths';
 
 interface SignalDossierProps {
   signal: SignalFeature | null;
@@ -88,7 +87,7 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
     setAiNotice(null);
 
     try {
-      const res = await fetch(`${API_BASE}/ai/dossier`, {
+      const res = await fetch('/api/ai/dossier', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ signal }),
@@ -211,9 +210,9 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
           </h2>
           <div className="mt-2 flex items-center gap-2 text-xs text-slate-400 font-mono">
             <span>{signal.properties.date}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">┬À</span>
             <span className="text-cyan-300 font-medium">Module: {activeModule}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">┬À</span>
             <span>Status: {signal.properties.status}</span>
           </div>
         </div>
@@ -367,7 +366,7 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
               </p>
               {plotCoords && (
                 <div className="text-[10px] font-mono text-cyan-400/80 pt-0.5">
-                  Plotted at: [{plotCoords[0].toFixed(4)}°, {plotCoords[1].toFixed(4)}°]
+                  Plotted at: [{plotCoords[0].toFixed(4)}┬░, {plotCoords[1].toFixed(4)}┬░]
                 </div>
               )}
             </div>
@@ -378,11 +377,11 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
             <div className="pt-2 border-t border-slate-800/60 text-[11px] font-mono text-slate-400 flex items-center justify-between">
               <div>
                 <span className="text-slate-500">Truth Lon:</span>{' '}
-                <span className="text-slate-200">{truthCoords[0].toFixed(4)}°</span>
+                <span className="text-slate-200">{truthCoords[0].toFixed(4)}┬░</span>
               </div>
               <div>
                 <span className="text-slate-500">Truth Lat:</span>{' '}
-                <span className="text-slate-200">{truthCoords[1].toFixed(4)}°</span>
+                <span className="text-slate-200">{truthCoords[1].toFixed(4)}┬░</span>
               </div>
             </div>
           ) : (

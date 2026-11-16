@@ -1,10 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 
 export function OsintFrame() {
   const [loaded, setLoaded] = useState(false)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+
+  // Fallback: se o onLoad não disparar em 8s, esconde o placeholder
+  useEffect(() => {
+    if (loaded) return
+    const timer = setTimeout(() => setLoaded(true), 8000)
+    return () => clearTimeout(timer)
+  }, [loaded])
+
   return (
     <div className="relative h-[calc(100dvh-52px)] min-h-[560px] bg-slate-950">
       {!loaded ? (
@@ -14,6 +23,7 @@ export function OsintFrame() {
         </div>
       ) : null}
       <iframe
+        ref={iframeRef}
         title="Painel OSINT de sinais"
         src="/jira/osint-app/index.html"
         onLoad={() => setLoaded(true)}

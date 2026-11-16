@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -7,6 +7,7 @@ import React, { useState, useMemo } from 'react';
 import {
   SignalFeature,
   SignalFeatureCollection,
+  WatchlistCollection,
   ViewTab,
   FilterState,
   extractSignalModule,
@@ -28,14 +29,14 @@ import { DataIngestModal } from './components/DataIngestModal';
 import { AwaitingGeolocationModal } from './components/AwaitingGeolocationModal';
 import { MapErrorBoundary } from './components/MapErrorBoundary';
 import { KnowledgeGraphView } from './components/KnowledgeGraphView';
+import { WatchlistView } from './components/WatchlistView';
 import { GraphData, deriveGraphFromSignals } from './types/graph';
-import { SyncMode, setContentFingerprint, fetchGraphFromUrl } from './utils/feedSyncService';
-import { API_BASE, DATA_BASE } from './utils/paths';
+import { SyncMode, setContentFingerprint, fetchGraphFromUrl, fetchWatchlistFromUrl } from './utils/feedSyncService';
 
 export default function App() {
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_signals_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && parsed.type === 'FeatureCollection' && Array.isArray(parsed.features) && parsed.features.length > 0) {
@@ -47,16 +48,17 @@ export default function App() {
   });
 
   const [activeDatasetSource, setActiveDatasetSource] = useState<string>(() => {
-    return localStorage.getItem('aegis_dataset_source') || 'Default Feed';
+    const storedSource = localStorage.getItem('signal_dashboard_dataset_source');
+    return storedSource && storedSource !== 'Default Feed' ? storedSource : '/data/signals.geojson';
   });
 
   const [isManualUploadActive, setIsManualUploadActive] = useState<boolean>(() => {
-    return !!localStorage.getItem('aegis_user_signals_v1');
+    return !!localStorage.getItem('signal_dashboard_user_signals_v1');
   });
 
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_signals_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && parsed.features?.[0]?.id) {
@@ -68,6 +70,11 @@ export default function App() {
   });
   const [currentTab, setCurrentTab] = useState<ViewTab>('map');
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(true);
+  const [watchlist, setWatchlist] = useState<WatchlistCollection | null>(null);
+  const [isWatchlistLoading, setIsWatchlistLoading] = useState(true);
+  const [watchlistSyncError, setWatchlistSyncError] = useState<string | null>(null);
+  const [watchlistLastSyncedAt, setWatchlistLastSyncedAt] = useState<Date | null>(null);
+  const [activeWatchlistSource, setActiveWatchlistSource] = useState<string>('URL: /data/watchlist.json');
 
   // Master toggle for AI features (synced with build env & /api/health)
   const [isAiEnabled, setIsAiEnabled] = useState<boolean>(() => {
@@ -76,7 +83,7 @@ export default function App() {
 
   // Query server /api/health to confirm live AI status
   React.useEffect(() => {
-    fetch(`${API_BASE}/health`)
+    fetch('/api/health')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && typeof data.aiEnabled === 'boolean') {
@@ -113,8 +120,8 @@ export default function App() {
 
   // Auto-load /data/signals.geojson on startup ONLY if user hasn't uploaded a custom dataset
   React.useEffect(() => {
-    if (!localStorage.getItem('aegis_user_signals_v1')) {
-      fetch(`${DATA_BASE}/signals.geojson`)
+    if (!localStorage.getItem('signal_dashboard_user_signals_v1')) {
+      fetch('/data/signals.geojson')
         .then((res) => (res.ok ? res.json() : null))
         .then((loaded) => {
           if (loaded && loaded.type === 'FeatureCollection' && Array.isArray(loaded.features) && loaded.features.length > 0) {
@@ -129,10 +136,33 @@ export default function App() {
     }
   }, []);
 
+  // Load the vault-generated watchlist and keep it aligned with mounted /data refreshes.
+  React.useEffect(() => {
+    let isMounted = true;
+    const syncWatchlist = async () => {
+      try {
+        const { data } = await fetchWatchlistFromUrl('/data/watchlist.json');
+        if (!isMounted) return;
+        setWatchlist(data);
+        setWatchlistLastSyncedAt(new Date());
+        setWatchlistSyncError(null);
+      } catch (error: any) {
+        if (isMounted) setWatchlistSyncError(error?.message || 'Unable to load watchlist.json');
+      } finally {
+        if (isMounted) setIsWatchlistLoading(false);
+      }
+    };
+
+    void syncWatchlist();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // Knowledge Graph Data State
   const [graphData, setGraphData] = useState<GraphData>(() => {
     try {
-      const stored = localStorage.getItem('aegis_user_graph_v1');
+      const stored = localStorage.getItem('signal_dashboard_user_graph_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges) && parsed.nodes.length > 0) {
@@ -145,12 +175,12 @@ export default function App() {
 
   // Auto-load /data/graph.json on startup
   React.useEffect(() => {
-    fetchGraphFromUrl(`${DATA_BASE}/graph.json`)
+    fetchGraphFromUrl('/data/graph.json')
       .then(({ data }) => {
         if (data && Array.isArray(data.nodes) && data.nodes.length > 0) {
           setGraphData(data);
           try {
-            localStorage.setItem('aegis_user_graph_v1', JSON.stringify(data));
+            localStorage.setItem('signal_dashboard_user_graph_v1', JSON.stringify(data));
           } catch {}
         }
       })
@@ -316,22 +346,22 @@ export default function App() {
 
     // Save to localStorage for persistence
     try {
-      localStorage.setItem('aegis_user_signals_v1', JSON.stringify(imported));
-      localStorage.setItem('aegis_dataset_source', sourceLabel);
+      localStorage.setItem('signal_dashboard_user_signals_v1', JSON.stringify(imported));
+      localStorage.setItem('signal_dashboard_dataset_source', sourceLabel);
     } catch {}
 
     // Update graph data to match imported signals
     const derivedGraph = deriveGraphFromSignals(imported.features);
     setGraphData(derivedGraph);
     try {
-      localStorage.setItem('aegis_user_graph_v1', JSON.stringify(derivedGraph));
+      localStorage.setItem('signal_dashboard_user_graph_v1', JSON.stringify(derivedGraph));
     } catch {}
 
     // Update fingerprint so background sync doesn't overwrite
     setContentFingerprint(imported);
 
     // Persist to server backend data folder
-    fetch(`${API_BASE}/feed/upload`, {
+    fetch('/api/feed/upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(imported),
@@ -360,9 +390,9 @@ export default function App() {
 
   const handleResetDefault = () => {
     try {
-      localStorage.removeItem('aegis_user_signals_v1');
-      localStorage.removeItem('aegis_dataset_source');
-      localStorage.removeItem('aegis_user_graph_v1');
+      localStorage.removeItem('signal_dashboard_user_signals_v1');
+      localStorage.removeItem('signal_dashboard_dataset_source');
+      localStorage.removeItem('signal_dashboard_user_graph_v1');
     } catch {}
     setGeoJson(INITIAL_SIGNALS_GEOJSON);
     setIsManualUploadActive(false);
@@ -370,7 +400,7 @@ export default function App() {
     setContentFingerprint(INITIAL_SIGNALS_GEOJSON);
     setSelectedSignalId(INITIAL_SIGNALS_GEOJSON.features[0]?.id || null);
 
-    fetchGraphFromUrl(`${DATA_BASE}/graph.json`)
+    fetchGraphFromUrl('/data/graph.json')
       .then(({ data }) => setGraphData(data))
       .catch(() => setGraphData(deriveGraphFromSignals(INITIAL_SIGNALS_GEOJSON.features)));
 
@@ -419,6 +449,14 @@ export default function App() {
     } else {
       setSelectedSignalId(null);
     }
+  };
+
+  const handleWatchlistUpdated = (incoming: WatchlistCollection, sourceDesc: string) => {
+    setWatchlist(incoming);
+    setIsWatchlistLoading(false);
+    setWatchlistSyncError(null);
+    setWatchlistLastSyncedAt(new Date());
+    setActiveWatchlistSource(sourceDesc);
   };
 
   const handleExportFilteredCSV = () => {
@@ -492,38 +530,43 @@ export default function App() {
       <Header
         currentTab={currentTab}
         onTabChange={setCurrentTab}
-        onOpenDataModal={() => setIsDataModalOpen(true)}
-        onUploadGeoJSON={handleImportGeoJSON}
         isAiEnabled={isAiEnabled}
       />
 
       {/* 2. Live Shared Feed & Directory Sync Toolbar */}
       <FeedSyncToolbar
         currentSignalsCount={geoJson.features.length}
-        onFeedUpdated={handleFeedUpdated}
+        currentWatchlistCount={watchlist?.items.length || 0}
+        onSignalsUpdated={handleFeedUpdated}
+        onWatchlistUpdated={handleWatchlistUpdated}
         isManualUploadActive={isManualUploadActive}
-        activeSourceLabel={activeDatasetSource}
+        activeSignalsSourceLabel={activeDatasetSource}
+        activeWatchlistSourceLabel={activeWatchlistSource}
       />
 
-      {/* 3. Zero-Pill Tabular Metrics Bar */}
-      <MetricsBar
-        signals={geoJson.features}
-        totalSignalsCount={geoJson.features.length}
-        filteredCount={filteredSignals.length}
-        onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
-      />
+      {currentTab !== 'watchlist' && (
+        <>
+          {/* 3. Zero-Pill Tabular Metrics Bar */}
+          <MetricsBar
+            signals={geoJson.features}
+            totalSignalsCount={geoJson.features.length}
+            filteredCount={filteredSignals.length}
+            onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
+          />
 
-      {/* 4. Filter Toolbar */}
-      <FilterToolbar
-        filters={filters}
-        onFilterChange={setFilters}
-        availableModules={availableModules}
-        availableDomains={availableDomains}
-        availableHorizons={availableHorizons}
-        availableRelevance={availableRelevance}
-        availableLocationTypes={availableLocationTypes}
-        activeFilterCount={activeFilterCount}
-      />
+          {/* 4. Signal Filter Toolbar */}
+          <FilterToolbar
+            filters={filters}
+            onFilterChange={setFilters}
+            availableModules={availableModules}
+            availableDomains={availableDomains}
+            availableHorizons={availableHorizons}
+            availableRelevance={availableRelevance}
+            availableLocationTypes={availableLocationTypes}
+            activeFilterCount={activeFilterCount}
+          />
+        </>
+      )}
 
       {/* 5. Main Content Viewport */}
       <main className="flex-1 flex overflow-hidden relative">
@@ -622,6 +665,15 @@ export default function App() {
               />
             )}
           </div>
+        )}
+
+        {currentTab === 'watchlist' && (
+          <WatchlistView
+            collection={watchlist}
+            isLoading={isWatchlistLoading}
+            syncError={watchlistSyncError}
+            lastSyncedAt={watchlistLastSyncedAt}
+          />
         )}
 
         {currentTab === 'matrix' && (
