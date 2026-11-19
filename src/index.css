@@ -11,34 +11,210 @@
   }
 }
 
+/* ============================================================================
+   THEME TOKENS
+   ----------------------------------------------------------------------------
+   Dark mode is the default (stock Tailwind slate/cyan palette). Light mode is
+   produced by mirroring the slate scale on <html class="light">: the darkest
+   surfaces become the lightest and vice versa, while the same cool slate family
+   and the cyan-led accent palette are preserved.
+
+   Tailwind v4 emits `var(--color-*)` for every color utility (including opacity
+   modifiers, hover/focus/group variants and gradients), so overriding the palette
+   variables restyles the entire UI consistently without touching components.
+   ============================================================================ */
+:root {
+  color-scheme: dark;
+
+  --scrollbar-track: rgba(15, 23, 42, 0.6);
+  --scrollbar-thumb: rgba(51, 65, 85, 0.8);
+  --scrollbar-thumb-hover: rgba(71, 85, 105, 1);
+
+  --map-bg: #090d16;
+  --map-popup-bg: #0f172a;
+  --map-popup-fg: #f8fafc;
+  --map-popup-border: rgba(51, 65, 85, 0.6);
+  --map-popup-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  --map-control-bg: #0f172a;
+  --map-control-fg: #94a3b8;
+  --map-control-border: #334155;
+  --map-control-hover-bg: #1e293b;
+  --map-control-hover-fg: #f8fafc;
+  --map-attribution-bg: rgba(15, 23, 42, 0.8);
+  --map-attribution-fg: #64748b;
+  --map-attribution-link: #94a3b8;
+  --map-tile-filter: brightness(0.6) invert(1) contrast(2.2) hue-rotate(205deg) saturate(0.4) brightness(0.7);
+}
+
+html.light {
+  color-scheme: light;
+
+  --scrollbar-track: rgba(226, 232, 240, 0.9);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.8);
+  --scrollbar-thumb-hover: rgba(100, 116, 139, 0.95);
+
+  --map-bg: #e2e8f0;
+  --map-popup-bg: #ffffff;
+  --map-popup-fg: #0f172a;
+  --map-popup-border: #cbd5e1;
+  --map-popup-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+  --map-control-bg: #ffffff;
+  --map-control-fg: #475569;
+  --map-control-border: #cbd5e1;
+  --map-control-hover-bg: #f1f5f9;
+  --map-control-hover-fg: #0f172a;
+  --map-attribution-bg: rgba(255, 255, 255, 0.85);
+  --map-attribution-fg: #64748b;
+  --map-attribution-link: #475569;
+  --map-tile-filter: grayscale(0.3) contrast(1.04) brightness(1.02);
+
+  /* Core slate scale (surfaces, text, borders) */
+  --color-slate-50: #0b1120;
+  --color-slate-100: #0f172a;
+  --color-slate-200: #1e293b;
+  --color-slate-300: #334155;
+  --color-slate-400: #475569;
+  --color-slate-500: #64748b;
+  --color-slate-600: #94a3b8;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #f1f5f9;
+
+  /* Accent tint scales keep the same hue order: dark tints -> light tints */
+  --color-cyan-950: #cffafe;
+  --color-cyan-900: #a5f3fc;
+  --color-cyan-800: #67e8f9;
+  --color-cyan-700: #22d3ee;
+
+  --color-emerald-950: #d1fae5;
+  --color-emerald-900: #a7f3d0;
+  --color-emerald-800: #6ee7b7;
+  --color-emerald-700: #34d399;
+
+  --color-amber-950: #fef3c7;
+  --color-amber-900: #fde68a;
+  --color-amber-800: #fcd34d;
+  --color-amber-700: #fbbf24;
+
+  --color-rose-950: #ffe4e6;
+  --color-rose-900: #fecdd3;
+  --color-rose-800: #fda4af;
+  --color-rose-700: #fb7185;
+
+  --color-violet-950: #ede9fe;
+  --color-violet-900: #ddd6fe;
+  --color-violet-800: #c4b5fd;
+  --color-violet-700: #a78bfa;
+
+  --color-indigo-950: #e0e7ff;
+  --color-indigo-900: #c7d2fe;
+  --color-indigo-800: #a5b4fc;
+  --color-indigo-700: #818cf8;
+
+  --color-fuchsia-950: #fae8ff;
+  --color-fuchsia-900: #f5d0fe;
+  --color-fuchsia-800: #f0abfc;
+  --color-fuchsia-700: #e879f9;
+
+  --color-teal-950: #ccfbf1;
+  --color-teal-900: #99f6e4;
+  --color-teal-800: #5eead4;
+  --color-teal-700: #2dd4bf;
+
+  --color-sky-950: #e0f2fe;
+  --color-sky-900: #bae6fd;
+  --color-sky-800: #7dd3fc;
+  --color-sky-700: #38bdf8;
+}
+
+/* Accent text must darken in light mode (bright 300/400 shades lose contrast on
+   white). Solid accent backgrounds keep the stock Tailwind values so status
+   dots, primary buttons and progress bars look identical in both themes. */
+html.light .text-cyan-200 { color: #155e75; }
+html.light .text-cyan-300 { color: #0e7490; }
+html.light .text-cyan-400 { color: #0891b2; }
+
+html.light .text-amber-200 { color: #92400e; }
+html.light .text-amber-300 { color: #b45309; }
+html.light .text-amber-400 { color: #d97706; }
+
+html.light .text-rose-300 { color: #be123c; }
+html.light .text-rose-400 { color: #e11d48; }
+
+html.light .text-emerald-300 { color: #047857; }
+html.light .text-emerald-400 { color: #059669; }
+
+html.light .text-violet-200 { color: #5b21b6; }
+html.light .text-violet-300 { color: #6d28d9; }
+html.light .text-violet-400 { color: #7c3aed; }
+
+html.light .text-indigo-400 { color: #4f46e5; }
+html.light .text-fuchsia-400 { color: #c026d3; }
+html.light .text-teal-400 { color: #0d9488; }
+html.light .text-sky-400 { color: #0284c7; }
+
+/* Opacity-modified text utilities emit their own class tokens. */
+html.light .text-cyan-200\/90 { color: #155e75; }
+html.light .text-cyan-400\/80,
+html.light .text-cyan-400\/90 { color: #0891b2; }
+html.light .text-amber-200\/90 { color: #92400e; }
+html.light .text-amber-300\/80 { color: #b45309; }
+html.light .text-amber-400\/80 { color: #d97706; }
+
+html.light .hover\:text-cyan-200:hover { color: #155e75; }
+html.light .hover\:text-cyan-300:hover { color: #0e7490; }
+html.light .hover\:text-cyan-400:hover { color: #0891b2; }
+html.light .hover\:text-amber-300:hover { color: #b45309; }
+html.light .hover\:text-rose-300:hover { color: #be123c; }
+html.light .group:hover .group-hover\:text-cyan-300 { color: #0e7490; }
+
+/* Near-black text and white "on-gradient" text: their containers become light
+   surfaces in light mode, so both resolve to the darkest slate tone. */
+html.light .text-slate-950 { color: #0f172a; }
+html.light .text-white { color: #0f172a; }
+html.light .hover\:text-white:hover { color: #0f172a; }
+html.light .ring-white { --tw-ring-color: #0f172a; }
+
+/* Modal scrims stay dark (lighter) so light panels keep their separation. */
+html.light .bg-black\/70,
+html.light .bg-black\/75 {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+html.light ::selection {
+  background-color: rgba(6, 182, 212, 0.22);
+  color: #0f172a;
+}
+
 /* Custom scrollbars for data tables and OSINT feeds */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(71, 85, 105, 1);
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Tactical Leaflet Map Overrides */
+/* Tactical Leaflet Map Overrides (theme-aware via the map tokens above) */
 .leaflet-container {
-  background: #090d16 !important;
+  background: var(--map-bg) !important;
   font-family: inherit;
 }
 
 .leaflet-popup-content-wrapper {
-  background: #0f172a !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(51, 65, 85, 0.6) !important;
+  background: var(--map-popup-bg) !important;
+  color: var(--map-popup-fg) !important;
+  border: 1px solid var(--map-popup-border) !important;
   border-radius: 8px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: var(--map-popup-shadow) !important;
   padding: 0 !important;
 }
 
@@ -48,29 +224,31 @@
 }
 
 .leaflet-popup-tip {
-  background: #0f172a !important;
-  border: 1px solid rgba(51, 65, 85, 0.6) !important;
+  background: var(--map-popup-bg) !important;
+  border: 1px solid var(--map-popup-border) !important;
 }
 
 .leaflet-control-zoom a {
-  background: #0f172a !important;
-  color: #94a3b8 !important;
-  border-color: #334155 !important;
+  background: var(--map-control-bg) !important;
+  color: var(--map-control-fg) !important;
+  border-color: var(--map-control-border) !important;
 }
 .leaflet-control-zoom a:hover {
-  background: #1e293b !important;
-  color: #f8fafc !important;
+  background: var(--map-control-hover-bg) !important;
+  color: var(--map-control-hover-fg) !important;
 }
 .leaflet-control-attribution {
-  background: rgba(15, 23, 42, 0.8) !important;
-  color: #64748b !important;
+  background: var(--map-attribution-bg) !important;
+  color: var(--map-attribution-fg) !important;
   font-size: 10px !important;
 }
 .leaflet-control-attribution a {
-  color: #94a3b8 !important;
+  color: var(--map-attribution-link) !important;
 }
 
-/* Tactical Dark Tile Filter for OpenStreetMap (Zero API requirement) */
+/* Base tile treatment for OpenStreetMap (Zero API requirement).
+   Dark mode inverts the tiles; light mode keeps them clean and desaturated. */
 .tactical-dark-tiles {
-  filter: brightness(0.6) invert(1) contrast(2.2) hue-rotate(205deg) saturate(0.4) brightness(0.7) !important;
+  filter: var(--map-tile-filter) !important;
 }
+
