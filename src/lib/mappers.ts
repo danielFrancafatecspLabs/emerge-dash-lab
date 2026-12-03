@@ -380,6 +380,7 @@ export function buildDashboardData(
       timeResponsavel: normalizeLab(ini.fields.customfield_31438?.value ?? ini.fields.customfield_30357 ?? null),
       sponsor: ini.fields.customfield_30394 ? normalizeSponsor(ini.fields.customfield_30394) : null,
       criadoEm: ini.fields.created ?? null,
+      atualizadoEm: ini.fields.updated ?? null,
       descricao: ini.fields.description ?? null,
       bo: ini.fields.customfield_30340 ?? null,
       dominio: ini.fields.customfield_30021?.value ?? ini.fields.customfield_11987?.value ?? ini.fields.customfield_11991?.value ?? null,
