@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import {
   SignalFeature,
@@ -7,7 +7,8 @@ import {
   getSignalPlotCoordinates,
   getSignalTruthCoordinates,
 } from '../types/signal';
-import { Layers, Crosshair, Radio, Eye, MapPin, ExternalLink, ShieldAlert, Sparkles } from 'lucide-react';
+import { Layers, Crosshair, Radio, Eye, MapPin, ExternalLink, ShieldAlert, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
+import { ThemeMode } from '../utils/theme';
 
 interface TacticalMapProps {
   signals: SignalFeature[];
@@ -16,6 +17,7 @@ interface TacticalMapProps {
   onToggleDomainFilter?: (domain: string) => void;
   selectedSignalId: string | null;
   onSelectSignal: (id: string) => void;
+  theme?: ThemeMode;
 }
 
 export const TacticalMap: React.FC<TacticalMapProps> = ({
@@ -25,8 +27,16 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   onToggleDomainFilter,
   selectedSignalId,
   onSelectSignal,
+  theme = 'dark',
 }) => {
+  // Marker shells and rings need concrete hex values (Leaflet/canvas cannot read
+  // Tailwind utilities), so mirror the active theme palette here.
+  const isDarkTheme = theme === 'dark';
+  const markerShellColor = isDarkTheme ? '#0b1120' : '#ffffff';
+  const markerOutlineColor = isDarkTheme ? '#030712' : '#ffffff';
+  const markerSelectedOutlineColor = isDarkTheme ? '#ffffff' : '#0f172a';
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRootRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const footprintsLayerRef = useRef<L.LayerGroup | null>(null);
@@ -36,8 +46,84 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   const [disperseOverlaps, setDisperseOverlaps] = useState<boolean>(true);
   const [mouseCoords, setMouseCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [renderMode, setRenderMode] = useState<'auto' | 'canvas' | 'detailed'>('auto');
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
   const canvasRendererRef = useRef<L.Canvas | null>(null);
+
+  /**
+   * Expand the map to the full browser window. A CSS full-bleed overlay always
+   * works (air-gapped / iframe previews), while the native Fullscreen API is
+   * attempted opportunistically so browser chrome can disappear too.
+   */
+  const toggleExpanded = useCallback(() => {
+    const next = !isExpanded;
+    setIsExpanded(next);
+
+    const element = mapRootRef.current;
+    if (next) {
+      if (element && document.fullscreenEnabled && !document.fullscreenElement && element.requestFullscreen) {
+        element.requestFullscreen().catch(() => {
+          // Fullscreen can be blocked by iframe permissions: the CSS overlay still applies.
+        });
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {
+        // Ignore: overlay state is already restored.
+      });
+    }
+  }, [isExpanded]);
+
+  // Keep the React state in sync when the user leaves native fullscreen (Esc / F11).
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsExpanded(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  // Leaflet must re-measure its viewport after the container resizes.
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    const timer = window.setTimeout(() => map.invalidateSize(), 220);
+    const handleResize = () => map.invalidateSize();
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isExpanded]);
+
+  // Escape collapses the expanded map; lock page scrolling while it fills the window.
+  useEffect(() => {
+    if (!isExpanded) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsExpanded(false);
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+  }, [isExpanded]);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -99,6 +185,26 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           // ignore
         }
       }
+    };
+  }, []);
+
+  // Re-measure Leaflet whenever the surrounding layout changes (collapsing the
+  // control strip, resizing panels, etc.) so tiles and markers fill the viewport.
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    const map = mapInstanceRef.current;
+    if (!container || !map || typeof ResizeObserver === 'undefined') return;
+
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => map.invalidateSize());
+    });
+    observer.observe(container);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, []);
 
@@ -263,7 +369,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
             renderer: canvasRendererRef.current || undefined,
             radius: isSelected ? 8 : isHighRelevance ? 6 : 5,
             fillColor: domainColor,
-            color: isSelected ? '#ffffff' : '#030712',
+            color: isSelected ? markerSelectedOutlineColor : markerOutlineColor,
             weight: isSelected ? 2.5 : 1.5,
             fillOpacity: isSelected ? 1.0 : 0.85,
           });
@@ -300,7 +406,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                 isSelected
                   ? 'scale-125 ring-2 ring-white shadow-lg'
                   : 'hover:scale-110 shadow-md'
-              }" style="background-color: #0b1120; border-color: ${domainColor}; border-width: 2px;">
+              }" style="background-color: ${markerShellColor}; border-color: ${domainColor}; border-width: 2px;">
                 <div class="w-3 h-3 rounded-full" style="background-color: ${domainColor};"></div>
               </div>
               ${
@@ -381,7 +487,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         );
       }
     }
-  }, [signals, selectedSignalId, showFootprints, disperseOverlaps, renderMode, onSelectSignal]);
+  }, [signals, selectedSignalId, showFootprints, disperseOverlaps, renderMode, onSelectSignal, theme]);
 
   function footprintLayerTooltip(circle: L.Circle, feature: SignalFeature) {
     circle.bindTooltip(
@@ -409,14 +515,19 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   }, [availableDomains, signals]);
 
   return (
-    <div className="relative w-full h-full min-h-[500px] flex-1 bg-slate-950 overflow-hidden select-none">
+    <div
+      ref={mapRootRef}
+      className={`${
+        isExpanded ? 'fixed inset-0 z-40 shadow-2xl' : 'relative w-full h-full min-h-[500px] flex-1'
+      } bg-slate-950 overflow-hidden select-none`}
+    >
       {/* Map Container */}
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
       {/* Top Map HUD Bar */}
-      <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
+      <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
         {/* Render Engine Mode (Canvas vs Detailed) */}
-        <div className="flex items-center gap-1 p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg text-xs font-mono">
+        <div className="pointer-events-auto shrink-0 flex items-center gap-1 p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg text-xs font-mono">
           <button
             onClick={() => setRenderMode('auto')}
             className={`px-2 py-1 rounded transition-colors ${
@@ -453,7 +564,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </div>
 
         {/* Layer Switcher */}
-        <div className="flex items-center p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg">
+        <div className="pointer-events-auto shrink-0 flex items-center p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg">
           <button
             onClick={() => setTileLayerType('dark')}
             className={`px-2.5 py-1 text-xs font-mono rounded transition-colors ${
@@ -461,9 +572,9 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                 ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-800/80'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
-            title="OpenStreetMap Tactical Dark (Open Source / Zero API)"
+            title={`OpenStreetMap Tactical ${isDarkTheme ? 'Dark' : 'Light'} (Open Source / Zero API)`}
           >
-            Tactical Dark
+            Tactical {isDarkTheme ? 'Dark' : 'Light'}
           </button>
           <button
             onClick={() => setTileLayerType('positron')}
@@ -479,7 +590,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </div>
 
         {/* Tactical Overlay Toggles */}
-        <div className="flex items-center gap-1 p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg">
+        <div className="pointer-events-auto shrink-0 flex items-center gap-1 p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg">
           <button
             onClick={() => setShowFootprints(!showFootprints)}
             className={`px-2.5 py-1 text-xs font-mono rounded flex items-center gap-1.5 transition-colors ${
@@ -504,6 +615,25 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           >
             <Crosshair className="w-3.5 h-3.5" />
             <span>Disperse Overlaps</span>
+          </button>
+        </div>
+
+        {/* Full-window Expand / Restore */}
+        <div className="pointer-events-auto shrink-0 ml-auto p-1 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-lg shadow-lg">
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            aria-pressed={isExpanded}
+            aria-label={isExpanded ? 'Restore map view' : 'Expand map to the full browser window'}
+            title={isExpanded ? 'Restore map view (Esc)' : 'Expand map to the full browser window'}
+            className={`px-2.5 py-1 text-xs font-mono rounded flex items-center gap-1.5 transition-colors ${
+              isExpanded
+                ? 'bg-cyan-950 text-cyan-300 border border-cyan-800 font-semibold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span>{isExpanded ? 'Restore' : 'Expand'}</span>
           </button>
         </div>
       </div>

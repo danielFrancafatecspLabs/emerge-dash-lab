@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import {
   SignalFeature,
   SignalFeatureCollection,
@@ -32,8 +32,34 @@ import { KnowledgeGraphView } from './components/KnowledgeGraphView';
 import { WatchlistView } from './components/WatchlistView';
 import { GraphData, deriveGraphFromSignals } from './types/graph';
 import { SyncMode, setContentFingerprint, fetchGraphFromUrl, fetchWatchlistFromUrl } from './utils/feedSyncService';
+import { useTheme } from './utils/theme';
 
 export default function App() {
+  // Light / dark appearance (dark is the default and preserves the original look)
+  const { theme, toggleTheme } = useTheme();
+
+  // Collapsible strip between the header and the canvas (feed sync, metrics, search & filters).
+  // Collapsing it gives the map/table views more vertical space once filters are applied.
+  const [areControlsCollapsed, setAreControlsCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('signal_dashboard_controls_collapsed_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleControls = useCallback(() => {
+    setAreControlsCollapsed((previous) => {
+      const next = !previous;
+      try {
+        localStorage.setItem('signal_dashboard_controls_collapsed_v1', String(next));
+      } catch {
+        // Ignore storage failures (air-gapped / locked-down browsers).
+      }
+      return next;
+    });
+  }, []);
+
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
     try {
       const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
@@ -531,42 +557,52 @@ export default function App() {
         currentTab={currentTab}
         onTabChange={setCurrentTab}
         isAiEnabled={isAiEnabled}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        areControlsCollapsed={areControlsCollapsed}
+        onToggleControls={toggleControls}
       />
 
-      {/* 2. Live Shared Feed & Directory Sync Toolbar */}
-      <FeedSyncToolbar
-        currentSignalsCount={geoJson.features.length}
-        currentWatchlistCount={watchlist?.items.length || 0}
-        onSignalsUpdated={handleFeedUpdated}
-        onWatchlistUpdated={handleWatchlistUpdated}
-        isManualUploadActive={isManualUploadActive}
-        activeSignalsSourceLabel={activeDatasetSource}
-        activeWatchlistSourceLabel={activeWatchlistSource}
-      />
+      {/* 2-4. Collapsible control, metrics, search & filter strip */}
+      <div
+        id="dashboard-control-strip"
+        className={areControlsCollapsed ? 'hidden' : 'shrink-0'}
+      >
+        {/* 2. Live Shared Feed & Directory Sync Toolbar */}
+        <FeedSyncToolbar
+          currentSignalsCount={geoJson.features.length}
+          currentWatchlistCount={watchlist?.items.length || 0}
+          onSignalsUpdated={handleFeedUpdated}
+          onWatchlistUpdated={handleWatchlistUpdated}
+          isManualUploadActive={isManualUploadActive}
+          activeSignalsSourceLabel={activeDatasetSource}
+          activeWatchlistSourceLabel={activeWatchlistSource}
+        />
 
-      {currentTab !== 'watchlist' && (
-        <>
-          {/* 3. Zero-Pill Tabular Metrics Bar */}
-          <MetricsBar
-            signals={geoJson.features}
-            totalSignalsCount={geoJson.features.length}
-            filteredCount={filteredSignals.length}
-            onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
-          />
+        {currentTab !== 'watchlist' && (
+          <>
+            {/* 3. Zero-Pill Tabular Metrics Bar */}
+            <MetricsBar
+              signals={geoJson.features}
+              totalSignalsCount={geoJson.features.length}
+              filteredCount={filteredSignals.length}
+              onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
+            />
 
-          {/* 4. Signal Filter Toolbar */}
-          <FilterToolbar
-            filters={filters}
-            onFilterChange={setFilters}
-            availableModules={availableModules}
-            availableDomains={availableDomains}
-            availableHorizons={availableHorizons}
-            availableRelevance={availableRelevance}
-            availableLocationTypes={availableLocationTypes}
-            activeFilterCount={activeFilterCount}
-          />
-        </>
-      )}
+            {/* 4. Signal Filter Toolbar */}
+            <FilterToolbar
+              filters={filters}
+              onFilterChange={setFilters}
+              availableModules={availableModules}
+              availableDomains={availableDomains}
+              availableHorizons={availableHorizons}
+              availableRelevance={availableRelevance}
+              availableLocationTypes={availableLocationTypes}
+              activeFilterCount={activeFilterCount}
+            />
+          </>
+        )}
+      </div>
 
       {/* 5. Main Content Viewport */}
       <main className="flex-1 flex overflow-hidden relative">
@@ -592,6 +628,7 @@ export default function App() {
                   signals={filteredSignals}
                   availableDomains={availableDomains}
                   selectedDomains={filters.domains}
+                  theme={theme}
                   onToggleDomainFilter={(domain) => {
                     setFilters((prev) => ({
                       ...prev,

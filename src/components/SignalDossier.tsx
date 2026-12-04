@@ -288,6 +288,19 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
           </div>
         )}
 
+        {/* Verified Primary Source Link */}
+        <div>
+          <a
+            href={signal.properties.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-lg text-slate-200 text-xs font-mono flex items-center justify-between transition-colors group"
+          >
+            <span className="truncate pr-2">Verify Source: {signal.properties.source_url}</span>
+            <ExternalLink className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </a>
+        </div>
+
         {/* Geospatial Intelligence & Coordinates */}
         <div className="p-3.5 bg-slate-900/60 border border-slate-800/80 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
@@ -509,19 +522,6 @@ export const SignalDossier: React.FC<SignalDossierProps> = ({
             )}
           </div>
         )}
-
-        {/* Verified Primary Source Link */}
-        <div className="pt-1">
-          <a
-            href={signal.properties.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-lg text-slate-200 text-xs font-mono flex items-center justify-between transition-colors group"
-          >
-            <span className="truncate pr-2">Verify Source: {signal.properties.source_url}</span>
-            <ExternalLink className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-          </a>
-        </div>
       </div>
     </div>
   );
