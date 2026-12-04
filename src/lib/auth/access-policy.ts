@@ -47,6 +47,7 @@ const ROLE_RULES: RoleRule[] = [
   { prefix: '/semanal', roles: ADMIN },
   // Exploração (Discovery Flow 2.0): prévia com dados ilustrativos, só admin.
   { prefix: '/exploracao', roles: ADMIN },
+  { prefix: '/metricas', roles: ADMIN },
   { prefix: '/api/semanal', roles: ADMIN },
   // Chamadas a LLM e limpeza de cache têm custo: só para quem usa os painéis executivos.
   { prefix: '/cientista', roles: ADMIN },
