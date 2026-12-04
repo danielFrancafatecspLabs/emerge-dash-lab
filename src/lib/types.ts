@@ -143,6 +143,8 @@ export interface Iniciativa {
   timeResponsavel: string | null
   sponsor: string | null
   criadoEm: string | null
+  /** Última atualização da Iniciativa no Jira (campo updated). */
+  atualizadoEm?: string | null
   descricao: string | null                  // Solução (description da Iniciativa)
   bo: string | null                         // Business Owner da própria Iniciativa
   dominio: string | null                    // Domínio da própria Iniciativa
