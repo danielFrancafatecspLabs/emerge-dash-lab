@@ -285,3 +285,42 @@ export const METRICAS: Metrica[] = [
 ]
 
 export const metricasDo = (g: GrupoId) => METRICAS.filter(m => m.grupo === g)
+
+/** A conta de cada métrica como uma equação curta (a ficha mostra em destaque). */
+export const FORMULAS: Record<string, string> = {
+  total: 'Σ experimentos no board de Experimentação',
+  exploracao: 'Σ experimentos em Backlog + Refinamento',
+  andamento: 'Σ experimentos em Em andamento + Em validação',
+  validadas: 'Σ concluídos com iniciativa em Aguardando piloto, Piloto ou Escala',
+  refutadas: 'Σ concluídos − hipóteses validadas',
+  cancelados: 'Σ experimentos com status Cancelado',
+  leadExploracao: 'mediana( entrada em Experimentação − criação da iniciativa )',
+  leadExperimentacao: 'mediana( dias em Em andamento + Em validação )',
+  cycleExperimentacao: 'mediana( lead time da Experimentação − dias bloqueados )',
+  cyclePorComplexidade: 'mediana( cycle time ) por Baixa · Média · Alta',
+  tempoBloqueado: 'Σ dias bloqueados ÷ Σ dias de execução',
+  aguardandoPiloto: 'mediana( saída − entrada em Aguardando piloto )',
+  piloto: 'mediana( saída − entrada em Em piloto )',
+  leadJornada: 'Exploração + Experimentação + Transição + Piloto + Escala',
+  oportunidades: 'em estruturação + direcionadas',
+  emEstruturacao: 'Σ iniciativas em análise sem experimento',
+  direcionadas: 'Σ experimentos em Backlog + Refinamento',
+  taxaValidacao: 'validadas ÷ ( validadas + refutadas )',
+  conversaoPiloto: '( em piloto + em escala ) ÷ experimentos no portfólio',
+  conversaoEscala: 'em escala ÷ experimentos no portfólio',
+  taxaCancelamento: 'cancelados ÷ experimentos no portfólio',
+  motivoCancelamento: 'moda( campo Saída dos cancelados )',
+  vazao: 'concluídos no ano ÷ meses decorridos',
+  concluidos: 'Σ experimentos que chegaram a Concluído no ano',
+  concluidosPorComplexidade: 'Σ concluídos por Baixa · Média · Alta',
+  beneficio: 'Σ benefício ( exploração + andamento + validadas )',
+  beneficioValidadas: 'Σ benefício das hipóteses validadas',
+  custo: 'Σ custo estimado dos não cancelados',
+  roi: 'Σ benefício ÷ Σ custo ( experimentos com custo )',
+  semBeneficio: 'sem benefício ÷ experimentos considerados',
+  semSponsor: 'sem sponsor ÷ experimentos considerados',
+  semComplexidade: 'sem complexidade ÷ experimentos não cancelados',
+}
+
+/** Os números da faixa de destaque, no topo do mapa. */
+export const DESTAQUES = ['total', 'vazao', 'cycleExperimentacao', 'taxaValidacao', 'beneficio']
