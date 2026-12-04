@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   SignalFeature,
   SignalFeatureCollection,
@@ -34,6 +34,11 @@ import { GraphData, deriveGraphFromSignals } from './types/graph';
 import { SyncMode, setContentFingerprint, fetchGraphFromUrl, fetchWatchlistFromUrl } from './utils/feedSyncService';
 
 export default function App() {
+  const [areControlsCollapsed, setAreControlsCollapsed] = useState(false);
+  const toggleControls = useCallback(() => {
+    setAreControlsCollapsed((previous) => !previous);
+  }, []);
+
   const [geoJson, setGeoJson] = useState<SignalFeatureCollection>(() => {
     try {
       const stored = localStorage.getItem('signal_dashboard_user_signals_v1');
@@ -531,42 +536,49 @@ export default function App() {
         currentTab={currentTab}
         onTabChange={setCurrentTab}
         isAiEnabled={isAiEnabled}
+        areControlsCollapsed={areControlsCollapsed}
+        onToggleControls={toggleControls}
       />
 
-      {/* 2. Live Shared Feed & Directory Sync Toolbar */}
-      <FeedSyncToolbar
-        currentSignalsCount={geoJson.features.length}
-        currentWatchlistCount={watchlist?.items.length || 0}
-        onSignalsUpdated={handleFeedUpdated}
-        onWatchlistUpdated={handleWatchlistUpdated}
-        isManualUploadActive={isManualUploadActive}
-        activeSignalsSourceLabel={activeDatasetSource}
-        activeWatchlistSourceLabel={activeWatchlistSource}
-      />
+      <div
+        id="dashboard-control-strip"
+        className={areControlsCollapsed ? 'hidden' : 'shrink-0'}
+      >
+        {/* 2. Live Shared Feed & Directory Sync Toolbar */}
+        <FeedSyncToolbar
+          currentSignalsCount={geoJson.features.length}
+          currentWatchlistCount={watchlist?.items.length || 0}
+          onSignalsUpdated={handleFeedUpdated}
+          onWatchlistUpdated={handleWatchlistUpdated}
+          isManualUploadActive={isManualUploadActive}
+          activeSignalsSourceLabel={activeDatasetSource}
+          activeWatchlistSourceLabel={activeWatchlistSource}
+        />
 
-      {currentTab !== 'watchlist' && (
-        <>
-          {/* 3. Zero-Pill Tabular Metrics Bar */}
-          <MetricsBar
-            signals={geoJson.features}
-            totalSignalsCount={geoJson.features.length}
-            filteredCount={filteredSignals.length}
-            onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
-          />
+        {currentTab !== 'watchlist' && (
+          <>
+            {/* 3. Zero-Pill Tabular Metrics Bar */}
+            <MetricsBar
+              signals={geoJson.features}
+              totalSignalsCount={geoJson.features.length}
+              filteredCount={filteredSignals.length}
+              onOpenUnmappedModal={() => setIsAwaitingModalOpen(true)}
+            />
 
-          {/* 4. Signal Filter Toolbar */}
-          <FilterToolbar
-            filters={filters}
-            onFilterChange={setFilters}
-            availableModules={availableModules}
-            availableDomains={availableDomains}
-            availableHorizons={availableHorizons}
-            availableRelevance={availableRelevance}
-            availableLocationTypes={availableLocationTypes}
-            activeFilterCount={activeFilterCount}
-          />
-        </>
-      )}
+            {/* 4. Signal Filter Toolbar */}
+            <FilterToolbar
+              filters={filters}
+              onFilterChange={setFilters}
+              availableModules={availableModules}
+              availableDomains={availableDomains}
+              availableHorizons={availableHorizons}
+              availableRelevance={availableRelevance}
+              availableLocationTypes={availableLocationTypes}
+              activeFilterCount={activeFilterCount}
+            />
+          </>
+        )}
+      </div>
 
       {/* 5. Main Content Viewport */}
       <main className="flex-1 flex overflow-hidden relative">

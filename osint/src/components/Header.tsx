@@ -1,16 +1,21 @@
 ﻿import React from 'react';
+import { PanelTopClose, PanelTopOpen } from 'lucide-react';
 import { ViewTab } from '../types/signal';
 
 interface HeaderProps {
   currentTab: ViewTab;
   onTabChange: (tab: ViewTab) => void;
   isAiEnabled?: boolean;
+  areControlsCollapsed: boolean;
+  onToggleControls: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
   onTabChange,
   isAiEnabled = false,
+  areControlsCollapsed,
+  onToggleControls,
 }) => {
   return (
     <header className="h-14 bg-slate-950 border-b border-slate-800/80 px-6 flex items-center justify-between z-30 select-none">
@@ -95,6 +100,19 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
       </nav>
+
+      <button
+        onClick={onToggleControls}
+        className="flex items-center gap-2 rounded-md border-2 border-cyan-400 bg-cyan-500 px-3 py-2 text-xs font-black text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.45)] hover:bg-cyan-300 transition-colors whitespace-nowrap"
+        aria-expanded={!areControlsCollapsed}
+        aria-controls="dashboard-control-strip"
+        aria-label={areControlsCollapsed ? 'Expandir mapa OSINT' : 'Ocultar controles e expandir mapa OSINT'}
+      >
+        {areControlsCollapsed ? <PanelTopOpen className="w-4 h-4" /> : <PanelTopClose className="w-4 h-4" />}
+        <span className="font-mono text-[12px] tracking-wider">
+          {areControlsCollapsed ? 'MOSTRAR CONTROLES' : 'EXPANDIR MAPA'}
+        </span>
+      </button>
 
       <div className="w-0" aria-hidden="true" />
     </header>

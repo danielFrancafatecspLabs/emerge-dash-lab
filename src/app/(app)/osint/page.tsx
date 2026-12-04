@@ -4,7 +4,7 @@ import { VersaoDoOsint } from '@/components/osint/VersaoDoOsint'
 
 export default function OsintPage() {
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-6 py-4">
         <Radar className="h-5 w-5 shrink-0 text-red-700" />
         <div className="min-w-0">
@@ -19,7 +19,7 @@ export default function OsintPage() {
           <VersaoDoOsint />
         </div>
       </div>
-      <div className="flex-1">
+      <div className="min-h-0 flex-1 overflow-hidden">
         <OsintFrame />
       </div>
     </div>

@@ -15,7 +15,7 @@ export function OsintFrame() {
   }, [loaded])
 
   return (
-    <div className="relative h-[calc(100dvh-52px)] min-h-[560px] bg-slate-950">
+    <div className="relative h-full min-h-0 overflow-hidden bg-slate-950">
       {!loaded ? (
         <div className="absolute inset-0 flex items-center justify-center gap-3 text-sm font-medium text-slate-400">
           <Loader2 className="h-5 w-5 animate-spin text-red-500" />
@@ -27,7 +27,7 @@ export function OsintFrame() {
         title="Painel OSINT de sinais"
         src="/jira/osint-app/index.html"
         onLoad={() => setLoaded(true)}
-        className="h-full w-full border-0"
+        className="block h-full w-full border-0 bg-slate-950"
       />
     </div>
   )
