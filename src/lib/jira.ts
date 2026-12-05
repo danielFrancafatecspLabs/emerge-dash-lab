@@ -141,6 +141,7 @@ async function getBoardConfiguration(boardId: number): Promise<JiraBoardConfigur
 // Impedimento"…). Usa /rest/api/3/field (todos os campos, com nome e id). Cacheado no módulo.
 interface CamposDinamicos {
   tecnologia: string | null
+  entrada: string | null
   bloqueio: { id: string; nome: string }[]
   /** De onde vieram os campos de bloqueio (para o diagnóstico). */
   origem: 'jira' | 'padrao'
@@ -149,7 +150,7 @@ let cachedCampos: CamposDinamicos | undefined
 
 export async function resolverCamposDinamicos(): Promise<CamposDinamicos> {
   if (cachedCampos) return cachedCampos
-  const padrao: CamposDinamicos = { tecnologia: null, bloqueio: CAMPOS_BLOQUEIO_PADRAO, origem: 'padrao' }
+  const padrao: CamposDinamicos = { tecnologia: null, entrada: null, bloqueio: CAMPOS_BLOQUEIO_PADRAO, origem: 'padrao' }
   const base = process.env.JIRA_BASE_URL
   if (!base) return padrao
   try {
@@ -161,10 +162,12 @@ export async function resolverCamposDinamicos(): Promise<CamposDinamicos> {
     const fields: Array<{ id: string; name: string }> = await res.json()
     const tecnologia = fields.find(f => f.name?.trim().toLowerCase() === 'tecnologia')?.id ?? null
     if (!tecnologia) console.warn('[jira] Campo "Tecnologia" não encontrado via /rest/api/3/field — cor por tecnologia ficará vazia.')
+    const entrada = fields.find(f => f.name?.trim().toLowerCase() === 'entrada')?.id ?? null
+    if (!entrada) console.warn('[jira] Campo "Entrada" não encontrado via /rest/api/3/field — a coluna de entrada ficará vazia.')
     const porNome = fields.filter(f => f.id && f.name && ehCampoDeBloqueio(f.name)).map(f => ({ id: f.id, nome: f.name.trim() }))
     const ids = new Set(porNome.map(f => f.id))
     const bloqueio = [...porNome, ...CAMPOS_BLOQUEIO_PADRAO.filter(c => !ids.has(c.id))]
-    cachedCampos = { tecnologia, bloqueio, origem: 'jira' }
+    cachedCampos = { tecnologia, entrada, bloqueio, origem: 'jira' }
   } catch (err) {
     console.warn('[jira] Falha ao listar os campos do Jira:', err)
     return padrao
@@ -335,13 +338,20 @@ function semMudanca(issue: JiraIssue, anteriores: Map<string, JiraIssue>): JiraI
 async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw> {
   const campos = await resolverCamposDinamicos()
   const tecnologiaFieldId = campos.tecnologia
-  const fieldsEpicComTecnologia = [...new Set([
-    ...FIELDS_EPIC.split(','), ...(tecnologiaFieldId ? [tecnologiaFieldId] : []), ...camposParaBloqueio(campos),
+  const entradaFieldId = campos.entrada
+  const fieldsIniciativaComEntrada = [...new Set([
+    ...FIELDS_INICIATIVA.split(','), ...(entradaFieldId ? [entradaFieldId] : []),
+  ])].join(',')
+  const fieldsEpicComEntrada = [...new Set([
+    ...FIELDS_EPIC.split(','),
+    ...(tecnologiaFieldId ? [tecnologiaFieldId] : []),
+    ...(entradaFieldId ? [entradaFieldId] : []),
+    ...camposParaBloqueio(campos),
   ])].join(',')
 
   const [iniciativasDoBoard, epicsDoBoard, board2734Config, board2735Config] = await Promise.all([
-    getAllBoardIssues(IDEACAO_BOARD_ID, FIELDS_INICIATIVA),
-    getAllBoardIssues(EXPERIMENTACAO_BOARD_ID, fieldsEpicComTecnologia),
+    getAllBoardIssues(IDEACAO_BOARD_ID, fieldsIniciativaComEntrada),
+    getAllBoardIssues(EXPERIMENTACAO_BOARD_ID, fieldsEpicComEntrada),
     getBoardConfiguration(IDEACAO_BOARD_ID),
     getBoardConfiguration(EXPERIMENTACAO_BOARD_ID),
   ])
@@ -364,6 +374,15 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   const epics: JiraIssue[] = anexarCamposDeBloqueio(tecnologiaFieldId
     ? epicsRaw.map(e => ({ ...e, fields: { ...e.fields, tecnologia: (e.fields as any)[tecnologiaFieldId] ?? null } }))
     : epicsRaw, campos)
+
+  // Normaliza o campo Entrada das Iniciativas e Epics para uma propriedade fixa antes do mapper.
+  const iniciativasNormalizadas = entradaFieldId
+    ? iniciativas.map(i => ({ ...i, fields: { ...i.fields, entrada: (i.fields as any)[entradaFieldId] ?? null } }))
+    : iniciativas
+
+  const epicsNormalizados = entradaFieldId
+    ? epics.map(e => ({ ...e, fields: { ...e.fields, entrada: (e.fields as any)[entradaFieldId] ?? null } }))
+    : epics
 
   // Buscar último comentário (texto plano) apenas para Epics em refinamento/andamento/validação
   async function getIssueLastComment(issueKey: string): Promise<string | null> {
@@ -403,9 +422,12 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   // legados/migrados vistos no board 2735 (ver STATUS_PIPELINE em mappers.ts).
   const EPIC_STATUS_NEEDS_COMMENT = new Set(['10139', '14538', '3', '10204', '11201'])
 
+  const epicsComEntrada = epicsNormalizados
+  const iniciativasComEntrada = iniciativasNormalizadas
+
   const epicsAnteriores = new Map((anterior?.epics ?? []).map(e => [e.key, e]))
   const epicsWithComments: JiraIssue[] = await Promise.all(
-    epics.map(async e => {
+    epicsComEntrada.map(async e => {
       const copy = { ...e }
       if (!EPIC_STATUS_NEEDS_COMMENT.has(copy.fields?.status?.id ?? '')) return copy
       const antes = semMudanca(copy, epicsAnteriores)
@@ -443,14 +465,14 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   }
 
   const [epicLogs, iniciativaLogs] = await Promise.all([
-    fetchChangelogs(epics, anterior?.epics ?? [], anterior?.epicChangelogs ?? {}),
-    fetchChangelogs(iniciativas, anterior?.iniciativas ?? [], anterior?.iniciativaChangelogs ?? {}),
+    fetchChangelogs(epicsComEntrada, (anterior?.epics ?? []).map(e => e), anterior?.epicChangelogs ?? {}),
+    fetchChangelogs(iniciativasComEntrada, anterior?.iniciativas ?? [], anterior?.iniciativaChangelogs ?? {}),
   ])
   const epicChangelogs = epicLogs.result
   const iniciativaChangelogs = iniciativaLogs.result
   console.log(`[jira] changelogs buscados: ${epicLogs.buscados}/${epics.length} epics, ${iniciativaLogs.buscados}/${iniciativas.length} iniciativas`)
 
-  return { iniciativas, epics: epicsWithComments, board2734Config, board2735Config, epicChangelogs, iniciativaChangelogs, arquivadas }
+  return { iniciativas: iniciativasComEntrada, epics: epicsWithComments, board2734Config, board2735Config, epicChangelogs, iniciativaChangelogs, arquivadas }
 }
 
 export interface ChangelogEntry {

@@ -50,6 +50,7 @@ export interface ItemExploracao {
   beneficio: number | null
   /** Etapa do processo (só para quem está em estruturação). */
   etapa: number | null
+  entrada: string | null
 }
 
 export interface GrupoDiretoria {
@@ -77,6 +78,7 @@ export interface PainelExploracao {
   comBeneficio: number
   porLab: Contagem[]
   porArea: Contagem[]
+  porEntrada: Contagem[]
   etapas: { n: number; nome: string; quantidade: number }[]
   saidas: { experimentacao: number; outrasEsteiras: number; canceladas: number; janelaCanceladasDias: number }
   insights: string[]
@@ -123,6 +125,7 @@ function itemDaIniciativa(i: Iniciativa, etapa: number): ItemExploracao {
     diretor: texto(i.sponsor),
     beneficio,
     etapa,
+    entrada: (i as any).entrada ?? null,
   }
 }
 
@@ -139,6 +142,7 @@ function itemDoEpic(e: EpicDetail, labDaIniciativa: Map<string, string | null>):
     area: texto(e.diretoria) ?? texto(e.dominio),
     diretor: texto(e.sponsor),
     beneficio: e.beneficioQuantitativo && e.beneficioQuantitativo > 0 ? e.beneficioQuantitativo : null,
+    entrada: (e as any).entrada ?? null,
     etapa: null,
   }
 }
@@ -218,6 +222,7 @@ export function montarPainelExploracao(data: DashboardData, board2735Config?: Ji
   const itens = [...estruturacao, ...direcionadas]
   const porLab = contar(direcionadas.map(i => i.lab))
   const porArea = contar(itens.map(i => i.area))
+  const porEntrada = contar(itens.map(i => i.entrada))
 
   const desde = hoje.getTime() - JANELA_CANCELADAS_DIAS * DIA
   const canceladas = data.iniciativas.filter(i => nomeDeCancelado(i.status?.name) && !i.epics.length
@@ -240,6 +245,7 @@ export function montarPainelExploracao(data: DashboardData, board2735Config?: Ji
     comBeneficio: itens.filter(i => i.beneficio).length,
     porLab,
     porArea,
+    porEntrada,
     etapas: ETAPAS_EXPLORACAO.map(e => ({ ...e, quantidade: estruturacao.filter(i => i.etapa === e.n).length })),
     saidas: { experimentacao: direcionadas.length, outrasEsteiras, canceladas, janelaCanceladasDias: JANELA_CANCELADAS_DIAS },
     insights: montarInsights(itens, estruturacao, porArea, porLab),

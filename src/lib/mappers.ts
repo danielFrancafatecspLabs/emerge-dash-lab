@@ -214,6 +214,7 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     criadoEm: f.created ?? null,
     concluidoEm,
     canceladoEm,
+    entrada: typeof (f as any).entrada === 'object' ? ((f as any).entrada?.value ?? null) : ((f as any).entrada ?? null),
     anexos: f.attachment?.map(a => ({
       filename: a.filename,
       url: `${process.env.JIRA_BASE_URL}/secure/attachment/${a.id}/${encodeURIComponent(a.filename)}`,
@@ -376,6 +377,7 @@ export function buildDashboardData(
       descricao: ini.fields.description ?? null,
       bo: ini.fields.customfield_30340 ?? null,
       dominio: ini.fields.customfield_30021?.value ?? ini.fields.customfield_11987?.value ?? ini.fields.customfield_11991?.value ?? null,
+      entrada: typeof (ini.fields as any).entrada === 'object' ? ((ini.fields as any).entrada?.value ?? null) : ((ini.fields as any).entrada ?? null),
     }
   })
 
@@ -1184,6 +1186,7 @@ function calculateCycleTimeExperimentacaoDetalhado(
       analisados,
       semChangelog,
       semPeriodo,
+      naoConcluidos,
       semPorte: semPorteList,
     },
   }

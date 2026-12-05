@@ -56,6 +56,7 @@ export interface JiraIssueFields {
   duedate?: string | null
   // Anexos
   attachment?: { id: string; filename: string; content: string; mimeType: string; created: string }[]
+  entrada?: string | null
 }
 
 export interface JiraIssue {
@@ -121,6 +122,7 @@ export interface EpicDetail {
   /** Última vez que o status foi para Cancelado (pelo histórico). */
   canceladoEm?: string | null
   anexos?: { filename: string; url: string }[] | null
+  entrada?: string | null
 }
 
 export interface Iniciativa {
@@ -142,6 +144,7 @@ export interface Iniciativa {
   descricao: string | null                  // Solução (description da Iniciativa)
   bo: string | null                         // Business Owner da própria Iniciativa
   dominio: string | null                    // Domínio da própria Iniciativa
+  entrada?: string | null
 }
 
 export interface PipelineCount {
