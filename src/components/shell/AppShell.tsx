@@ -8,7 +8,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bell, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
+import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
 import { ROLE_LABEL, logout } from '@/lib/auth/client'
 import { topicLabel } from '@/lib/community/topics'
 import { useCommunity } from '@/components/comunidade/CommunityProvider'
@@ -99,7 +99,7 @@ function Navigation({ path, areas, groups, badges, compact, onNavigate, onNotifi
   )
 }
 
-function ProfileMenu({ onPrefs, full }: { onPrefs: () => void; full?: boolean }) {
+function ProfileMenu({ onPrefs, full, escuro, compacto }: { onPrefs: () => void; full?: boolean; escuro?: boolean; compacto?: boolean }) {
   const { me } = useCommunity()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -123,17 +123,19 @@ function ProfileMenu({ onPrefs, full }: { onPrefs: () => void; full?: boolean })
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Menu da conta"
-        className={cx('flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-beon-soft', focusRing)}
+        className={cx('flex w-full items-center gap-3 rounded-xl p-2 text-left', escuro ? 'hover:bg-white/10' : 'hover:bg-beon-soft', compacto && 'justify-center rounded-full p-0.5', focusRing)}
       >
         <Avatar nome={me.nome} src={me.avatar} size={36} />
-        <span className={cx('min-w-0 flex-1', full ? 'block' : 'hidden xl:block')}>
-          <span className="block truncate text-sm font-semibold text-beon-ink">{me.nome}</span>
-          <span className="block truncate text-xs text-beon-muted">{subtitulo}</span>
-        </span>
-        <MoreHorizontal className={cx('h-4 w-4 text-beon-muted', full ? 'block' : 'hidden xl:block')} aria-hidden />
+        {!compacto && (
+          <span className={cx('min-w-0 flex-1', full || escuro ? 'block' : 'hidden xl:block')}>
+            <span className={cx('block truncate text-sm font-semibold', escuro ? 'text-white' : 'text-beon-ink')}>{me.nome}</span>
+            <span className={cx('block truncate text-xs', escuro ? 'text-white/50' : 'text-beon-muted')}>{subtitulo}</span>
+          </span>
+        )}
+        {!compacto && <MoreHorizontal className={cx('h-4 w-4', escuro ? 'text-white/50' : 'text-beon-muted', full || escuro ? 'block' : 'hidden xl:block')} aria-hidden />}
       </button>
       {open && (
-        <div role="menu" className="absolute bottom-full left-0 z-40 mb-2 w-60 rounded-xl border border-beon-line bg-white p-1.5 shadow-xl">
+        <div role="menu" className={cx('absolute z-40 w-60 rounded-xl border border-beon-line bg-white p-1.5 shadow-xl', compacto ? 'bottom-0 left-full ml-3' : 'bottom-full left-0 mb-2')}>
           <Link role="menuitem" href="/comunidade/perfil" className={itemCls} onClick={() => setOpen(false)}>
             <UserRound className="h-4 w-4" aria-hidden /> Meu perfil
           </Link>
@@ -146,6 +148,143 @@ function ProfileMenu({ onPrefs, full }: { onPrefs: () => void; full?: boolean })
         </div>
       )}
     </div>
+  )
+}
+
+const CHAVE_MENU = 'beon:menu-expandido'
+
+/** Rótulo do ícone ao passar o mouse (menu recolhido): fica fora da barra, para não ser cortado pela rolagem. */
+interface Dica { texto: string; top: number; left: number }
+
+function ItemDoMenu({ item, path, badges, expandido, onDica }: {
+  item: NavItem; path: string; badges: Badges; expandido: boolean; onDica: (d: Dica | null) => void
+}) {
+  const active = isNavActive(path, item)
+  const badge = item.badge ? badges[item.badge] : 0
+  const Icon = item.icon
+  const mostrar = (el: HTMLElement) => {
+    if (expandido) return
+    const r = el.getBoundingClientRect()
+    onDica({ texto: badge ? `${item.label} · ${badge}` : item.label, top: r.top + r.height / 2, left: r.right + 12 })
+  }
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? 'page' : undefined}
+      aria-label={expandido ? undefined : item.label}
+      onMouseEnter={e => mostrar(e.currentTarget)} onMouseLeave={() => onDica(null)}
+      onFocus={e => mostrar(e.currentTarget)} onBlur={() => onDica(null)}
+      className={cx(
+        'group relative flex shrink-0 items-center rounded-full transition-colors duration-150',
+        expandido ? 'h-10 w-full gap-3 px-3 text-[14px]' : 'h-10 w-10 justify-center',
+        active ? 'bg-beon-red text-white shadow-[0_6px_16px_-6px_rgba(211,24,9,0.7)]' : 'text-white/65 hover:bg-white/10 hover:text-white',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
+      )}
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+      {expandido && <span className={cx('truncate', active && 'font-semibold')}>{item.label}</span>}
+      {!!badge && (expandido
+        ? <CountBadge n={badge} className="ml-auto" />
+        : <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#16181D]" aria-hidden />)}
+      {!!badge && <span className="sr-only">({badge} novos)</span>}
+    </Link>
+  )
+}
+
+/** Menu lateral do desktop: uma barra escura, arredondada e flutuante; recolhida mostra só os ícones (com o nome ao
+ * passar o mouse), expandida mostra os nomes e as seções. A escolha fica salva neste navegador. */
+function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificacoes, onPrefs, onPublicar, topicos }: {
+  path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; onNotifications: () => void; notificacoes: number
+  onPrefs: () => void; onPublicar: () => void; topicos: string[]
+}) {
+  const [expandido, setExpandido] = useState(false)
+  const [dica, setDica] = useState<Dica | null>(null)
+  useEffect(() => {
+    try { setExpandido(window.localStorage.getItem(CHAVE_MENU) === '1') } catch { /* sem armazenamento */ }
+  }, [])
+  const alternar = () => setExpandido(e => {
+    try { window.localStorage.setItem(CHAVE_MENU, e ? '0' : '1') } catch { /* sem armazenamento */ }
+    setDica(null)
+    return !e
+  })
+  const secoes: { label: string; items: NavItem[] }[] = [
+    { label: 'Comunidade', items: [...areas, ...COMMUNITY_EXTRAS, ...COMMUNITY_SHORTCUTS] },
+    FUTURE_THINKING,
+    ...groups,
+  ]
+  const botaoBase = cx('relative flex shrink-0 items-center rounded-full transition-colors', expandido ? 'h-10 w-full gap-3 px-3 text-[14px]' : 'h-10 w-10 justify-center',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70')
+  const dicaDe = (texto: string) => ({
+    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { if (expandido) return; const r = e.currentTarget.getBoundingClientRect(); setDica({ texto, top: r.top + r.height / 2, left: r.right + 12 }) },
+    onMouseLeave: () => setDica(null),
+  })
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh shrink-0 p-3 md:block">
+      <div className={cx('flex h-full flex-col rounded-[30px] bg-[#16181D] py-3 shadow-[0_18px_40px_-18px_rgba(10,12,18,0.65)] transition-[width] duration-300',
+        expandido ? 'w-[248px] px-3' : 'w-[64px] items-center px-0')}>
+        <Link href="/comunidade" aria-label="beOn Labs — início" className={cx('mb-3 flex shrink-0 items-center gap-2.5 rounded-2xl', expandido ? 'px-1' : '', 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70')} {...dicaDe('beOn Labs')}>
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/jira/logobeonlabs.png" alt="" className="h-5 w-auto" />
+          </span>
+          {expandido && <span className="text-[15px] font-semibold tracking-tight text-white">beOn Labs</span>}
+        </Link>
+
+        <div className={cx('min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', expandido ? 'w-full' : 'w-full')}
+          onScroll={() => setDica(null)}>
+          {secoes.map((sec, k) => (
+            <nav key={sec.label} aria-label={sec.label} className={cx('flex flex-col gap-1', expandido ? 'items-stretch' : 'items-center')}>
+              {k > 0 && (expandido
+                ? <p className="mb-1 mt-4 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/35">{sec.label}</p>
+                : <span className="my-2 h-px w-6 bg-white/10" aria-hidden />)}
+              {k === 0 && expandido && <p className="mb-1 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/35">{sec.label}</p>}
+              {sec.items.map(item => <ItemDoMenu key={`${sec.label}-${item.href}`} item={item} path={path} badges={badges} expandido={expandido} onDica={setDica} />)}
+              {k === 0 && (
+                <button type="button" onClick={onNotifications} aria-label={expandido ? undefined : 'Notificações'} {...dicaDe(notificacoes ? `Notificações · ${notificacoes}` : 'Notificações')}
+                  className={cx(botaoBase, 'text-white/65 hover:bg-white/10 hover:text-white')}>
+                  <Bell className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                  {expandido && <span>Notificações</span>}
+                  {!!notificacoes && (expandido ? <CountBadge n={notificacoes} className="ml-auto" />
+                    : <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#16181D]" aria-hidden />)}
+                  <span className="sr-only">{notificacoes ? `${notificacoes} não lidas` : ''}</span>
+                </button>
+              )}
+            </nav>
+          ))}
+          {expandido && topicos.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-1 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/35">Tópicos que acompanho</p>
+              {topicos.slice(0, 6).map(t => {
+                const Icon = topicIcon(t)
+                return (
+                  <Link key={t} href={`/comunidade?topico=${t}`} className="flex items-center gap-2.5 rounded-full px-3 py-1.5 text-[13px] text-white/60 hover:bg-white/10 hover:text-white">
+                    <Icon className="h-4 w-4" aria-hidden /><span className="truncate">{topicLabel(t)}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className={cx('mt-3 flex shrink-0 flex-col gap-2 border-t border-white/10 pt-3', expandido ? 'items-stretch' : 'items-center')}>
+          <button type="button" onClick={onPublicar} aria-label={expandido ? undefined : 'Publicar na Comunidade'} {...dicaDe('Publicar na Comunidade')}
+            className={cx(botaoBase, 'bg-beon-red font-semibold text-white hover:bg-beon-redhi', expandido && 'justify-center')}>
+            <PenSquare className="h-[18px] w-[18px] shrink-0" aria-hidden />{expandido && 'Publicar'}
+          </button>
+          <div className={cx(expandido ? '' : 'flex justify-center')}><ProfileMenu escuro compacto={!expandido} onPrefs={onPrefs} /></div>
+          <button type="button" onClick={alternar} aria-label={expandido ? 'Recolher o menu' : 'Expandir o menu'} {...dicaDe('Expandir o menu')}
+            className={cx(botaoBase, 'text-white/50 hover:bg-white/10 hover:text-white', expandido && 'justify-center')}>
+            {expandido ? <ChevronLeft className="h-[18px] w-[18px]" aria-hidden /> : <ChevronRight className="h-[18px] w-[18px]" aria-hidden />}
+            {expandido && <span className="text-[13px]">Recolher</span>}
+          </button>
+        </div>
+      </div>
+      {dica && !expandido && (
+        <span role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#16181D] px-3 py-1.5 text-[12.5px] font-semibold text-white shadow-lg"
+          style={{ top: dica.top, left: dica.left }}>{dica.texto}</span>
+      )}
+    </aside>
   )
 }
 
@@ -238,45 +377,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex">
-        {/* Menu lateral — tablet (ícones) e desktop (completo) */}
-        {!hidden && <aside className="sticky top-0 hidden h-dvh w-[76px] shrink-0 flex-col border-r border-beon-line bg-white px-3 py-5 md:flex xl:w-64">
-          <div className="mb-5 flex justify-center xl:justify-start xl:px-2"><Logo /></div>
-
-          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 [scrollbar-width:thin]">
-            <Navigation path={path} areas={areas} groups={groups} badges={badges} compact onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes} />
-
-            {topicos.length > 0 && (
-              <div className="mt-5 hidden xl:block">
-                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-beon-muted">Tópicos que acompanho</p>
-                <ul className="space-y-0.5">
-                  {topicos.slice(0, 6).map(t => {
-                    const Icon = topicIcon(t)
-                    return (
-                      <li key={t}>
-                        <Link href={`/comunidade?topico=${t}`} className={cx('flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-beon-body hover:bg-beon-soft hover:text-beon-ink', focusRing)}>
-                          <Icon className="h-4 w-4 text-beon-muted" aria-hidden /> <span className="truncate">{topicLabel(t)}</span>
-                        </Link>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-3 space-y-3 border-t border-beon-line pt-3">
-            <button
-              type="button"
-              onClick={() => openComposer()}
-              className={cx('flex h-11 w-full items-center justify-center gap-2 rounded-full bg-beon-red text-sm font-semibold text-white transition-colors hover:bg-beon-redhi', focusRing)}
-              title="Publicar na Comunidade"
-            >
-              <PenSquare className="h-[18px] w-[18px]" aria-hidden />
-              <span className="hidden xl:inline">Publicar</span>
-            </button>
-            <ProfileMenu onPrefs={() => setPrefsOpen(true)} />
-          </div>
-        </aside>}
+        {/* Menu lateral — tablet e desktop: barra flutuante */}
+        {!hidden && <MenuFlutuante path={path} areas={areas} groups={groups} badges={badges} onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes}
+          onPrefs={() => setPrefsOpen(true)} onPublicar={() => openComposer()} topicos={topicos} />}
 
         <main id="conteudo" className={cx('min-w-0 flex-1', hidden ? '' : naComunidade ? 'pb-24 md:pb-10' : 'pb-16 md:pb-0')}>
           {/* Conteúdo junto ao menu e na largura toda: cada página da Comunidade define a própria largura máxima. */}

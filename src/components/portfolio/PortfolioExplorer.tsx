@@ -74,16 +74,16 @@ function Indicador({ rotulo, valor, detalhe, ativo, onClick, cor, ajuda }: {
         {cor && <span className="h-1.5 w-1.5 rounded-full" style={{ background: cor }} aria-hidden />}
         {rotulo}
       </span>
-      <span className="mt-0.5 block text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-beon-ink">{valor}</span>
-      <span className="line-clamp-2 block text-[11.5px] leading-snug text-beon-muted">{detalhe}</span>
+      <span className="mt-1 block text-[26px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-beon-ink">{valor}</span>
+      <span className="mt-1.5 line-clamp-2 block text-[11.5px] leading-snug text-beon-muted">{detalhe}</span>
     </>
   )
   const classe = cx(
-    'min-w-[168px] flex-1 rounded-2xl border bg-white px-4 py-3 text-left',
-    ativo ? 'border-beon-ink ring-1 ring-beon-ink' : 'border-beon-line',
+    'relative min-w-[170px] flex-1 rounded-[18px] px-4 py-3 text-left',
+    ativo ? 'bg-beon-ink/[0.04] ring-1 ring-inset ring-beon-ink' : '',
   )
   return onClick
-    ? <button type="button" onClick={onClick} aria-pressed={ativo} title={`${ajuda ? `${ajuda} ` : ''}Clique para filtrar.`} className={cx(classe, 'transition hover:border-stone-300', focusRing)}>{conteudo}</button>
+    ? <button type="button" onClick={onClick} aria-pressed={ativo} title={`${ajuda ? `${ajuda} ` : ''}Clique para filtrar.`} className={cx(classe, 'transition hover:bg-stone-50', focusRing)}>{conteudo}</button>
     : <div className={classe} title={ajuda}>{conteudo}</div>
 }
 
@@ -270,7 +270,8 @@ export default function PortfolioExplorer({ dados, estadoInicial, detalheInicial
       </div>
 
       {/* Indicadores (reagem aos filtros; os clicáveis viram filtro) */}
-      <div className="flex shrink-0 gap-3 overflow-x-auto px-4 pt-3 sm:px-6">
+      <div className="shrink-0 px-4 pt-3 sm:px-6">
+      <div className="flex gap-1 overflow-x-auto rounded-[22px] bg-white p-1.5 shadow-[0_1px_2px_rgba(28,25,23,0.05),0_0_0_1px_rgba(28,25,23,0.06)] [&>*+*]:before:absolute [&>*+*]:before:left-0 [&>*+*]:before:top-1/2 [&>*+*]:before:h-10 [&>*+*]:before:-translate-y-1/2 [&>*+*]:before:-translate-x-0.5 [&>*+*]:before:w-px [&>*+*]:before:bg-beon-line [&>*+*]:before:content-['']">
         <Indicador
           rotulo={entidade === 'iniciativa' ? 'Iniciativas' : 'Experimentos'}
           valor={String(resumo.total)}
@@ -311,6 +312,7 @@ export default function PortfolioExplorer({ dados, estadoInicial, detalheInicial
           ativo={atalhoAtivo('bloqueio', ['Bloqueado'])}
           onClick={() => alternarAtalho('bloqueio', ['Bloqueado'])}
         />
+      </div>
       </div>
 
       {/* Conteúdo */}
