@@ -35,7 +35,7 @@ export default async function IndicadoresPage() {
     erro = String(e)
   }
   return (
-    <PortalPage title="Indicadores" description="Funil de inovação 360° do portfólio, por área do CDO" refreshable>
+    <PortalPage title="Indicadores" description="Visão do CDO: o portfólio de inovação em uma tela" refreshable>
       {visao ? (
         <FunilInovacao visao={visao} sinais={contarSinais(agora)} jiraUrl={process.env.JIRA_BASE_URL ?? null}
           lidoEm={agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })} />
