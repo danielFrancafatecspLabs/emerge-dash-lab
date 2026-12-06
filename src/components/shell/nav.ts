@@ -3,7 +3,7 @@
 // quem decide o acesso é a política em lib/auth/access-policy.
 
 import {
-  Activity, BarChart2, Beaker, BookOpen, Bookmark, Bot, CalendarCheck, Compass, GitFork, FileText, FlaskConical, GitCompareArrows, Home, Images, Info, Library,
+  Activity, BarChart2, Gauge, Beaker, BookOpen, Bookmark, Bot, CalendarCheck, Compass, GitFork, FileText, FlaskConical, GitCompareArrows, Home, Images, Info, Library,
   Lightbulb, MessageCircle, Network, Newspaper, Radar, Route, ScanSearch, Target, UserCog, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
 import type { AuthSessionRole } from '@/lib/auth/session'
@@ -69,6 +69,7 @@ export const PORTAL_GROUPS: NavGroup[] = [
     label: 'Painéis',
     items: [
       { label: 'Estratégia', href: '/estrategia', icon: Target, roles: ['admin', 'executivo', 'financeiro', 'viewer'] },
+      { label: 'Indicadores', href: '/indicadores', icon: Gauge, roles: ['admin', 'executivo', 'financeiro', 'viewer'] },
       { label: 'Operacional', href: '/operacional', icon: Activity, roles: ADMIN },
       { label: 'Benefícios', href: '/beneficios', icon: Wallet, roles: ['admin', 'financeiro'] },
       { label: 'Portfólio', href: '/portfolio', icon: BarChart2, roles: ADMIN },
