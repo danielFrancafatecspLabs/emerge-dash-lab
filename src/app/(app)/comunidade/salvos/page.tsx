@@ -43,7 +43,7 @@ export default function SalvosPage() {
       <div role="tabpanel">
         {aba === 'publicacoes' && (!posts.data ? <PostSkeleton /> : salvos.length === 0 ? (
           <EmptyState icon={Bookmark} title="Nada salvo ainda">Use “Salvar” em uma publicação ou material para encontrá-lo aqui depois.</EmptyState>
-        ) : salvos.map(p => <PostItem key={p.id} post={p} />))}
+        ) : <div className="space-y-4 px-4 py-4 sm:px-6">{salvos.map(p => <PostItem key={p.id} post={p} />)}</div>)}
 
         {aba === 'topicos' && (
           <div className="px-4 py-5 sm:px-6">

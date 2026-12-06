@@ -115,7 +115,7 @@ export default function PerfilPage({ params }: { params: { username: string } })
           <EmptyState icon={Inbox} title={souEu ? 'Você ainda não publicou' : 'Nenhuma contribuição ainda'}>
             {souEu ? 'Compartilhe uma pergunta, uma pesquisa ou o aprendizado de um experimento.' : 'Quando esta pessoa publicar, as contribuições aparecem aqui.'}
           </EmptyState>
-        ) : visiveis.map(p => <PostItem key={p.id} post={p} />)}
+        ) : <div className="space-y-4 px-4 py-4 sm:px-6">{visiveis.map(p => <PostItem key={p.id} post={p} />)}</div>}
       </section>
     </div>
   )

@@ -38,9 +38,9 @@ function Bloco({ id, icone: Icone, eyebrow, titulo, descricao, children, acao }:
   acao?: ReactNode
 }) {
   return (
-    <section aria-labelledby={`panorama-${id}`} className="border-b border-beon-line px-4 py-7 sm:px-6">
+    <section aria-labelledby={`panorama-${id}`} className="rounded-[26px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] p-5 sm:p-7">
       <header className="flex items-start gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-beon-tint text-beon-red"><Icone className="h-5 w-5" aria-hidden /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-beon-tint text-beon-red ring-4 ring-beon-tint/40"><Icone className="h-5 w-5" aria-hidden /></span>
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-beon-red">{eyebrow}</p>
           <h2 id={`panorama-${id}`} className="mt-0.5 text-[21px] font-extrabold leading-tight tracking-tight text-beon-ink sm:text-[23px]">{titulo}</h2>
@@ -318,7 +318,7 @@ function Osint({ posts }: { posts: CommunityPost[] }) {
 export function PanoramaDoMundo() {
   const { posts } = useCommunity()
   return (
-    <div aria-label="O que está acontecendo no mundo" role="region" className="border-b-4 border-beon-soft">
+    <div aria-label="O que está acontecendo no mundo" role="region">
       <Mundo posts={posts.data ?? []} />
     </div>
   )
@@ -329,7 +329,7 @@ export function Panorama() {
   const { posts } = useCommunity()
   const lista = posts.data ?? []
   return (
-    <div aria-label="Panorama beOn Labs" role="region" className="border-y-4 border-beon-soft">
+    <div aria-label="Panorama beOn Labs" role="region" className="space-y-4">
       <Pesquisas />
       <Experimentos />
       <Osint posts={lista} />
