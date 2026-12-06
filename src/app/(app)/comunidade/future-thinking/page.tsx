@@ -113,7 +113,7 @@ export default function FutureThinkingPage() {
             </div>
           </div>
 
-          <div className="-mx-4 border-t border-beon-line sm:-mx-6">
+          <div className="space-y-4 border-t border-beon-line pt-4">
             {posts.error && !posts.data ? <ErrorState message={posts.error} onRetry={reloadPosts} /> : !posts.data ? (
               <>{[0, 1].map(i => <PostSkeleton key={i} />)}</>
             ) : filtrados.length === 0 ? (

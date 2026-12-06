@@ -41,14 +41,16 @@ export default function PostPage({ params }: { params: { id: string } }) {
 
   return (
     <PageColumns aside={<DiscoveryRail />}>
-      <div className="flex items-center gap-2 border-b border-beon-line px-2 py-2 sm:px-4">
+      <div className="flex items-center gap-2 px-2 pb-1 pt-4 sm:px-4">
         <Link href="/comunidade" className={cx('inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-beon-body hover:bg-beon-soft', focusRing)}>
           <ArrowLeft className="h-4 w-4" aria-hidden /> Voltar ao feed
         </Link>
       </div>
-      {post ? <PostItem post={post} detail /> : estado === 'carregando' || estado === 'ok' ? <PostSkeleton /> : estado === 'nao-encontrado' ? (
-        <EmptyState icon={FileX} title="Publicação não encontrada">Ela pode ter sido excluída por quem publicou.</EmptyState>
-      ) : <ErrorState message={estado} onRetry={carregar} />}
+      <div className="px-4 pb-10 pt-2 sm:px-6">
+        {post ? <PostItem post={post} detail /> : estado === 'carregando' || estado === 'ok' ? <PostSkeleton /> : estado === 'nao-encontrado' ? (
+          <EmptyState icon={FileX} title="Publicação não encontrada">Ela pode ter sido excluída por quem publicou.</EmptyState>
+        ) : <ErrorState message={estado} onRetry={carregar} />}
+      </div>
     </PageColumns>
   )
 }
