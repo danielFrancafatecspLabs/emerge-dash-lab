@@ -13,6 +13,7 @@ import { cx, focusRing } from '@/components/ui'
 import { formatarValor as reais } from '@/lib/portfolio/filtros'
 import { DIRECIONADORES, ETAPAS, type EtapaId, type FunilInovacao as Funil, type Gate, type ResumoDaEtapa } from '@/lib/indicadores/funil'
 import type { MetaCategoria } from '@/lib/types'
+import type { AreaDoFunil, VisaoCdo } from '@/lib/indicadores/areas'
 
 const CARTAO = 'rounded-[22px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)]'
 const n = (v: number) => v.toLocaleString('pt-BR')
@@ -376,15 +377,200 @@ function ListaDaEtapa({ e, jiraUrl }: { e: ResumoDaEtapa; jiraUrl: string | null
   )
 }
 
+// ── Visão do CDO por área ─────────────────────────────────────────────────────────────────────────────────────────
+
+function SeletorDeArea({ v, area, onArea }: { v: VisaoCdo; area: string; onArea: (id: string) => void }) {
+  const opcoes = [{ id: 'todas', nome: 'Todas as áreas', cor: '#1C1917', n: v.geral.total.iniciativasAtivas }, ...v.areas.map(a => ({ id: a.id, nome: a.nome, cor: a.cor, n: a.funil.total.iniciativasAtivas }))]
+  return (
+    <div role="tablist" aria-label="Área" className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-[0_0_0_1px_rgba(28,25,23,0.08)] [scrollbar-width:none]">
+      {opcoes.map(o => {
+        const ativo = o.id === area
+        return (
+          <button key={o.id} type="button" role="tab" aria-selected={ativo} onClick={() => onArea(o.id)}
+            className={cx('inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-all', focusRing,
+              ativo ? 'bg-beon-ink font-semibold text-white shadow-sm' : 'font-medium text-beon-body hover:bg-stone-100')}>
+            {o.id !== 'todas' && <span className="h-2 w-2 rounded-full" style={{ background: o.cor }} aria-hidden />}
+            {o.nome}
+            <span className={cx('rounded-full px-1.5 text-[11px] font-bold tabular-nums', ativo ? 'bg-white/15' : 'bg-stone-100 text-beon-muted')}>{o.n}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+const ETAPAS_DA_MATRIZ: EtapaId[] = ['radar', 'exploracao', 'experimentacao', 'piloto', 'escala']
+const NOME_CURTO: Record<EtapaId, string> = { radar: 'Radar', exploracao: 'Exploração', experimentacao: 'Experimentação', piloto: 'Piloto', escala: 'Escala' }
+
+function CartaoArea({ a, total, selecionada, onSelecionar }: { a: AreaDoFunil; total: number; selecionada: boolean; onSelecionar: () => void }) {
+  const f = a.funil
+  const ativas = f.total.iniciativasAtivas
+  const vazia = ativas === 0 && f.canceladas === 0
+  const contagem = ETAPAS_DA_MATRIZ.map(id => f.etapas.find(e => e.id === id)!.iniciativas)
+  const maior = Math.max(1, ...contagem)
+  const chegaram = contagem.slice(1).reduce((s, x) => s + x, 0)
+  const avancaram = contagem.slice(2).reduce((s, x) => s + x, 0)
+  return (
+    <button type="button" onClick={onSelecionar} aria-pressed={selecionada}
+      className={cx('group relative flex min-w-0 flex-col overflow-hidden rounded-[20px] p-4 text-left transition-all', focusRing,
+        vazia ? 'border border-dashed border-stone-300 bg-white/60' : 'bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_rgba(28,25,23,0.4),0_0_0_1px_rgba(28,25,23,0.09)]',
+        selecionada && '!shadow-[0_0_0_2px_#1C1917,0_16px_32px_-20px_rgba(28,25,23,0.4)]')}>
+      <span className="absolute inset-x-0 top-0 h-1" style={{ background: a.cor }} aria-hidden />
+      <span className="flex items-center gap-2">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style={{ background: a.cor }}>
+          {a.nome.replace(/[^A-Za-zÀ-ú ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[14px] font-bold text-beon-ink">{a.nome}</span>
+          <span className="block truncate text-[11px] text-beon-muted">{a.cdo ? a.descricao : a.id === 'sem-area' ? a.descricao : 'Registrada no Jira'}</span>
+        </span>
+      </span>
+      {vazia ? (
+        <span className="mt-4 block text-[12px] leading-snug text-beon-muted">Nenhuma iniciativa com esta área no Jira. Preencha o <b className="font-semibold text-beon-body">Lab Responsável</b> para ela aparecer aqui.</span>
+      ) : (
+        <>
+          <span className="mt-3 flex items-end justify-between gap-2">
+            <span>
+              <span className="block text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-beon-ink">{n(ativas)}</span>
+              <span className="block text-[11.5px] text-beon-muted">iniciativas ativas</span>
+            </span>
+            <span className="text-right">
+              <span className="block text-[15px] font-bold tabular-nums text-beon-ink">{f.total.beneficio ? reais(f.total.beneficio) : 'R$ —'}</span>
+              <span className="block text-[11px] tabular-nums text-beon-muted">{total ? Math.round((ativas / total) * 100) : 0}% do portfólio</span>
+            </span>
+          </span>
+          {/* Mini funil: quantas em cada etapa */}
+          <span className="mt-3 grid grid-cols-5 items-end gap-1" aria-label="Iniciativas por etapa">
+            {ETAPAS_DA_MATRIZ.map((id, i) => {
+              const def = ETAPAS.find(d => d.id === id)!
+              return (
+                <span key={id} className="flex flex-col items-center gap-1" title={`${NOME_CURTO[id]}: ${contagem[i]}`}>
+                  <span className="text-[10.5px] font-bold tabular-nums text-beon-body">{contagem[i]}</span>
+                  <span className="flex h-9 w-full items-end overflow-hidden rounded-md bg-stone-100">
+                    <span className="w-full rounded-md" style={{ height: `${contagem[i] ? Math.max(12, (contagem[i] / maior) * 100) : 0}%`, background: def.cor }} />
+                  </span>
+                  <span className="w-full truncate text-center text-[9.5px] text-beon-muted">{NOME_CURTO[id].slice(0, 5)}</span>
+                </span>
+              )
+            })}
+          </span>
+          <span className="mt-3 grid grid-cols-3 gap-1 border-t border-beon-line/70 pt-2.5 text-center">
+            <span><span className="block text-[13px] font-bold tabular-nums text-beon-ink">{n(f.total.experimentosAtivos)}</span><span className="block text-[10px] text-beon-muted">experimentos</span></span>
+            <span><span className="block text-[13px] font-bold tabular-nums text-beon-ink">{chegaram ? `${Math.round((avancaram / chegaram) * 100)}%` : '—'}</span><span className="block text-[10px] text-beon-muted">passaram do G1</span></span>
+            <span><span className={cx('block text-[13px] font-bold tabular-nums', f.governanca.bloqueadas ? 'text-amber-700' : 'text-beon-ink')}>{n(f.governanca.bloqueadas)}</span><span className="block text-[10px] text-beon-muted">com bloqueio</span></span>
+          </span>
+        </>
+      )}
+    </button>
+  )
+}
+
+function MatrizAreas({ v, area, onCelula }: { v: VisaoCdo; area: string; onCelula: (area: string, etapa: EtapaId) => void }) {
+  const linhas = v.areas.filter(a => a.funil.total.iniciativasAtivas || a.funil.canceladas)
+  const maior = Math.max(1, ...linhas.flatMap(a => a.funil.etapas.map(e => e.iniciativas)))
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[860px] border-separate border-spacing-1 text-[12.5px]">
+        <thead>
+          <tr className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-beon-muted">
+            <th className="px-2 py-1.5 text-left">Área</th>
+            {ETAPAS_DA_MATRIZ.map(id => (
+              <th key={id} className="px-2 py-1.5"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: ETAPAS.find(d => d.id === id)!.cor }} />{NOME_CURTO[id]}</span></th>
+            ))}
+            <th className="px-2 py-1.5 text-right">Ativas</th><th className="px-2 py-1.5 text-right">Benefício</th><th className="px-2 py-1.5 text-right">Canceladas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map(a => (
+            <tr key={a.id} className={cx(area === a.id && '[&>td]:bg-stone-100')}>
+              <td className="rounded-l-xl px-2 py-1.5">
+                <span className="flex items-center gap-2 font-semibold text-beon-ink"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: a.cor }} />{a.nome}</span>
+              </td>
+              {ETAPAS_DA_MATRIZ.map(id => {
+                const e = a.funil.etapas.find(x => x.id === id)!
+                const cor = ETAPAS.find(d => d.id === id)!.cor
+                const forca = e.iniciativas / maior
+                return (
+                  <td key={id} className="p-0">
+                    <button type="button" disabled={!e.iniciativas} onClick={() => onCelula(a.id, id)}
+                      title={`${a.nome} · ${NOME_CURTO[id]}: ${e.iniciativas} iniciativas${e.beneficio ? ` · ${reais(e.beneficio)}` : ''}`}
+                      className={cx('flex h-12 w-full flex-col items-center justify-center rounded-xl transition-transform enabled:hover:scale-[1.04]', focusRing)}
+                      style={{ background: e.iniciativas ? `${cor}${Math.round(18 + forca * 200).toString(16).padStart(2, '0')}` : '#F5F5F4', color: forca > 0.55 ? '#fff' : '#1C1917' }}>
+                      <span className="text-[15px] font-extrabold leading-none tabular-nums">{e.iniciativas || '·'}</span>
+                      {e.beneficio > 0 && <span className="mt-0.5 text-[10px] font-medium tabular-nums opacity-80">{reais(e.beneficio)}</span>}
+                    </button>
+                  </td>
+                )
+              })}
+              <td className="px-2 py-1.5 text-right text-[14px] font-extrabold tabular-nums text-beon-ink">{n(a.funil.total.iniciativasAtivas)}</td>
+              <td className="px-2 py-1.5 text-right font-semibold tabular-nums text-beon-body">{a.funil.total.beneficio ? reais(a.funil.total.beneficio) : '—'}</td>
+              <td className="rounded-r-xl px-2 py-1.5 text-right tabular-nums text-beon-muted">{n(a.funil.canceladas)}</td>
+            </tr>
+          ))}
+          <tr className="[&>td]:border-t-2 [&>td]:border-beon-ink/80">
+            <td className="px-2 py-2 font-extrabold uppercase tracking-[0.04em] text-beon-ink">Portfólio</td>
+            {ETAPAS_DA_MATRIZ.map(id => {
+              const e = v.geral.etapas.find(x => x.id === id)!
+              return <td key={id} className="px-2 py-2 text-center"><span className="text-[15px] font-extrabold tabular-nums text-beon-ink">{n(e.iniciativas)}</span>{e.beneficio > 0 && <span className="block text-[10px] tabular-nums text-beon-muted">{reais(e.beneficio)}</span>}</td>
+            })}
+            <td className="px-2 py-2 text-right text-[15px] font-extrabold tabular-nums text-beon-ink">{n(v.geral.total.iniciativasAtivas)}</td>
+            <td className="px-2 py-2 text-right font-bold tabular-nums text-beon-ink">{v.geral.total.beneficio ? reais(v.geral.total.beneficio) : '—'}</td>
+            <td className="px-2 py-2 text-right tabular-nums text-beon-muted">{n(v.geral.canceladas)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function VisaoPorArea({ v, area, onArea, onCelula }: { v: VisaoCdo; area: string; onArea: (id: string) => void; onCelula: (area: string, etapa: EtapaId) => void }) {
+  const total = v.geral.total.iniciativasAtivas
+  const comDados = v.areas.filter(a => a.funil.total.iniciativasAtivas)
+  return (
+    <section className={cx(CARTAO, 'p-5 sm:p-6')} aria-labelledby="t-cdo">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Rotulo><span id="t-cdo">Visão do CDO por área</span></Rotulo>
+          <p className="mt-1 text-[20px] font-extrabold tracking-tight text-beon-ink">Quem conduz o portfólio e em que etapa está</p>
+          <p className="text-[12.5px] text-beon-muted">Clique numa área para ver o funil só dela; numa célula da matriz, para ver as iniciativas.</p>
+        </div>
+        {/* Participação no portfólio */}
+        <div className="w-full max-w-[520px]">
+          <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-beon-muted">Participação nas iniciativas ativas</p>
+          <div className="flex h-3 overflow-hidden rounded-full bg-stone-100">
+            {comDados.map(a => <span key={a.id} style={{ width: `${(a.funil.total.iniciativasAtivas / (total || 1)) * 100}%`, background: a.cor }} title={`${a.nome}: ${a.funil.total.iniciativasAtivas}`} />)}
+          </div>
+          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-beon-muted">
+            {comDados.map(a => <span key={a.id} className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.cor }} />{a.nome} {Math.round((a.funil.total.iniciativasAtivas / (total || 1)) * 100)}%</span>)}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {v.areas.map(a => <CartaoArea key={a.id} a={a} total={total} selecionada={area === a.id} onSelecionar={() => onArea(area === a.id ? 'todas' : a.id)} />)}
+      </div>
+
+      <div className="mt-6">
+        <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-beon-muted">Matriz área × etapa · iniciativas e benefício potencial</p>
+        <MatrizAreas v={v} area={area} onCelula={onCelula} />
+      </div>
+    </section>
+  )
+}
+
 // ── Página ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export default function FunilInovacao({ f, sinais, lidoEm, jiraUrl }: {
-  f: Funil
+export default function FunilInovacao({ visao, sinais, lidoEm, jiraUrl }: {
+  visao: VisaoCdo
   sinais: { total: number; ultimos90: number } | null
   lidoEm: string
   jiraUrl: string | null
 }) {
+  const [area, setArea] = useState('todas')
   const [aberta, setAberta] = useState<EtapaId | null>(null)
+  const areaAtual = visao.areas.find(a => a.id === area) ?? null
+  const f: Funil = areaAtual?.funil ?? visao.geral
+  const escolherArea = (id: string) => { setArea(id); setAberta(null) }
   const etapa = (id: EtapaId) => f.etapas.find(e => e.id === id)!
   const gate = (numero: number) => f.gates.find(g => g.numero === numero)!
   const alternar = (id: EtapaId) => setAberta(a => (a === id ? null : id))
@@ -394,14 +580,24 @@ export default function FunilInovacao({ f, sinais, lidoEm, jiraUrl }: {
     <div className="mx-auto w-full max-w-[1560px] space-y-4 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Rotulo>Visão geral · Portfólio de inovação</Rotulo>
+          <Rotulo>Visão do CDO · Portfólio de inovação</Rotulo>
           <h2 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight text-beon-ink sm:text-[32px]">Funil de Inovação 360°<span className="text-beon-red">.</span></h2>
-          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-beon-muted">Onde cada iniciativa está na esteira da estratégia beOn Labs, o que cada etapa movimenta e como o portfólio se equilibra entre os direcionadores.</p>
+          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-beon-muted">Onde cada iniciativa está na esteira da estratégia, quem conduz (beOn Labs, CRO, Hubs, Open Innovation, Startups e demais áreas) e como o portfólio se equilibra entre os direcionadores.</p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-beon-body shadow-[0_0_0_1px_rgba(28,25,23,0.08)]">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />Dados do Jira de {lidoEm}
         </span>
       </header>
+
+      <SeletorDeArea v={visao} area={area} onArea={escolherArea} />
+      {areaAtual && (
+        <p className="flex flex-wrap items-center gap-2 px-1 text-[13px] text-beon-body">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: areaAtual.cor }} />
+          Mostrando só <b className="font-semibold text-beon-ink">{areaAtual.nome}</b>
+          {areaAtual.valoresNoJira.length > 0 && <span className="text-beon-muted">· no Jira: {areaAtual.valoresNoJira.join(', ')}</span>}
+          <button type="button" onClick={() => escolherArea('todas')} className={cx('ml-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-beon-red hover:bg-beon-tint', focusRing)}>Ver todas as áreas</button>
+        </p>
+      )}
 
       {/* Números do portfólio */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1.15fr_1.4fr]">
@@ -420,6 +616,9 @@ export default function FunilInovacao({ f, sinais, lidoEm, jiraUrl }: {
         </div>
       </div>
 
+      <VisaoPorArea v={visao} area={area} onArea={escolherArea}
+        onCelula={(a, e) => { setArea(a); setAberta(e); setTimeout(() => document.getElementById('lista-etapa')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }} />
+
       <Governanca f={f} />
       <Foresight sinais={sinais} />
 
@@ -427,7 +626,7 @@ export default function FunilInovacao({ f, sinais, lidoEm, jiraUrl }: {
       <section aria-labelledby="t-esteira" className="rounded-[26px] bg-stone-50/80 p-3 ring-1 ring-inset ring-stone-100 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
           <div>
-            <Rotulo><span id="t-esteira">Esteira de inovação</span></Rotulo>
+            <Rotulo><span id="t-esteira">Esteira de inovação{areaAtual ? ` · ${areaAtual.nome}` : ''}</span></Rotulo>
             <p className="text-[12.5px] text-beon-muted">Clique numa etapa para ver as iniciativas. Os gates mostram, das que chegaram à etapa, quantas já passaram.</p>
           </div>
           <p className="flex flex-wrap gap-3 text-[11.5px] text-beon-muted">
@@ -460,10 +659,11 @@ export default function FunilInovacao({ f, sinais, lidoEm, jiraUrl }: {
         </div>
       </section>
 
-      {aberta && <ListaDaEtapa e={etapa(aberta)} jiraUrl={jiraUrl} />}
+      {aberta && <div id="lista-etapa" className="scroll-mt-4"><ListaDaEtapa e={etapa(aberta)} jiraUrl={jiraUrl} /></div>}
 
       <p className="px-1 text-[11px] leading-relaxed text-beon-muted">
-        A etapa vem do status da iniciativa no board de Ideação: Backlog é o radar de oportunidades; Em refinamento e Pronto para execução, a Exploração;
+        A área vem do campo Lab Responsável (ou Time Responsável) da iniciativa no Jira; sem ele, do primeiro experimento. As áreas do CDO aparecem mesmo sem iniciativas;
+        as demais áreas preenchidas no Jira entram como estão. A etapa vem do status da iniciativa no board de Ideação: Backlog é o radar de oportunidades; Em refinamento e Pronto para execução, a Exploração;
         Em experimentação, a Experimentação; Aguardando piloto e Em piloto, o Piloto; Em escala e Finalizado, a Escala. Diretorias, sponsors e áreas contam uma
         vez por etapa (no total, uma vez no portfólio). O direcionador vem da meta dos experimentos (Receita, NPS → Experiência do Cliente, EBITDA → Eficiência Operacional).
         {f.semEtapa > 0 && ` ${f.semEtapa} iniciativas com status fora das colunas conhecidas ficaram fora do funil.`}
