@@ -8,7 +8,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
+import { Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
 import { ROLE_LABEL, logout } from '@/lib/auth/client'
 import { topicLabel } from '@/lib/community/topics'
 import { useCommunity } from '@/components/comunidade/CommunityProvider'
@@ -152,14 +152,15 @@ function ProfileMenu({ onPrefs, full, escuro, compacto }: { onPrefs: () => void;
 }
 
 const CHAVE_MENU = 'beon:menu-expandido'
+const CHAVE_SECOES = 'beon:menu-secoes-fechadas'
 
 /** Rótulo do ícone ao passar o mouse (menu recolhido): fica fora da barra, para não ser cortado pela rolagem. */
-interface Dica { texto: string; top: number; left: number }
+interface Dica { texto: string; secao?: string; top: number; left: number }
 
 const FUNDO_MENU = '#141518'
 
-function ItemDoMenu({ item, path, badges, expandido, onDica }: {
-  item: NavItem; path: string; badges: Badges; expandido: boolean; onDica: (d: Dica | null) => void
+function ItemDoMenu({ item, path, badges, expandido, secao, onDica }: {
+  item: NavItem; path: string; badges: Badges; expandido: boolean; secao: string; onDica: (d: Dica | null) => void
 }) {
   const active = isNavActive(path, item)
   const badge = item.badge ? badges[item.badge] : 0
@@ -167,7 +168,7 @@ function ItemDoMenu({ item, path, badges, expandido, onDica }: {
   const mostrar = (el: HTMLElement) => {
     if (expandido) return
     const r = el.getBoundingClientRect()
-    onDica({ texto: badge ? `${item.label} · ${badge}` : item.label, top: r.top + r.height / 2, left: r.right + 14 })
+    onDica({ texto: badge ? `${item.label} · ${badge}` : item.label, secao, top: r.top + r.height / 2, left: r.right + 14 })
   }
   return (
     <Link
@@ -177,16 +178,19 @@ function ItemDoMenu({ item, path, badges, expandido, onDica }: {
       onMouseEnter={e => mostrar(e.currentTarget)} onMouseLeave={() => onDica(null)}
       onFocus={e => mostrar(e.currentTarget)} onBlur={() => onDica(null)}
       className={cx(
-        'relative flex shrink-0 items-center transition-all duration-200',
+        'group/item relative flex shrink-0 items-center transition-all duration-200',
         expandido ? 'h-10 w-full gap-3 rounded-[14px] px-3 text-[13.5px]' : 'h-10 w-10 justify-center rounded-full',
         active
           ? 'bg-white text-beon-ink shadow-[0_6px_18px_-8px_rgba(255,255,255,0.55)]'
-          : 'text-white/55 hover:bg-white/[0.08] hover:text-white',
+          : 'text-white/60 hover:bg-white/[0.08] hover:text-white',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
       )}
     >
-      <Icon className={cx('h-[18px] w-[18px] shrink-0', active && 'text-beon-red')} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+      {/* Marcador da página atual, colado na borda da barra */}
+      {active && !expandido && <span className="absolute -left-[15px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-beon-red shadow-[0_0_10px_rgba(211,24,9,0.9)]" aria-hidden />}
+      <Icon className={cx('h-[18px] w-[18px] shrink-0 transition-transform duration-200', active ? 'text-beon-red' : 'group-hover/item:scale-110')} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
       {expandido && <span className={cx('truncate', active ? 'font-semibold' : 'font-medium')}>{item.label}</span>}
+      {expandido && active && !badge && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-beon-red" aria-hidden />}
       {!!badge && (expandido
         ? <CountBadge n={badge} className="ml-auto" />
         : <span className="absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-beon-red ring-2" style={{ ['--tw-ring-color' as string]: FUNDO_MENU }} aria-hidden />)}
@@ -203,10 +207,19 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
   onPrefs: () => void; onPublicar: () => void; topicos: string[]
 }) {
   const [expandido, setExpandido] = useState(false)
+  const [fechadas, setFechadas] = useState<string[]>([])
   const [dica, setDica] = useState<Dica | null>(null)
   useEffect(() => {
-    try { setExpandido(window.localStorage.getItem(CHAVE_MENU) === '1') } catch { /* sem armazenamento */ }
+    try {
+      setExpandido(window.localStorage.getItem(CHAVE_MENU) === '1')
+      setFechadas(JSON.parse(window.localStorage.getItem(CHAVE_SECOES) ?? '[]'))
+    } catch { /* sem armazenamento */ }
   }, [])
+  const alternarSecao = (label: string) => setFechadas(f => {
+    const novas = f.includes(label) ? f.filter(x => x !== label) : [...f, label]
+    try { window.localStorage.setItem(CHAVE_SECOES, JSON.stringify(novas)) } catch { /* sem armazenamento */ }
+    return novas
+  })
   const alternar = () => setExpandido(e => {
     try { window.localStorage.setItem(CHAVE_MENU, e ? '0' : '1') } catch { /* sem armazenamento */ }
     setDica(null)
@@ -217,23 +230,24 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
     FUTURE_THINKING,
     ...groups,
   ]
-  const dicaDe = (texto: string) => ({
+  const dicaDe = (texto: string, secao?: string) => ({
     onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
       if (expandido) return
       const r = e.currentTarget.getBoundingClientRect()
-      setDica({ texto, top: r.top + r.height / 2, left: r.right + 14 })
+      setDica({ texto, secao, top: r.top + r.height / 2, left: r.right + 14 })
     },
     onMouseLeave: () => setDica(null),
   })
   const anel = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
-  const capsula = cx('flex flex-col gap-0.5 bg-white/[0.035] p-1 ring-1 ring-inset ring-white/[0.05]', expandido ? 'rounded-[18px]' : 'items-center rounded-full')
+  const capsula = cx('flex flex-col gap-0.5 bg-white/[0.035] p-1 ring-1 ring-inset ring-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+    expandido ? 'rounded-[18px]' : 'items-center rounded-full')
   const rotulo = 'mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30'
 
   return (
     <aside className="sticky top-0 z-40 hidden h-dvh shrink-0 p-3 md:block">
       <div
         className={cx('relative flex h-full flex-col rounded-[32px] py-4 ring-1 ring-white/[0.06] transition-[width] duration-300 ease-out',
-          'shadow-[0_24px_50px_-22px_rgba(10,12,18,0.75),0_2px_6px_rgba(10,12,18,0.18)]',
+          'shadow-[0_24px_50px_-22px_rgba(10,12,18,0.75),0_2px_6px_rgba(10,12,18,0.18),inset_0_1px_0_rgba(255,255,255,0.07)]',
           expandido ? 'w-[256px] px-3' : 'w-[72px] items-center px-0')}
         style={{ background: `radial-gradient(130% 38% at 50% 0%, rgba(211,24,9,0.14), transparent 62%), linear-gradient(180deg, #1C1D22 0%, ${FUNDO_MENU} 55%, #101114 100%)` }}
       >
@@ -242,7 +256,7 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
           className={cx('flex shrink-0 items-center gap-3 rounded-full', expandido && 'px-1', anel)}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] ring-4 ring-white/[0.06]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/jira/logobeonlabs.png" alt="" className="h-[18px] w-auto" />
+            <img src="/jira/logobeonlabs.png" alt="" className="h-5 w-auto" />
           </span>
           {expandido && (
             <span className="min-w-0 leading-tight">
@@ -265,13 +279,27 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
           onScroll={() => setDica(null)}
         >
           <div className={cx('flex flex-col', expandido ? 'gap-4' : 'items-center gap-2.5')}>
-            {secoes.map((sec, k) => (
+            {secoes.map((sec, k) => {
+              // Expandido, a seção pode ser recolhida; a da página atual fica sempre aberta.
+              const temAtivo = sec.items.some(i => isNavActive(path, i))
+              const aberta = !expandido || temAtivo || !fechadas.includes(sec.label)
+              const novidades = sec.items.reduce((n, i) => n + (i.badge ? badges[i.badge] ?? 0 : 0), 0) + (k === 0 ? notificacoes : 0)
+              return (
               <nav key={sec.label} aria-label={sec.label} className={cx(expandido && 'w-full')}>
-                {expandido && <p className={rotulo}>{sec.label}</p>}
+                {expandido && (
+                  <button type="button" onClick={() => alternarSecao(sec.label)} disabled={temAtivo} aria-expanded={aberta}
+                    className={cx('group/sec mb-1.5 flex w-full items-center gap-2 rounded-full px-3 py-0.5 text-left', anel, !temAtivo && 'hover:text-white/60')}>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30 group-hover/sec:text-white/55">{sec.label}</span>
+                    {!aberta && novidades > 0 && <span className="h-1.5 w-1.5 rounded-full bg-beon-red" aria-label={`${novidades} novidades`} />}
+                    {!aberta && <span className="ml-auto rounded-full bg-white/[0.06] px-1.5 text-[10px] font-semibold tabular-nums text-white/40">{sec.items.length + (k === 0 ? 1 : 0)}</span>}
+                    {!temAtivo && <ChevronDown className={cx('h-3.5 w-3.5 text-white/25 transition-transform duration-200 group-hover/sec:text-white/55', aberta && 'ml-auto', !aberta && '-rotate-90')} aria-hidden />}
+                  </button>
+                )}
+                {aberta && (
                 <div className={capsula}>
-                  {sec.items.map(item => <ItemDoMenu key={`${sec.label}-${item.href}`} item={item} path={path} badges={badges} expandido={expandido} onDica={setDica} />)}
+                  {sec.items.map(item => <ItemDoMenu key={`${sec.label}-${item.href}`} item={item} path={path} badges={badges} expandido={expandido} secao={sec.label} onDica={setDica} />)}
                   {k === 0 && (
-                    <button type="button" onClick={onNotifications} aria-label={expandido ? undefined : 'Notificações'} {...dicaDe(notificacoes ? `Notificações · ${notificacoes}` : 'Notificações')}
+                    <button type="button" onClick={onNotifications} aria-label={expandido ? undefined : 'Notificações'} {...dicaDe(notificacoes ? `Notificações · ${notificacoes}` : 'Notificações', 'Comunidade')}
                       className={cx('relative flex shrink-0 items-center text-white/55 transition-all duration-200 hover:bg-white/[0.08] hover:text-white', anel,
                         expandido ? 'h-10 w-full gap-3 rounded-[14px] px-3 text-[13.5px] font-medium' : 'h-10 w-10 justify-center rounded-full')}>
                       <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
@@ -282,8 +310,10 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
                     </button>
                   )}
                 </div>
+                )}
               </nav>
-            ))}
+              )
+            })}
             {expandido && topicos.length > 0 && (
               <div className="w-full">
                 <p className={rotulo}>Tópicos que acompanho</p>
@@ -316,10 +346,11 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
         </div>
       </div>
       {dica && !expandido && (
-        <span role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-xl px-3 py-1.5 text-[12.5px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(10,12,18,0.6)] ring-1 ring-white/10"
+        <span role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-xl px-3 py-2 text-[12.5px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(10,12,18,0.6)] ring-1 ring-white/10"
           style={{ top: dica.top, left: dica.left, background: FUNDO_MENU }}>
           <span className="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45" style={{ background: FUNDO_MENU }} aria-hidden />
-          {dica.texto}
+          <span className="block leading-tight">{dica.texto}</span>
+          {dica.secao && <span className="block text-[10.5px] font-medium leading-tight text-white/45">{dica.secao}</span>}
         </span>
       )}
     </aside>
