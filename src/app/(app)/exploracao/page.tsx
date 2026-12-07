@@ -1,6 +1,6 @@
 import { PortalPage } from '@/components/shell/PortalPage'
 import ExploracaoClient from '@/components/exploracao/ExploracaoClient'
-import { PainelExploracaoView, PortfolioExploracaoView } from '@/components/exploracao/VisoesExploracao'
+import { ExplorarEntradaFiltrada } from '@/components/exploracao/VisoesExploracao'
 import { JiraIndisponivel } from '@/components/jira/JiraIndisponivel'
 import { fetchDashboardRaw } from '@/lib/jira'
 import { buildDashboardData } from '@/lib/mappers'
@@ -32,8 +32,7 @@ export default async function ExploracaoPage() {
       <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 pt-5 sm:px-6">
         {painel ? (
           <>
-            <PainelExploracaoView p={painel} data={dataLabel} />
-            <PortfolioExploracaoView p={painel} jiraUrl={process.env.JIRA_BASE_URL ?? null} />
+            <ExplorarEntradaFiltrada p={painel} data={dataLabel} jiraUrl={process.env.JIRA_BASE_URL ?? null} />
           </>
         ) : (
           <div className="flex justify-center py-6"><JiraIndisponivel detalhe={erro} /></div>

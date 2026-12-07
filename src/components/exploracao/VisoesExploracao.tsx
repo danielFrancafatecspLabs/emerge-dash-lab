@@ -7,7 +7,8 @@
 
 import { CalendarDays, ChevronRight } from 'lucide-react'
 import { cx, focusRing } from '@/components/ui'
-import type { Contagem, GrupoPortfolio, ItemExploracao, PainelExploracao } from '@/lib/exploracao/painel'
+import type { Contagem, GrupoDiretoria, GrupoPortfolio, ItemExploracao, PainelExploracao } from '@/lib/exploracao/painel'
+import { useMemo, useState } from 'react'
 
 const COR = { fundo: '#F7F3F2', tinta: '#1C1B1B', apagado: '#6E6767', vermelho: '#B3261E', rosa: '#FBE3E3', linha: '#ECE6E5', navy: '#1F2433' }
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
@@ -192,4 +193,82 @@ export function PortfolioExploracaoView({ p, jiraUrl }: { p: PainelExploracao; j
       </div>
     </Cartao>
   )
+}
+
+export function FiltroEntradaExploracao({ p, onChange }: { p: PainelExploracao; onChange: (entrada: string | null) => void }) {
+  const [entrada, setEntrada] = useState<string>('TODAS')
+  const opcoes = useMemo(() => p.porEntrada.filter(x => x.nome !== 'Sem Entrada'), [p.porEntrada])
+
+  function selecionar(valor: string) {
+    setEntrada(valor)
+    onChange(valor === 'TODAS' ? null : valor)
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-white px-4 py-3" style={{ borderColor: COR.linha }}>
+      <span className="text-[12px] font-extrabold tracking-[0.12em]" style={{ color: COR.apagado }}>ENTRADA</span>
+      <button type="button" onClick={() => selecionar('TODAS')} className={cx('rounded-full px-3 py-1.5 text-[12px] font-bold', entrada === 'TODAS' ? 'text-white' : 'border')} style={entrada === 'TODAS' ? { background: COR.vermelho } : { borderColor: COR.linha, color: COR.tinta }}>
+        Todas ({p.total})
+      </button>
+      {opcoes.map(opcao => (
+        <button key={opcao.nome} type="button" onClick={() => selecionar(opcao.nome)} className={cx('rounded-full px-3 py-1.5 text-[12px] font-bold', entrada === opcao.nome ? 'text-white' : 'border')} style={entrada === opcao.nome ? { background: COR.vermelho } : { borderColor: COR.linha, color: COR.tinta }}>
+          {opcao.nome} ({opcao.quantidade})
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function ExplorarEntradaFiltrada({ p, data, jiraUrl }: { p: PainelExploracao; data: string; jiraUrl: string | null }) {
+  const [entrada, setEntrada] = useState<string | null>(null)
+
+  const filtrado = useMemo(() => {
+    if (!entrada) return p
+    const itens = p.grupos.flatMap(g => g.diretorias.flatMap(d => d.itens)).filter(i => i.entrada === entrada)
+    const porLab = contarVisao(itens.filter(i => i.tipo === 'epic').map(i => i.lab))
+    const porArea = contarVisao(itens.map(i => i.area))
+    const porEntrada = contarVisao(itens.map(i => i.entrada))
+    const grupos = p.grupos.map(g => {
+      const diretorias = diretoriasVisao(itens.filter(i => g.diretorias.some(d => d.itens.some(x => x.key === i.key))))
+      return { ...g, quantidade: diretorias.reduce((n, d) => n + d.itens.length, 0), diretorias }
+    }).filter(g => g.quantidade > 0)
+    return {
+      ...p,
+      total: itens.length,
+      emEstruturacao: itens.filter(i => i.tipo === 'iniciativa').length,
+      direcionadas: itens.filter(i => i.tipo === 'epic').length,
+      comBeneficio: itens.filter(i => i.beneficio).length,
+      porLab,
+      porArea,
+      porEntrada,
+      grupos,
+    }
+  }, [p, entrada])
+
+  return (
+    <>
+      <FiltroEntradaExploracao p={p} onChange={setEntrada} />
+      <PainelExploracaoView p={filtrado} data={data} />
+      <PortfolioExploracaoView p={filtrado} jiraUrl={jiraUrl} />
+    </>
+  )
+}
+
+function contarVisao(valores: (string | null)[]): Contagem[] {
+  const mapa = new Map<string, number>()
+  for (const valor of valores) if (valor) mapa.set(valor, (mapa.get(valor) ?? 0) + 1)
+  return [...mapa.entries()].map(([nome, quantidade]) => ({ nome, quantidade })).sort((a, b) => b.quantidade - a.quantidade || a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
+function diretoriasVisao(itens: ItemExploracao[]): GrupoDiretoria[] {
+  const mapa = new Map<string, ItemExploracao[]>()
+  for (const item of itens) {
+    const diretoria = item.area ?? 'A definir'
+    mapa.set(diretoria, [...(mapa.get(diretoria) ?? []), item])
+  }
+  return [...mapa.entries()].map(([diretoria, lista]) => ({
+    diretoria,
+    diretores: [...new Set(lista.map(i => i.diretor).filter((v): v is string => !!v))],
+    itens: lista,
+  }))
 }

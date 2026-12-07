@@ -106,13 +106,13 @@ function ActionButton({ icon: Icon, label, count, active, onClick, pressed }: {
       aria-pressed={pressed}
       className={cx(
         'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors',
-        active ? 'text-beon-red hover:bg-beon-tint' : 'text-beon-muted hover:bg-beon-soft hover:text-beon-ink',
+        active ? 'bg-beon-tint text-beon-red hover:bg-beon-tint' : 'text-beon-muted hover:bg-stone-100 hover:text-beon-ink',
         focusRing,
       )}
     >
       <Icon className={cx('h-[17px] w-[17px]', active && 'fill-current')} aria-hidden />
       <span>{label}</span>
-      {!!count && <span className="tabular-nums">{count}</span>}
+      {!!count && <span className={cx('rounded-full px-1.5 text-[11.5px] font-semibold tabular-nums', active ? 'bg-white/70' : 'bg-stone-100 text-beon-body')}>{count}</span>}
     </button>
   )
 }
@@ -375,7 +375,9 @@ export function PostItem({ post, detail, onTopic }: { post: CommunityPost; detai
   const subtitulo = autor?.especialidade || autor?.cargo || post.authorLab || autor?.laboratorio
 
   return (
-    <article className={cx('border-b border-beon-line px-4 py-5 sm:px-6', !detail && 'transition-colors hover:bg-beon-soft/30')} aria-labelledby={`post-${post.id}`}>
+    <article className={cx('rounded-[24px] bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)]',
+      detail ? 'sm:p-8' : 'transition-shadow duration-300 hover:shadow-[0_18px_36px_-22px_rgba(28,25,23,0.35),0_0_0_1px_rgba(28,25,23,0.09)] sm:p-6')}
+      aria-labelledby={`post-${post.id}`}>
       <div className="flex gap-3">
         <Link href={perfil} className={cx('shrink-0 self-start rounded-full', focusRing)} aria-label={`Perfil de ${post.authorName}`}>
           <Avatar nome={post.authorName} src={autor?.avatar || post.authorAvatar} size={44} ativo={autor?.ativoAgora} />
@@ -437,7 +439,7 @@ export function PostItem({ post, detail, onTopic }: { post: CommunityPost; detai
             </div>
           )}
 
-          <div className="-ml-3 mt-3 flex flex-wrap items-center gap-0.5">
+          <div className="-ml-1.5 mt-4 flex flex-wrap items-center gap-1 border-t border-beon-line/70 pt-3">
             <ActionButton icon={Lightbulb} label="Útil" count={post.likes.length} active={liked} pressed={liked} onClick={toggleLike} />
             <ActionButton icon={MessageCircle} label={post.kind === 'pergunta' ? 'Responder' : 'Comentar'} count={post.comments.length}
               active={commentsOpen && !detail} onClick={() => setCommentsOpen(o => detail || !o)} />
@@ -470,7 +472,7 @@ export function PostItem({ post, detail, onTopic }: { post: CommunityPost; detai
 /** Placeholder de um post enquanto o feed carrega. */
 export function PostSkeleton() {
   return (
-    <div className="flex gap-3 border-b border-beon-line px-4 py-5 sm:px-6" aria-hidden>
+    <div className="flex gap-3 rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(28,25,23,0.07)] sm:p-6" aria-hidden>
       <Skeleton className="h-10 w-10 rounded-full" />
       <div className="flex-1 space-y-2.5">
         <Skeleton className="h-3.5 w-40" />
