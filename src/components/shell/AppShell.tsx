@@ -151,7 +151,8 @@ function ProfileMenu({ onPrefs, full, escuro, compacto }: { onPrefs: () => void;
   )
 }
 
-const CHAVE_MENU = 'beon:menu-expandido'
+/** Escolha do menu neste navegador (aberto por padrão; só recolhe quando a pessoa clica na seta). */
+const CHAVE_MENU = 'beon:menu-aberto'
 const CHAVE_SECOES = 'beon:menu-secoes-fechadas'
 
 /** Rótulo do ícone ao passar o mouse (menu recolhido): fica fora da barra, para não ser cortado pela rolagem. */
@@ -206,12 +207,12 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
   path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; onNotifications: () => void; notificacoes: number
   onPrefs: () => void; onPublicar: () => void; topicos: string[]
 }) {
-  const [expandido, setExpandido] = useState(false)
+  const [expandido, setExpandido] = useState(true)
   const [fechadas, setFechadas] = useState<string[]>([])
   const [dica, setDica] = useState<Dica | null>(null)
   useEffect(() => {
     try {
-      setExpandido(window.localStorage.getItem(CHAVE_MENU) === '1')
+      setExpandido(window.localStorage.getItem(CHAVE_MENU) !== '0')
       setFechadas(JSON.parse(window.localStorage.getItem(CHAVE_SECOES) ?? '[]'))
     } catch { /* sem armazenamento */ }
   }, [])
@@ -253,23 +254,16 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
       >
         {/* Marca */}
         <Link href="/comunidade" aria-label="beOn Labs — início" {...dicaDe('beOn Labs')}
-          className={cx('flex shrink-0 items-center gap-3 rounded-full', expandido && 'px-1', anel)}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] ring-4 ring-white/[0.06]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/jira/logobeonlabs.png" alt="" className="h-5 w-auto" />
-          </span>
-          {expandido && (
-            <span className="min-w-0 leading-tight">
-              <span className="block text-[15px] font-semibold tracking-tight text-white">beOn Labs</span>
-              <span className="block text-[11px] text-white/40">Comunidade · Portal</span>
-            </span>
-          )}
+          className={cx('flex shrink-0 items-center justify-center bg-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.7)] transition-all duration-300 hover:brightness-[0.97]', anel,
+            expandido ? 'h-[68px] w-full rounded-[20px] px-5' : 'h-[54px] w-[54px] rounded-[16px] px-1.5')}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/jira/logobeonlabs.png" alt="" className={cx('w-auto object-contain transition-all duration-300', expandido ? 'h-11' : 'h-auto w-full')} />
         </Link>
 
         {/* Abrir e fechar: botão preso na borda da barra */}
         <button type="button" onClick={alternar} aria-label={expandido ? 'Recolher o menu' : 'Expandir o menu'} aria-expanded={expandido}
           {...dicaDe('Expandir o menu')}
-          className="absolute -right-3 top-[26px] z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red">
+          className="absolute -right-3 top-[38px] z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red">
           {expandido ? <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
         </button>
 
