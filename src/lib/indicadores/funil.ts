@@ -77,6 +77,7 @@ export const DIRECIONADORES: { id: MetaCategoria; nome: string; descricao: strin
 export interface ItemDoFunil {
   key: string
   nome: string
+  etapa: EtapaId
   status: string
   sponsor: string | null
   area: string | null
@@ -84,7 +85,11 @@ export interface ItemDoFunil {
   direcionador: MetaCategoria | null
   experimentos: number
   beneficio: number
+  /** Custo estimado somado dos experimentos ativos. */
+  custo: number
   bloqueado: boolean
+  /** Fora da Escala e sem atualização no Jira há mais de 90 dias. */
+  parado: boolean
 }
 
 export interface ResumoDaEtapa {
@@ -222,6 +227,7 @@ export function montarFunil(data: Pick<DashboardData, 'iniciativas'>, board?: Ji
     const itens: ItemDoFunil[] = lidas.map(({ ini, ativos, beneficio, areas, diretorias }) => ({
       key: ini.key,
       nome: ini.nome,
+      etapa: def.id,
       status: ini.status.name,
       sponsor: ini.sponsor ?? ini.sponsors[0] ?? null,
       area: areas[0] ?? null,
@@ -229,7 +235,9 @@ export function montarFunil(data: Pick<DashboardData, 'iniciativas'>, board?: Ji
       direcionador: ini.metaCategoria,
       experimentos: ativos.length,
       beneficio,
+      custo: ativos.reduce((s, e) => s + (e.custoEstimado ?? 0), 0),
       bloqueado: ativos.some(bloqueado),
+      parado: def.id !== 'escala' && !!ini.atualizadoEm && hoje.getTime() - Date.parse(ini.atualizadoEm) > 90 * DIA,
     })).sort((a, b) => b.beneficio - a.beneficio || a.nome.localeCompare(b.nome))
     return {
       id: def.id,
