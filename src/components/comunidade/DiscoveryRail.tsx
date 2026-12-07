@@ -96,7 +96,7 @@ function QuemEstaPorAqui({ lista, eu, carregando }: { lista: MemberPublic[]; eu?
   }, [lista, eu])
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-beon-line bg-white" aria-labelledby="t-quem">
+    <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)]" aria-labelledby="t-quem">
       <header className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
         <h2 id="t-quem" className="flex items-center gap-2 text-[15px] font-bold text-beon-ink">
           <span className="relative flex h-2.5 w-2.5" aria-hidden>
@@ -198,10 +198,10 @@ export function DiscoveryRail() {
     .slice(0, 5), [posts.data])
 
   return (
-    <div className="space-y-8 pr-2">
+    <div className="space-y-4 pr-2 pt-1">
       <QuemEstaPorAqui lista={lista} eu={me?.username} carregando={members.loading && !members.data} />
 
-      <section>
+      <section className="rounded-[24px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] p-5">
         <SectionTitle action={<Link href="/comunidade/pessoas" className="text-xs font-medium text-beon-muted hover:text-beon-ink">Ver todas</Link>}>
           Pessoas para conhecer
         </SectionTitle>
@@ -223,7 +223,7 @@ export function DiscoveryRail() {
       </section>
 
       {emAlta.length > 0 && (
-        <section>
+        <section className="rounded-[24px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] p-5">
           <SectionTitle>Em alta nos últimos 30 dias</SectionTitle>
           <ul className="space-y-1">
             {emAlta.map(({ topic, count }) => {
@@ -243,7 +243,7 @@ export function DiscoveryRail() {
       )}
 
       {destaques.length > 0 && (
-        <section>
+        <section className="rounded-[24px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] p-5">
           <SectionTitle>Novidades</SectionTitle>
           <ul className="space-y-3">
             {destaques.map(p => {
@@ -263,7 +263,7 @@ export function DiscoveryRail() {
         </section>
       )}
 
-      <section>
+      <section className="rounded-[24px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_0_0_1px_rgba(28,25,23,0.07)] p-5">
         <SectionTitle>Encontros da comunidade</SectionTitle>
         <ul className="space-y-3">
           {ENCONTROS.map(e => (

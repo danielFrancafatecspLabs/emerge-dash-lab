@@ -84,15 +84,18 @@ function ConversationList({ conversas, erro, atual, onRetry }: { conversas: Conv
   const lista = (conversas ?? []).filter(c => filtro === 'todas' || c.naoLidas > 0)
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col">
       <div className="px-4 pb-3 pt-5">
-        <h1 className="text-[22px] font-extrabold tracking-tight text-beon-ink">Mensagens</h1>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-beon-ink">Mensagens</h1>
+          {(conversas?.length ?? 0) > 0 && <span className="text-[12px] font-semibold tabular-nums text-beon-muted">{conversas!.length} {conversas!.length === 1 ? 'conversa' : 'conversas'}</span>}
+        </div>
         <p className="text-[13px] text-beon-muted">Converse direto com quem está construindo o futuro com você.</p>
         <div className="relative mt-3">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-beon-muted" aria-hidden />
           <label htmlFor="busca-conversa" className="sr-only">Buscar pessoa para conversar</label>
           <input id="busca-conversa" type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar pessoa, laboratório ou especialidade"
-            className={cx('h-11 w-full rounded-2xl border border-transparent bg-beon-soft pl-10 pr-3 text-sm text-beon-ink placeholder:text-beon-muted focus:border-beon-line focus:bg-white focus:outline-none', focusRing)} />
+            className={cx('h-11 w-full rounded-full border border-transparent bg-stone-100 pl-10 pr-3 text-sm text-beon-ink placeholder:text-beon-muted focus:border-beon-line focus:bg-white focus:outline-none', focusRing)} />
         </div>
       </div>
 
@@ -103,7 +106,7 @@ function ConversationList({ conversas, erro, atual, onRetry }: { conversas: Conv
           {(['todas', 'nao-lidas'] as const).map(f => (
             <button key={f} type="button" role="tab" aria-selected={filtro === f} onClick={() => setFiltro(f)}
               className={cx('inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors', focusRing,
-                filtro === f ? 'bg-beon-ink text-white' : 'bg-beon-soft text-beon-body hover:bg-stone-200')}>
+                filtro === f ? 'bg-[#16181D] text-white' : 'bg-stone-100 text-beon-body hover:bg-stone-200')}>
               {f === 'todas' ? 'Todas' : 'Não lidas'}
               {f === 'nao-lidas' && naoLidas > 0 && <span className={cx('rounded-full px-1.5 text-[11px] tabular-nums', filtro === f ? 'bg-white/20' : 'bg-beon-red text-white')}>{naoLidas}</span>}
             </button>
@@ -145,18 +148,17 @@ function ConversationList({ conversas, erro, atual, onRetry }: { conversas: Conv
               return (
                 <li key={c.id}>
                   <Link href={`${pathname}?com=${encodeURIComponent(c.com)}`} aria-current={ativa ? 'page' : undefined}
-                    className={cx('relative flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors', ativa ? 'bg-beon-tint' : 'hover:bg-beon-soft', focusRing)}>
-                    {ativa && <span className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-beon-red" aria-hidden />}
-                    <Avatar nome={nome} src={m?.avatar} size={48} ativo={m?.ativoAgora} />
+                    className={cx('relative flex items-center gap-3 rounded-[20px] px-3 py-3 transition-colors', ativa ? 'bg-[#16181D] shadow-[0_10px_24px_-14px_rgba(10,12,18,0.7)]' : 'hover:bg-stone-100', focusRing)}>
+                    <Avatar nome={nome} src={m?.avatar} size={46} ativo={m?.ativoAgora} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={cx('truncate text-[15px] text-beon-ink', c.naoLidas ? 'font-bold' : 'font-semibold')}>{nome}</span>
-                        {c.ultima && <span className={cx('shrink-0 text-[11px]', c.naoLidas ? 'font-semibold text-beon-red' : 'text-beon-muted')}>{tempoRelativo(c.ultima.createdAt)}</span>}
+                        <span className={cx('truncate text-[14.5px]', ativa ? 'text-white' : 'text-beon-ink', c.naoLidas ? 'font-bold' : 'font-semibold')}>{nome}</span>
+                        {c.ultima && <span className={cx('shrink-0 text-[11px]', ativa ? 'text-white/55' : c.naoLidas ? 'font-semibold text-beon-red' : 'text-beon-muted')}>{tempoRelativo(c.ultima.createdAt)}</span>}
                       </span>
-                      {descricao(m) && <span className="block truncate text-[11px] text-beon-muted">{descricao(m)}</span>}
+                      {descricao(m) && <span className={cx('block truncate text-[11px]', ativa ? 'text-white/50' : 'text-beon-muted')}>{descricao(m)}</span>}
                       <span className="mt-0.5 flex items-center gap-2">
-                        <span className={cx('truncate text-[13px]', c.naoLidas ? 'font-medium text-beon-ink' : 'text-beon-body')}>
-                          {c.ultima?.from === me?.username ? <span className="text-beon-muted">Você: </span> : ''}{c.ultima?.text}
+                        <span className={cx('truncate text-[13px]', ativa ? 'text-white/75' : c.naoLidas ? 'font-medium text-beon-ink' : 'text-beon-body')}>
+                          {c.ultima?.from === me?.username ? <span className={ativa ? 'text-white/50' : 'text-beon-muted'}>Você: </span> : ''}{c.ultima?.text}
                         </span>
                         {c.naoLidas > 0 && <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-beon-red px-1.5 text-[11px] font-bold tabular-nums text-white">{c.naoLidas}</span>}
                       </span>
@@ -298,8 +300,8 @@ function Thread({ com, onActivity }: { com: string; onActivity: () => void }) {
   const restante = MAX_MESSAGE_LENGTH - texto.length
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <header className="flex items-center gap-3 border-b border-beon-line bg-white/95 px-4 py-3 backdrop-blur">
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-3 border-b border-beon-line px-4 py-3.5 sm:px-6">
         <Link href="/comunidade/mensagens" aria-label="Voltar às conversas" className={cx('rounded-full p-1.5 text-beon-body hover:bg-beon-soft md:hidden', focusRing)}>
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </Link>
@@ -312,6 +314,10 @@ function Thread({ com, onActivity }: { com: string; onActivity: () => void }) {
               {status(outro)}{descricao(outro) ? <span className="font-normal text-beon-muted"> · {descricao(outro)}</span> : null}
             </span>
           </span>
+        </Link>
+        <Link href={`/comunidade/pessoas/${encodeURIComponent(com)}`}
+          className={cx('hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-beon-line px-3.5 text-[13px] font-semibold text-beon-ink hover:bg-stone-100 sm:inline-flex', focusRing)}>
+          <UserRound className="h-4 w-4" aria-hidden />Ver perfil
         </Link>
       </header>
 
@@ -335,16 +341,16 @@ function Thread({ com, onActivity }: { com: string; onActivity: () => void }) {
                     {novoDia && (
                       <div className="my-4 flex items-center gap-3" role="separator">
                         <span className="h-px flex-1 bg-beon-line" />
-                        <span className="rounded-full bg-beon-soft px-3 py-1 text-[11px] font-semibold text-beon-muted">{rotuloDoDia(m.createdAt)}</span>
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-beon-muted ring-1 ring-beon-line">{rotuloDoDia(m.createdAt)}</span>
                         <span className="h-px flex-1 bg-beon-line" />
                       </div>
                     )}
                     <div className={cx('flex items-end gap-2', minha ? 'justify-end' : 'justify-start', inicioBloco && !novoDia && 'pt-2')}>
                       {!minha && (fimBloco ? <Avatar nome={nome} src={outro?.avatar} size={28} /> : <span className="w-7 shrink-0" aria-hidden />)}
-                      <div className={cx('max-w-[75%] px-3.5 py-2 text-[15px] leading-snug shadow-sm',
-                        minha ? 'bg-gradient-to-br from-beon-red to-[#B01407] text-white' : 'border border-beon-line bg-white text-beon-ink',
-                        minha ? cx('rounded-2xl', !fimBloco && 'rounded-br-md', !inicioBloco && 'rounded-tr-md', fimBloco && 'rounded-br-sm')
-                          : cx('rounded-2xl', !fimBloco && 'rounded-bl-md', !inicioBloco && 'rounded-tl-md', fimBloco && 'rounded-bl-sm'),
+                      <div className={cx('max-w-[75%] px-4 py-2.5 text-[14.5px] leading-snug',
+                        minha ? 'bg-beon-red text-white' : 'bg-stone-100 text-beon-ink',
+                        minha ? cx('rounded-[20px]', !fimBloco && 'rounded-br-md', !inicioBloco && 'rounded-tr-md', fimBloco && 'rounded-br-[6px]')
+                          : cx('rounded-[20px]', !fimBloco && 'rounded-bl-md', !inicioBloco && 'rounded-tl-md', fimBloco && 'rounded-bl-[6px]'),
                         m.estado === 'enviando' && 'opacity-60')}>
                         <p className="whitespace-pre-wrap break-words">{m.text}</p>
                         {fimBloco && (
@@ -368,16 +374,16 @@ function Thread({ com, onActivity }: { com: string; onActivity: () => void }) {
         <div ref={fimRef} />
       </div>
 
-      <form onSubmit={submit} className="border-t border-beon-line bg-white px-3 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[26px] border border-beon-line bg-beon-soft/60 p-1.5 pl-4 focus-within:border-beon-ink/30 focus-within:bg-white">
+      <form onSubmit={submit} className="px-3 pb-3 pt-2 sm:px-6 sm:pb-5">
+        <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[22px] border border-beon-line bg-white p-1.5 pl-4 shadow-[0_8px_24px_-16px_rgba(28,25,23,0.35)] focus-within:border-beon-ink/30">
           <label htmlFor="nova-mensagem" className="sr-only">Mensagem para {nome}</label>
           <textarea ref={inputRef} id="nova-mensagem" rows={1} value={texto} maxLength={MAX_MESSAGE_LENGTH} onChange={e => setTexto(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }}
             placeholder={`Mensagem para ${primeiroNome(nome)}…`}
             className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] text-beon-ink placeholder:text-beon-muted focus:outline-none [field-sizing:content]" />
           <button type="submit" disabled={!texto.trim()} aria-label="Enviar mensagem"
-            className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-beon-red text-white transition-transform enabled:hover:scale-105 disabled:bg-beon-line disabled:text-beon-muted', focusRing)}>
-            <Send className="h-4 w-4" aria-hidden />
+            className={cx('inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#16181D] px-4 text-[13.5px] font-semibold text-white transition-colors enabled:hover:bg-beon-red disabled:bg-stone-200 disabled:text-beon-muted', focusRing)}>
+            Enviar<Send className="h-4 w-4" aria-hidden />
           </button>
         </div>
         <p className="mx-auto mt-1.5 flex max-w-3xl justify-between px-3 text-[11px] text-beon-muted">
@@ -399,7 +405,7 @@ function ComecarConversa() {
   const pessoas = [...sugeridas.map(s => ({ m: s.m, motivo: `Também curte ${topicLabel(s.comuns[0])}` })),
     ...online.filter(m => !sugeridas.some(s => s.m.username === m.username)).map(m => ({ m, motivo: 'Online agora' }))].slice(0, 4)
   return (
-    <div className="flex h-full items-center justify-center bg-white p-8">
+    <div className="flex h-full items-center justify-center p-8">
       <div className="w-full max-w-md text-center">
         <div className="mx-auto flex w-fit -space-x-3">
           {(pessoas.length ? pessoas.map(p => p.m) : lista.filter(m => m.username !== me?.username).slice(0, 4)).map(m => (
@@ -449,11 +455,11 @@ function Mensagens() {
   usePolling(carregar, POLL_MS * 2)
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] md:h-dvh">
-      <div className={cx('w-full shrink-0 border-r border-beon-line md:w-80 lg:w-[380px]', com && 'hidden md:block')}>
+    <div className="flex h-[calc(100dvh-7.5rem)] bg-white md:h-dvh md:gap-3 md:p-3 md:pl-0">
+      <div className={cx('w-full shrink-0 overflow-hidden bg-white md:w-80 md:rounded-[26px] md:shadow-[0_1px_2px_rgba(28,25,23,0.05),0_0_0_1px_rgba(28,25,23,0.06)] lg:w-[360px]', com && 'hidden md:block')}>
         <ConversationList conversas={conversas} erro={erro} atual={com} onRetry={carregar} />
       </div>
-      <div className={cx('min-w-0 flex-1', !com && 'hidden md:block')}>
+      <div className={cx('min-w-0 flex-1 overflow-hidden bg-white md:rounded-[26px] md:shadow-[0_1px_2px_rgba(28,25,23,0.05),0_0_0_1px_rgba(28,25,23,0.06)]', !com && 'hidden md:block')}>
         {com ? <Thread com={com} onActivity={carregar} /> : <ComecarConversa />}
       </div>
     </div>

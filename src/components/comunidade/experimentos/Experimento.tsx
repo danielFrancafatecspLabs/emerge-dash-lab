@@ -43,39 +43,100 @@ function Documentos({ links, compacto }: { links: LinksDoExperimento; compacto?:
   )
 }
 
-/** Card do experimento: capa, fase, nome, Iniciativa, resumo, sponsor, diretoria e quais documentos já estão no ar. */
+const dataCurta = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' }).replace(/\./g, '') : '—')
+
+/** Evolução do experimento no caminho do board: uma barra por etapa, com a atual em destaque. */
+export function Evolucao({ fase, compacta }: { fase: FaseDoExperimento; compacta?: boolean }) {
+  const atual = ETAPAS.indexOf(fase)
+  const pct = Math.round(((atual + 1) / ETAPAS.length) * 100)
+  return (
+    <div aria-label={`Etapa ${atual + 1} de ${ETAPAS.length}: ${fase}`}>
+      <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+        <span className="font-semibold text-beon-ink">Evolução</span>
+        <span className="tabular-nums text-beon-muted">Etapa <b className="font-semibold text-beon-ink">{atual + 1}</b> de {ETAPAS.length} · {pct}%</span>
+      </div>
+      <ol className="mt-2 grid grid-cols-6 gap-1">
+        {ETAPAS.map((etapa, i) => (
+          <li key={etapa} title={etapa}>
+            <span className={cx('block h-1.5 rounded-full', i < atual ? 'bg-beon-ink' : i === atual ? 'bg-beon-red' : 'bg-stone-200')} />
+            {!compacta && (
+              <span className={cx('mt-1.5 block truncate text-[10px] leading-none', i === atual ? 'font-bold text-beon-red' : i < atual ? 'text-beon-body' : 'text-beon-muted/70')}>{etapa}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {compacta && (
+        <p className="mt-1.5 flex justify-between text-[10px] leading-none text-beon-muted">
+          <span>{ETAPAS[0]}</span><span className="font-bold text-beon-red">{fase}</span><span>{ETAPAS[ETAPAS.length - 1]}</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Card do experimento: fase, nome, Iniciativa, resumo, a evolução nas etapas, sponsor, datas e documentos no ar. */
 export function CardDoExperimento({ e, onAbrir, destaque }: { e: ExperimentoDetalhado; onAbrir: () => void; destaque?: boolean }) {
+  const andamento = e.fase === 'Em andamento'
   return (
     <button type="button" onClick={onAbrir}
-      className={cx('group flex h-full w-full flex-col overflow-hidden rounded-[26px] border border-beon-line bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-beon-ink/20 hover:shadow-xl hover:shadow-stone-900/10', focusRing,
-        destaque && 'lg:h-[340px] lg:flex-row')}>
-      <div className={cx('relative shrink-0 overflow-hidden', destaque ? 'h-48 lg:h-auto lg:w-[46%]' : 'h-36')}>
-        <CoverArt seed={e.chave} pattern={destaque ? 'constelacao' : 'rede'} tone={FASE[e.fase].tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" aria-hidden />
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <SeloDaFase fase={e.fase} sobreImagem />
-          {destaque && <span className="rounded-full bg-beon-red px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white">Mexeu agora</span>}
+      className={cx('group flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-white text-left transition-all duration-300',
+        'shadow-[0_1px_2px_rgba(28,25,23,0.05),0_0_0_1px_rgba(28,25,23,0.07)] hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_rgba(28,25,23,0.35),0_0_0_1px_rgba(28,25,23,0.08)]', focusRing,
+        destaque && 'lg:min-h-[340px] lg:flex-row')}>
+      {destaque && (
+        <div className="relative h-44 shrink-0 overflow-hidden lg:h-auto lg:w-[42%]">
+          <CoverArt seed={e.chave} pattern="constelacao" tone={FASE[e.fase].tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105 lg:absolute lg:inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" aria-hidden />
+          <span className="absolute left-4 top-4 rounded-full bg-beon-red px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white">Mexeu agora</span>
         </div>
-        {e.iniciativa && (
-          <span className="absolute inset-x-3 bottom-3 inline-flex max-w-full items-center gap-1.5 truncate text-[11px] font-semibold text-white/90">
-            <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden /><span className="truncate">{e.iniciativa}</span>
+      )}
+      <div className={cx('flex flex-1 flex-col', destaque ? 'p-6 lg:p-7' : 'p-5')}>
+        <div className="flex items-start gap-3">
+          <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full', andamento ? 'bg-beon-tint text-beon-red' : 'bg-amber-50 text-amber-700')} aria-hidden>
+            <FlaskConical className="h-5 w-5" />
           </span>
-        )}
-      </div>
-      <div className={cx('flex flex-1 flex-col', destaque ? 'p-6 lg:p-8' : 'p-5')}>
-        <h3 className={cx('font-extrabold leading-snug tracking-tight text-beon-ink group-hover:text-beon-red', destaque ? 'text-2xl lg:text-[28px]' : 'text-[17px]')}>{e.nome}</h3>
-        <p className={cx('mt-2 text-sm leading-relaxed text-beon-body', destaque ? 'line-clamp-5' : 'line-clamp-3')}>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-[11.5px] font-semibold tabular-nums text-beon-muted">{e.chave}</span>
+              <SeloDaFase fase={e.fase} />
+            </div>
+            {e.iniciativa && (
+              <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[11.5px] text-beon-muted" title={`Iniciativa: ${e.iniciativa}`}>
+                <Layers className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{e.iniciativa}</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <h3 className={cx('mt-3.5 font-bold leading-snug tracking-tight text-beon-ink group-hover:text-beon-red', destaque ? 'text-2xl lg:text-[26px]' : 'text-[16.5px]')}>{e.nome}</h3>
+        <p className={cx('mt-1.5 text-[13.5px] leading-relaxed text-beon-body', destaque ? 'line-clamp-4' : 'line-clamp-2')}>
           {e.descricao ?? <span className="italic text-beon-muted">O time ainda não escreveu a descrição deste experimento no Jira.</span>}
         </p>
-        <div className="mt-auto space-y-3 pt-5">
-          <div className="flex items-center gap-2.5">
-            {e.sponsor ? <Avatar nome={e.sponsor} size={30} /> : <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-beon-soft text-beon-muted"><UserRound className="h-4 w-4" aria-hidden /></span>}
-            <span className="min-w-0 text-[13px] leading-tight">
+
+        <div className="mt-auto pt-5">
+          <div className="rounded-2xl bg-stone-50 p-3.5 ring-1 ring-inset ring-stone-100">
+            <Evolucao fase={e.fase} compacta={!destaque} />
+          </div>
+
+          <div className="mt-4 flex items-center gap-2.5">
+            {e.sponsor ? <Avatar nome={e.sponsor} size={32} /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-beon-soft text-beon-muted"><UserRound className="h-4 w-4" aria-hidden /></span>}
+            <span className="min-w-0 flex-1 text-[12.5px] leading-tight">
               <span className="block truncate font-semibold text-beon-ink">{e.sponsor ?? 'Sponsor não informado'}</span>
-              <span className="block truncate text-beon-muted">{e.diretoria ?? 'Diretoria não informada'}</span>
+              <span className="block truncate text-beon-muted">Sponsor · {e.diretoria ?? 'diretoria não informada'}</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-beon-line pt-3">
+
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-beon-line pt-3 text-[11.5px]">
+            <span className="min-w-0">
+              <span className="block text-beon-muted">No Jira desde</span>
+              <span className="block font-semibold tabular-nums text-beon-ink">{dataCurta(e.criadoEm)}</span>
+            </span>
+            <span className="min-w-0 text-right">
+              <span className="block text-beon-muted">Última atualização</span>
+              <span className="block truncate font-semibold text-beon-ink">{e.atualizadoEm ? tempoRelativo(e.atualizadoEm) : '—'}</span>
+            </span>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2">
             <Documentos links={e.links} compacto />
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-beon-red opacity-80 group-hover:opacity-100">Ver detalhes<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></span>
           </div>
