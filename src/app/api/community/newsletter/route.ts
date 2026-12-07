@@ -10,7 +10,10 @@ export const maxDuration = 60
 export async function GET(request: NextRequest) {
   if (!await getSessionUser(request)) return unauthorized()
   try {
-    const edicao = await edicaoDoDia()
+    const edicao = await Promise.race([
+      edicaoDoDia(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout ao montar newsletter')), 12_000)),
+    ])
     // As notícias da edição abrem discussões no fórum (sem segurar a resposta).
     talvezSincronizarNoticiasRadar()
     return NextResponse.json(edicao)
