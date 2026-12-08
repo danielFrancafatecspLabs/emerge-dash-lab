@@ -216,6 +216,7 @@ export interface CycleTimeDiagnostico {
   analisados: number        // Epics com changelog que tiveram períodos em experimentação
   semChangelog: number      // Epics sem changelog (pulados)
   semPeriodo: number        // Epics com changelog mas sem período em experimentação
+  naoConcluidos: number     // Epics ainda não concluídos
   semPorte: { key: string; nome: string; cycleTimeDias: number }[]  // Epics analisados sem complexidade definida
 }
 
