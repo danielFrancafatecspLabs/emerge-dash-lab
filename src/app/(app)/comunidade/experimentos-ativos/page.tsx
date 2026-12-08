@@ -6,10 +6,11 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, FileText, Mail, Search, SearchX, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Building2, FileText, Mail, Search, SearchX, X } from 'lucide-react'
 import type { ExperimentoDetalhado, FaseDoExperimento, LinksDoExperimento } from '@/lib/community/experimentos-ativos'
 import { api, errorMessage } from '@/components/comunidade/api'
 import { CardDoExperimento, DetalheDoExperimento, FASE } from '@/components/comunidade/experimentos/Experimento'
+import { CoverArt } from '@/components/comunidade/visuals'
 import { JiraIndisponivel } from '@/components/jira/JiraIndisponivel'
 import { LeituraDoJira } from '@/components/jira/LeituraDoJira'
 import { CONTATOS_DO_JIRA } from '@/lib/jira-contatos'
@@ -21,6 +22,119 @@ interface Resposta { itens: ExperimentoDetalhado[]; atualizadoEm: string | null;
 const RESPONSAVEL = CONTATOS_DO_JIRA[0]
 
 const sem = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+
+/**
+ * Coluna lateral (desktop): aproveita o espaço à direita da lista com o que a Comunidade mais procura — as
+ * diretorias com experimentos em teste, os documentos já publicados e o caminho para tirar dúvidas.
+ */
+function Lateral({ itens, diretoria, onDiretoria, onAbrir }: {
+  itens: ExperimentoDetalhado[]
+  diretoria: string | null
+  onDiretoria: (d: string | null) => void
+  onAbrir: (chave: string) => void
+}) {
+  const diretorias = useMemo(() => {
+    const cont = new Map<string, number>()
+    for (const e of itens) if (e.diretoria) cont.set(e.diretoria, (cont.get(e.diretoria) ?? 0) + 1)
+    return [...cont.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [itens])
+  const maior = diretorias[0]?.[1] ?? 1
+  const comDocs = useMemo(() => itens.filter(e => e.links.ficha || e.links.relatorio).slice(0, 4), [itens])
+  const recentes = useMemo(() => [...itens].sort((a, b) => (b.atualizadoEm ?? '').localeCompare(a.atualizadoEm ?? '')).slice(0, 4), [itens])
+
+  return (
+    <aside className="hidden space-y-4 lg:block" aria-label="Resumo dos experimentos">
+      <section className="rounded-[24px] border border-beon-line bg-white p-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-beon-muted">Por diretoria</h2>
+          {diretoria && (
+            <button type="button" onClick={() => onDiretoria(null)} className={cx('text-[11.5px] font-semibold text-beon-red hover:underline', focusRing)}>ver todas</button>
+          )}
+        </div>
+        {!diretorias.length ? (
+          <p className="mt-3 text-[13px] text-beon-muted">Nenhuma diretoria informada nos experimentos ativos.</p>
+        ) : (
+          <ul className="mt-3 space-y-1">
+            {diretorias.map(([d, n]) => {
+              const ativa = diretoria === d
+              return (
+                <li key={d}>
+                  <button type="button" aria-pressed={ativa} onClick={() => onDiretoria(ativa ? null : d)}
+                    className={cx('group/dir w-full rounded-xl px-2 py-2 text-left transition-colors', ativa ? 'bg-beon-tint' : 'hover:bg-beon-soft', focusRing)}>
+                    <span className="flex items-center gap-2">
+                      <Building2 className={cx('h-3.5 w-3.5 shrink-0', ativa ? 'text-beon-red' : 'text-beon-muted')} aria-hidden />
+                      <span className={cx('min-w-0 flex-1 truncate text-[13px]', ativa ? 'font-bold text-beon-red' : 'font-semibold text-beon-ink')}>{d}</span>
+                      <span className="shrink-0 text-[12px] font-bold tabular-nums text-beon-muted">{n}</span>
+                    </span>
+                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-beon-soft" aria-hidden>
+                      <span className={cx('block h-full rounded-full', ativa ? 'bg-beon-red' : 'bg-beon-ink/25')} style={{ width: `${Math.max(8, Math.round((n / maior) * 100))}%` }} />
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-[24px] border border-beon-line bg-white p-5">
+        <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-beon-muted">Documentos publicados</h2>
+        {!comDocs.length ? (
+          <p className="mt-3 text-[13px] leading-relaxed text-beon-muted">A ficha e o relatório são publicados pelo time do Lab assim que ficam prontos.</p>
+        ) : (
+          <ul className="mt-3 space-y-1">
+            {comDocs.map(e => (
+              <li key={e.chave}>
+                <button type="button" onClick={() => onAbrir(e.chave)}
+                  className={cx('group/doc flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-beon-soft', focusRing)}>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-beon-tint text-beon-red"><FileText className="h-4 w-4" aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold text-beon-ink group-hover/doc:text-beon-red">{e.nome}</span>
+                    <span className="block truncate text-[11.5px] text-beon-muted">{e.links.ficha && e.links.relatorio ? 'Ficha e relatório' : e.links.ficha ? 'Ficha' : 'Relatório'}</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-beon-muted" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-[24px] border border-beon-line bg-white p-5">
+        <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-beon-muted">Mexeu por último</h2>
+        <ul className="mt-3 space-y-1">
+          {recentes.map(e => (
+            <li key={e.chave}>
+              <button type="button" onClick={() => onAbrir(e.chave)}
+                className={cx('group/rec flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-beon-soft', focusRing)}>
+                <span className={cx('h-2 w-2 shrink-0 rounded-full', FASE[e.fase].ponto)} aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold text-beon-ink group-hover/rec:text-beon-red">{e.nome}</span>
+                  <span className="block truncate text-[11.5px] text-beon-muted">{e.diretoria ?? 'Diretoria não informada'}</span>
+                </span>
+                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-beon-muted">{e.chave}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="relative overflow-hidden rounded-[24px] bg-beon-ink p-5 text-white">
+        <CoverArt seed="experimentos-ativos" pattern="orbita" tone="ink" className="pointer-events-none absolute inset-0 h-full w-full opacity-40" />
+        <div className="relative">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/50">Não achou o seu?</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-white/80">
+            Fale com <strong className="font-bold text-white">{RESPONSAVEL.nome}</strong> para incluir o experimento na vitrine.
+          </p>
+          <a href={`mailto:${RESPONSAVEL.email}?subject=${encodeURIComponent('Meu experimento não aparece em Experimentos ativos')}`}
+            className={cx('mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-bold text-beon-ink transition-transform hover:-translate-y-0.5', focusRing)}>
+            <Mail className="h-4 w-4" aria-hidden />Enviar e-mail
+          </a>
+        </div>
+      </section>
+    </aside>
+  )
+}
 
 function Topo({ dados, falhou }: { dados: Resposta | null; falhou?: boolean }) {
   const itens = dados?.itens ?? []
@@ -125,7 +239,7 @@ function Pagina() {
     ativo ? 'bg-beon-ink text-white' : 'border border-beon-line bg-white text-beon-body hover:bg-beon-soft')
 
   return (
-    <div className="max-w-[1240px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="w-full max-w-[1680px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <Topo dados={dados} falhou={!!erro && !dados} />
 
       {/* Filtros */}
@@ -161,35 +275,41 @@ function Pagina() {
         )}
       </div>
 
-      <div className="mt-6" aria-live="polite">
-        {erro && !dados ? (
-          <div className="py-6"><JiraIndisponivel /></div>
-        ) : !dados ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-[380px] rounded-[26px]" />)}</div>
-        ) : !dados.itens.length ? (
-          <div className="rounded-[28px] border border-beon-line px-6 py-16 text-center text-beon-body">Nenhum experimento em andamento ou em validação no momento.</div>
-        ) : !filtrados.length ? (
-          <div className="rounded-[28px] border border-dashed border-beon-line px-6 py-14 text-center">
-            <p className="font-semibold text-beon-ink">Nenhum experimento com esses filtros.</p>
-            <button type="button" onClick={limpar} className={cx('mt-3 text-sm font-semibold text-beon-red hover:underline', focusRing)}>Limpar filtros</button>
-          </div>
-        ) : (
-          <>
-            <p className="mb-4 text-sm text-beon-muted">
-              {filtrados.length} {filtrados.length === 1 ? 'experimento' : 'experimentos'}{filtrando ? ' com esses filtros' : ', do mais recentemente movimentado ao mais antigo'}.
-            </p>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filtrados.map((e, i) => {
-                const destaque = !filtrando && i === 0
-                return (
-                  <li key={e.chave} className={cx(destaque && 'sm:col-span-2 lg:col-span-3')}>
-                    <CardDoExperimento e={e} destaque={destaque} onAbrir={() => abrir(e.chave)} />
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="min-w-0" aria-live="polite">
+          {erro && !dados ? (
+            <div className="py-6"><JiraIndisponivel /></div>
+          ) : !dados ? (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-[380px] rounded-[26px]" />)}</div>
+          ) : !dados.itens.length ? (
+            <div className="rounded-[28px] border border-beon-line px-6 py-16 text-center text-beon-body">Nenhum experimento em andamento ou em validação no momento.</div>
+          ) : !filtrados.length ? (
+            <div className="rounded-[28px] border border-dashed border-beon-line px-6 py-14 text-center">
+              <p className="font-semibold text-beon-ink">Nenhum experimento com esses filtros.</p>
+              <button type="button" onClick={limpar} className={cx('mt-3 text-sm font-semibold text-beon-red hover:underline', focusRing)}>Limpar filtros</button>
+            </div>
+          ) : (
+            <>
+              <p className="mb-4 text-sm text-beon-muted">
+                {filtrados.length} {filtrados.length === 1 ? 'experimento' : 'experimentos'}{filtrando ? ' com esses filtros' : ', do mais recentemente movimentado ao mais antigo'}.
+              </p>
+              <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {filtrados.map((e, i) => {
+                  const destaque = !filtrando && i === 0
+                  return (
+                    <li key={e.chave} className={cx(destaque && 'sm:col-span-2 xl:col-span-3')}>
+                      <CardDoExperimento e={e} destaque={destaque} onAbrir={() => abrir(e.chave)} />
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+
+        <div className="lg:sticky lg:top-20">
+          <Lateral itens={dados?.itens ?? []} diretoria={diretoria} onDiretoria={setDiretoria} onAbrir={abrir} />
+        </div>
       </div>
 
       {/* Quem não achou o próprio experimento sabe a quem recorrer. */}

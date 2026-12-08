@@ -243,9 +243,9 @@ export default function ResumoExecutivo({ data, resultados, beneficioValidadoTot
               type="button"
               onClick={() => setEpicModal({ title: 'Experimentos ainda sem meta estratégica', epics: resultados.semMeta })}
               className="text-left text-[8px] text-gray-400 hover:text-gray-600"
-              title="A classificação em meta estratégica é feita por IA; quem ainda não foi classificado não entra em nenhuma meta."
+              title="A meta vem do campo Meta Estratégica do Jira (no experimento ou, se vazio, na iniciativa-mãe). Quem não tem o campo preenchido não entra em nenhuma meta."
             >
-              {resultados.semMeta.length} {resultados.semMeta.length === 1 ? 'experimento ainda sem meta' : 'experimentos ainda sem meta'} (classificação pendente)
+              {resultados.semMeta.length} {resultados.semMeta.length === 1 ? 'experimento ainda sem meta' : 'experimentos ainda sem meta'} (campo Meta Estratégica vazio)
             </button>
           )}
           {resultados.semMeta.length > 0 && classificacao && (

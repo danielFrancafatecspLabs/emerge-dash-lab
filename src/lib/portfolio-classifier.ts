@@ -2,9 +2,11 @@ import fs from 'fs'
 import path from 'path'
 import { getLiteLLMClient, DEPLOYMENT_LLM } from './llm'
 import { diretorioDoCache } from './cache-dados'
+import { METAS_VALIDAS, type MetaCategoria } from './meta-estrategica'
 
-export type MetaCategoria = 'EBITDA' | 'NPS' | 'Receita'
-const VALID_METAS: MetaCategoria[] = ['EBITDA', 'NPS', 'Receita']
+export type { MetaCategoria }
+export { metaDoCampoJira } from './meta-estrategica'
+const VALID_METAS: MetaCategoria[] = METAS_VALIDAS
 // Na pasta de cache do app (JIRA_CACHE_DIR em produção), que é gravável; a raiz do projeto pode não ser.
 const cacheFile = () => path.join(diretorioDoCache(), 'portfolio-metas.json')
 

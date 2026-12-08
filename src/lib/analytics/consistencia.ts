@@ -338,7 +338,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
     { id: 'sem-iniciativa', titulo: 'Experimentos sem iniciativa-mãe', quantidade: semMae.length, exemplos: exemplos(semMae) },
     { id: 'mae-inexistente', titulo: 'Experimentos com iniciativa-mãe fora do board de Ideação', quantidade: maeInexistente.length, exemplos: exemplos(maeInexistente) },
     { id: 'sem-dominio', titulo: 'Experimentos sem domínio (nem no experimento nem na iniciativa)', quantidade: semDominio.length, exemplos: exemplos(semDominio) },
-    { id: 'sem-meta', titulo: 'Experimentos sem meta estratégica (classificação da IA pendente)', quantidade: est.semMeta.length, exemplos: exemplos(est.semMeta) },
+    { id: 'sem-meta', titulo: 'Experimentos sem meta estratégica (campo Meta Estratégica vazio no experimento e na iniciativa)', quantidade: est.semMeta.length, exemplos: exemplos(est.semMeta) },
     {
       id: 'etapa-sem-concluido', titulo: 'Iniciativas em aguardando piloto, piloto ou escala sem experimento concluído (contam nas etapas, não nas hipóteses)',
       quantidade: etapaSemConcluido.length, exemplos: exemplos(etapaSemConcluido),

@@ -45,6 +45,7 @@ export interface JiraIssueFields {
   customfield_30445?: { value: string }               // Segmento (was customfield_11378)
   customfield_30110?: { value: string }               // Portfólio (was customfield_15919)
   customfield_21499?: string                          // Diretoria (was customfield_10904)
+  customfield_32432?: { value: string; id?: string } | null // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
   // Preenchido pelo backend com o valor do campo "Tecnologia" — customfield_ID
   // resolvido em runtime pelo NOME do campo (ver resolverCamposDinamicos em jira.ts)
   tecnologia?: { value: string } | string | null
@@ -106,6 +107,10 @@ export interface EpicDetail {
   portfolio: string | null
   diretoria: string | null
   metaCategoria: string | null
+  /** Rótulo do campo "Meta Estratégica" do Jira (ex.: "50 - Margem (Eficiência)"), quando preenchido. */
+  metaEstrategica?: string | null
+  /** De onde veio a meta: campo do Epic, campo da Iniciativa-mãe ou classificação por IA. */
+  metaOrigem?: 'epic' | 'iniciativa' | 'ia' | null
   tipo: string | null
   mercado: string
   descricao: string | null

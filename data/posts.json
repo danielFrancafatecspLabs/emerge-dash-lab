@@ -984,5 +984,930 @@
     "createdAt": "2026-11-12T21:23:58.329Z",
     "likes": [],
     "comments": []
+  },
+  {
+    "id": "radar:openai-afirma-governo-quer-supervisionar-criptografia-empresas",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "OpenAI afirma que o governo dos EUA quer supervisionar a criptografia das empresas de IA",
+    "content": "Direto do Vale do Silício no Radar de hoje: O diretor executivo da OpenAI , Sam Altman , afirmou que o governo dos Estados Unidos pretende supervisionar o trabalho que as empresas líderes do setor de inteligência artificial realizam na área de criptografia, de acordo com um podcast divulgado no domingo. Nos últimos meses, empresas líderes em IA, como a OpenAI e a Anthropic, demonstraram que suas tecnologias são capazes de resolver problemas\n\nProvocação: Isso muda o jogo ou é mais um anúncio? Onde você colocaria essa capacidade num experimento nosso amanhã?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: TecMundo. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.estadao.com.br/tecmundo/openai-afirma-que-o-governo-dos-eua-quer-supervisionar-a-criptografia-das-empresas-de-ia/",
+    "tags": [
+      "ia-generativa"
+    ],
+    "meta": {
+      "imagem": "https://www.estadao.com.br/resizer/v2/ZJIEGHTD5RE4XFB45IYAKI56SI.jpg?quality=80&auth=733f14e71363ab1b40911ec0355a788b0351a176a2dfecf6cf5d9d4f1b57a9ad&width=710"
+    },
+    "createdAt": "2026-12-07T17:21:28.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tesla-spacex-abandon-merger-talks",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla and SpaceX Abandon Merger Talks",
+    "content": "Tecnologia emergente no Radar de hoje: The deal would have consolidated Elon Musk’s business empire, but the companies could not agree on terms, according to filings.\n\nProvocação: Isso é sinal de algo grande ou ainda é cedo demais? Em quanto tempo você vê essa tecnologia chegando ao nosso dia a dia?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The New York Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.nytimes.com/2026/12/07/business/tesla-spacex-merger-talks-musk.html",
+    "tags": [],
+    "meta": {
+      "imagem": "https://static01.nyt.com/images/2026/12/07/multimedia/biz-tesla-spacex-fmhc/biz-tesla-spacex-fmhc-mediumSquareAt3X.jpg"
+    },
+    "createdAt": "2026-12-07T17:21:27.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:stocks-waver-huang-faces-more-hearings-launch-tariff",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Stocks Waver as Huang Faces More Hearings; EU to Launch Tariff Measures",
+    "content": "Direto do Vale do Silício no Radar de hoje: US equity futures waver as extended trading hours begin and Nvidia CEO Jensen Huang prepares for more questions on Capitol Hill, this week by the House Intelligence Committee. Cybersecurity and quantum-computing stocks rise after Anthropic and OpenAI said that they will speed up encryption efforts by the end of the first half of 2027. The EU will propose trade measures to reduce reliance on some g\n\nProvocação: Quem fica exposto se isso der errado? Que salvaguardas a gente precisaria antes de adotar algo parecido com nossos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/bloomberg-brief-12-07-2026-video",
+    "tags": [
+      "ciberseguranca"
+    ],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/ida_fXUtl5t4/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-07T17:21:26.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:nvidia-chips-wall-street-money-southeast-asia-became",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nvidia Chips and Wall Street Money: How Southeast Asia Became an A.I. Hub for China",
+    "content": "Movimento de mercado no Radar de hoje: Dozens of data center projects in Southeast Asia have deep ties to China, including many backed by billions in American investment, a Times analysis found.\n\nProvocação: A conta de energia e de infraestrutura fecha? Que implicação isso traz para redes e data centers por aqui?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The New York Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.nytimes.com/2026/12/07/technology/nvidia-chips-wall-street-china-southeast-asia.html",
+    "tags": [
+      "sustentabilidade"
+    ],
+    "meta": {
+      "imagem": "https://static01.nyt.com/images/2026/12/04/multimedia/2026-11-17-se-asia-data-center-index/2026-11-17-se-asia-data-center-index-mediumSquareAt3X-v9.png"
+    },
+    "createdAt": "2026-12-07T17:21:25.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:apple-could-build-store-agents",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Apple could build an App Store for AI agents",
+    "content": "Alerta de bolha no Radar de hoje: We know Apple is racing to turn Siri into a fully agentic AI chatbot and is working to integrate it with third-party services. There had been speculation that those third-party extensions could get their own section of the App Store. But the latest from Bloomberg's Mark Gurman suggests the company might go further, essentially bundling […]\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Verge. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+    "tags": [],
+    "meta": {
+      "imagem": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/07/Siri-AI-Being-invoked-3.jpg?quality=90&strip=all&crop=0,0,100,100"
+    },
+    "createdAt": "2026-12-07T17:21:24.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:meta-muse-chatgpt-como-funcionam-trabalham-voce",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Meta Muse e ChatGPT Dot: como funcionam as IAs que trabalham por você",
+    "content": "Direto do Vale do Silício no Radar de hoje: Meta Muse e ChatGPT Dot: como funcionam as IAs que 'trabalham' por você Divulgação/Reprodução/OpenAI e Meta A Meta lançou o Muse no Brasil na quinta-feira (3), um dia depois de a OpenAI liberar o Dot para assinantes do ChatGPT Plus. Os dois são agentes de inteligência artificial (IA). 🤖 Num chat de IA, dá para perguntar quanto custa um produto. A um agente, você pode pedir que acompanhe o preço e\n\nProvocação: Agentes assim já dariam conta de um processo real nosso? Qual você entregaria primeiro, e com que limites?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: g1 Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://g1.globo.com/tecnologia/noticia/2026/12/07/meta-muse-e-chatgpt-dot-como-funcionam-as-ias-que-trabalham-por-voce.ghtml",
+    "tags": [
+      "agentes"
+    ],
+    "meta": {
+      "imagem": "https://s2-g1.glbimg.com/ar0xorlVUwDvGL5DPfblbWWhc74=/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2026/k/h/zrqQpNTUKx1xh9K5Vpdg/fotojet-30-.jpg"
+    },
+    "createdAt": "2026-12-07T17:21:23.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:autonomous-selfdriving-vehicle-news-motional-uber-waymo-ponyai",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Autonomous & Self-Driving Vehicle News: Motional, Uber, Waymo, Pony.ai, Ford, Latitude AI, PlusAI, T2, TIER IV, NVIDIA, whereable.ai & Milliman | auto connected car news - AUTO Connected Car News",
+    "content": "Tecnologia emergente no Radar de hoje: Autonomous & Self-Driving Vehicle News: Motional, Uber, Waymo, Pony.ai, Ford, Latitude AI, PlusAI, T2, TIER IV, NVIDIA, whereable.ai & Milliman | auto connected car news AUTO Connected Car News\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Carros autônomos (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOdDYyQUFybV9JY2FxVFhUQUZIRzVwaENGWG1QZGlJYklYaVk0bThMZjFpcWt3Rl9RcUYzd0VWX1l5czVZT3JOeGZqMk9xdzViczgtTVhEZVIzMGs5aXRGVWljQnEyU0FGYTkxaUZtdzdGWmxWUGVJd18wLXRPMUp1eDJ2MnNLbGI5OGE0SXRBTmkxUDVXMFU3cDRuN0J6YVZzTEZMSGFRZWNNR20zNmxqSENycDZqU1pCVTk4eHFfOXBOQnJGNkhXblltTjFoYi12WkhUTTVwYVltY3hmS3J0VzFWYkFFWkY0WWtTWTZUSlR6MW9tbFBRZGZ1LTAwS1U?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-07T17:21:22.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:least-companies-routed-million-nvidia-gpus-russia-despite",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "At least 300 companies routed $108 million in Nvidia GPUs to Russia despite sanctions — chips later found in AI drones and cruise missiles, Jetson chips discovered in wreckage - Tom's Hardware",
+    "content": "Tecnologia emergente no Radar de hoje: At least 300 companies routed $108 million in Nvidia GPUs to Russia despite sanctions — chips later found in AI drones and cruise missiles, Jetson chips discovered in wreckage Tom's Hardware\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Chips e semicondutores (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMixwJBVV95cUxNNGp4WTNLZHg3SjZxS010ZXphOFphYVdYQVY4ZTR2MUFkRHMzdDZLdV9BVFdORUlIWlRydEJxeVpaaEZOQm5NTHdUbHI4MjZ0QVREVXFGTURPWXpxZ0R0SkVZejNvS1VicHdWTExsOThuLWZUSm1vOVFHRGRQb1VSWjhxdnl1ZW15aVVZTkFRZ3poQVAxc3p3X0ZjVWFXNmE5V1dYU1hWWDR0eTFIMVZGLVZiaTJwY3pCSDZGbzVudC1HQjBWdmp1WVY2R1RTaklWV082NzZ4cFJuUlgydHMyaHlxVnlzRnl1WEpzOWJIM0szX1hEdDRILWpVbi12VmtObWJ1dVh0VS13TmJtSU1TbEtEVk1EZ1dEbUJmcHNXc1V5RjZrZUE0OVd0NWN3RjNLTkpHQXhrdkxuczM1ZmMwcGNQMmJ4Szg?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-07T17:21:21.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:file-photo-waymo-autonomous-vehicle-parked-during-road",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "FILE PHOTO: Waymo autonomous vehicle parked during on the road trialling using safety drivers, ahead of an anticipated rollout of the robotaxi service later in the year, in London - The Lufkin Daily N",
+    "content": "Impacto na sociedade no Radar de hoje: FILE PHOTO: Waymo autonomous vehicle parked during on the road trialling using safety drivers, ahead of an anticipated rollout of the robotaxi service later in the year, in London The Lufkin Daily News\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Carros autônomos (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMiogJBVV95cUxQVzJMcXBmWmV2eE5tdjd6Y1EyTElMU2R3NmRadnpoMy11anRDRk5yZlZDQzBwcE5WRng0d3ctb2RvZ3hmOUtMUWtSdFRFRkROMUh2Mmxid1l1TzZZSVoyYkFhNWs2WjZRaUp3UmJYWXU4RVhuNXpZOUF5OTJfaWhQZDdwaGVkdjlUY2toM2FwVlRqVkZzdzE1eHE3UGhhcGozNFhncjNqSjRRXzJ4Z2F2QTJhYmY2YUtHT29ZTVdTZjBzQjA0SE9tdmVVdnFKTkM4eFJzQTZNeGhObEE2M3B2NVgyOWtIa002dDN3eHBJNnFsWHlfd0xVcWJQbDRnMnBudktBN0dpd2N6c01DYUZfTFFqdXVfNWFVWTEyTEx5b0d3QQ?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-07T17:21:20.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:nvidia-missed-filing-deadline-next-falls-decides-rates",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nvidia missed its filing deadline. Its next one falls on the day the Fed decides rates.",
+    "content": "Movimento de mercado no Radar de hoje: Plus, what Wednesday’s Fed decision could tell us about interest rates in 2027, what a 23-hour trading day means for investors, and how to process Tesla and SpaceX’s suddenly shelved M&A talks.\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: MarketWatch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.marketwatch.com/story/nvidia-missed-its-filing-deadline-its-next-one-falls-on-the-day-the-fed-decides-rates-81ecf8ab?mod=mw_rss_topstories",
+    "tags": [],
+    "meta": {
+      "imagem": "https://images.mktw.net/im-54768770"
+    },
+    "createdAt": "2026-12-07T17:21:19.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:video-startup-higgsfield-nears-billion-valuation",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "AI Video Startup Higgsfield Nears $15 Billion Valuation",
+    "content": "Movimento de mercado no Radar de hoje: Higgsfield Inc. is preparing to close new funding that would value the artificial intelligence video startup at about $15 billion, according to people familiar with the matter, almost tripling its valuation in four months.\n\nProvocação: Esse dinheiro está apostando no lugar certo? Que sinal isso dá sobre para onde o setor está indo?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/articles/2026-12-07/ai-video-startup-higgsfield-nears-15-billion-valuation",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/i..JOpvOVvA4/v0/1200x800.jpg"
+    },
+    "createdAt": "2026-12-07T17:21:18.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:hsbc-kettner-sees-yearend-rally-after-idiosyncratic-selloff",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "HSBC’s Kettner Sees Year-End Rally After ‘Idiosyncratic’ Selloff",
+    "content": "Alerta de bolha no Radar de hoje: Max Kettner, chief multi-asset strategist at HSBC, makes the case for “a pretty nice year-end rally and a pretty nice start to 2027\" even as the crisis surrounding Nvidia weighs on the AI trade. “When you look at things like the equal-weight S&P, if you look at breadth measures, they’ve been pretty fine,” Kettner tells Bloomberg Television. (Source: Bloomberg)\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/hsbc-sees-year-end-rally-after-idiosyncratic-selloff-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/i4SNb7LpZteI/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-07T17:21:17.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:america-latina-virou-destino-grandes-data-centers",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Por que a América Latina virou destino de grandes data centers?",
+    "content": "Impacto na sociedade no Radar de hoje: Com energia renovável e cabos submarinos, Brasil e vizinhos atraem bilhões em data centers, mas projetos levantam debates sobre água e impactos O post Por que a América Latina virou destino de grandes data centers? apareceu primeiro em Olhar Digital .\n\nProvocação: A conta de energia e de infraestrutura fecha? Que implicação isso traz para redes e data centers por aqui?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Olhar Digital. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://olhardigital.com.br/2026/12/07/inteligencia-artificial/por-que-a-america-latina-virou-destino-de-grandes-data-centers/",
+    "tags": [
+      "sustentabilidade"
+    ],
+    "meta": {
+      "imagem": "https://olhardigital.com.br/wp-content/uploads/2025/12/Assistente-de-IA-ByteDance-1024x576.jpg"
+    },
+    "createdAt": "2026-12-07T17:21:16.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:secret-longevity-project-bhutan-fell-apart",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "How a Secret Longevity Project in Bhutan Fell Apart",
+    "content": "Impacto na sociedade no Radar de hoje: The Gelephu Frontier was supposed to be a place where startups could enjoy loose regulations and low taxes to test anti-aging treatments, but it never got off the ground.\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Wired. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.wired.com/story/bhutan-secret-longevity-project-fell-apart/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://media.wired.com/photos/6b12d2e516e27269a0832e62/master/pass/112726-Bhutan%20Bitcoin%20City.jpg"
+    },
+    "createdAt": "2026-12-07T17:21:15.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:ativos-etfs-bitcoin-despencam-semana-meio-temores-sobre",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Ativos de ETFs de Bitcoin despencam 21% em uma semana em meio a temores sobre computação quântica e IA - TradingView",
+    "content": "Alerta de bolha no Radar de hoje: Ativos de ETFs de Bitcoin despencam 21% em uma semana em meio a temores sobre computação quântica e IA TradingView\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Computação quântica (PT) (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5iazItZllRTzVfaXVZMHk5WDJDOE1kc1k2VkozVHpoYUVjTGprQmg4aXZwc1dLUjU5V1RuY3pDU3FDclFPdHRmQ2JuUktaZXhfR2dOSzV0Yk1fZmRDSzJ5T0tMbE5jclh5Y1hhdlBuaw?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-07T17:21:14.328Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:teslaspacex-merger-dead-william-blair",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla-SpaceX Merger May Not Be Dead Yet: William Blair",
+    "content": "Tecnologia emergente no Radar de hoje: William Blair analyst Louie DiPalma says China-related regulatory concerns may have helped derail merger talks between Tesla and SpaceX, but negotiations could resume as scrutiny eases and Tesla's valuation falls. He explains why the companies can continue collaborating on AI, chips and robotics without formally combining. He joins Ed Ludlow on \"Bloomberg Tech.\" (Source: Bloomberg)\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/tesla-spacex-merger-may-not-be-dead-yet-william-blair-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/iyB9eSRFuwi0/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-08T03:59:32.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:nvidia-microsoft-openai-team-connect-agents",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
+    "content": "Direto do Vale do Silício no Radar de hoje: OpenAI, Nvidia, Microsoft, and Notion are backing a new initiative that aims to connect AI agents across platforms, as reported earlier by Bloomberg. In an announcement on Monday, the companies commit to adopting new and existing \"Interoperable Context\" standards that will allow them to share skills, plugins, and instructions between different AI agents: Moving forward, […]\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Verge. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+    "tags": [],
+    "meta": {
+      "imagem": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/11/STK414_AI_CVIRGINIA_2_C.jpg?quality=90&strip=all&crop=0,0,100,100"
+    },
+    "createdAt": "2026-12-08T03:59:31.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:elon-musk-tesla-spacex-merger-talks",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Elon Musk’s Tesla and SpaceX end merger talks",
+    "content": "Movimento de mercado no Radar de hoje: Carmaker reveals valuation was a sticking point as it says tech companies were ‘unable to reach agreement’ The billionaire Elon Musk’s Tesla and SpaceX ventures have abruptly abandoned talks about a mooted mega merger that would have created one of the world’s biggest companies. In a filing to the US stock exchange on Monday, Tesla said both companies had been “unable to reach agreement” on the te\n\nProvocação: Esse dinheiro está apostando no lugar certo? Que sinal isso dá sobre para onde o setor está indo?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Guardian. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theguardian.com/technology/2026/dec/07/elon-musk-tesla-spacex-end-merger-talks",
+    "tags": [],
+    "meta": {
+      "imagem": "https://i.guim.co.uk/img/media/5ab2cb0916af2221f2996062a3e1b0ff434e3958/917_0_4583_3667/master/4583.jpg?width=140&quality=85&auto=format&fit=max&s=3f159849b7bbe357d76f85f5eb830df0"
+    },
+    "createdAt": "2026-12-08T03:59:30.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:teslaspacex-merger-collapses-nvidia-crisis-deepens",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla-SpaceX Merger Collapses, Nvidia Crisis Deepens",
+    "content": "Direto do Vale do Silício no Radar de hoje: Bloomberg's Ed Ludlow breaks down the factors that led to the collapse of merger talks between SpaceX and Tesla. Plus, Nvidia's crisis deepens as CEO Jensen Huang is set to face more questions on Capitol Hill this week, while the chipmaker races to address concerns over its financial controls. And, Anthropic CEO Dario Amodei says the US shouldn't pause AI development unless China does too. (Source\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/bloomberg-tech-12-07-2026-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/ixBfN3UP3LxU/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-08T03:59:29.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tesla-spacex-encerram-negociacoes-sobre-fusao-apos-impasse",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla e SpaceX encerram negociações sobre fusão após impasse; ação TSLA cai 10%",
+    "content": "Tecnologia emergente no Radar de hoje: Elon Musk, CEO da SpaceX e Tesla e proprietário da X, na conferência global Milken Conference 2024 no The Beverly Hilton em Beverly Hills, Califórnia, EUA 06/05/2024 REUTERS/David Swanson \" data-large-file=\"https://www.infomoney.com.br/wp-content/uploads/2024/11/2024-11-04T174610Z_1_LYNXMPEKA30KF_RTROPTP_4_USA-ELECTION-MUSK-HEARING.jpg?fit=1280%2C853&quality=70&strip=all\" />O anúncio ocorre em mei\n\nProvocação: Isso é sinal de algo grande ou ainda é cedo demais? Em quanto tempo você vê essa tecnologia chegando ao nosso dia a dia?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: InfoMoney. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.infomoney.com.br/mercados/tesla-e-spacex-encerram-negociacoes-sobre-fusao-apos-impasse-acao-tsla-cai-forte/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://www.infomoney.com.br/wp-content/uploads/2024/11/2024-11-04T174610Z_1_LYNXMPEKA30KF_RTROPTP_4_USA-ELECTION-MUSK-HEARING.jpg?fit=300%2C200&quality=70&strip=all"
+    },
+    "createdAt": "2026-12-08T03:59:28.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:spacextesla-merger-never-made-sense",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "The SpaceX-Tesla Merger Never Made Sense",
+    "content": "Tecnologia emergente no Radar de hoje: The surprising termination of merger talks between SpaceX and Tesla is a big problem for the latter. Because belief — in Elon Musk and his ambitions spanning robotaxis to humanoid robots — is its business model, Bloomberg Opinion columnist Liam Denning says. (Source: Bloomberg)\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/opinion-the-spacex-tesla-merger-never-made-sense-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/iYAGGyrMhhBU/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-08T03:59:27.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tesla-spacex-merger-talks-companies-disgree-valuation",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla and SpaceX End Merger Talks as Companies Disgree on Valuation",
+    "content": "Movimento de mercado no Radar de hoje: The deal would have consolidated Elon Musk’s business empire, but the companies could not agree on terms, according to filings.\n\nProvocação: Esse dinheiro está apostando no lugar certo? Que sinal isso dá sobre para onde o setor está indo?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The New York Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.nytimes.com/2026/12/07/business/tesla-spacex-merger-talks-musk.html",
+    "tags": [],
+    "meta": {
+      "imagem": "https://static01.nyt.com/images/2026/12/07/multimedia/07biz-tesla-spacex-sub-kwcq/07biz-tesla-spacex-sub-kwcq-mediumSquareAt3X.jpg"
+    },
+    "createdAt": "2026-12-08T03:59:26.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:wall-street-fecha-queda-conforme-aumentam-preocupacoes-crescimento",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Wall Street fecha em queda conforme aumentam preocupações com crescimento da IA",
+    "content": "Movimento de mercado no Radar de hoje: (Foto: bfishadow/Wikimedia Commons) \" data-large-file=\"https://www.infomoney.com.br/wp-content/uploads/2026/06/NASDAQ_stock_market_display.jpg?fit=1280%2C853&quality=70&strip=all\" />As ações da gigante de veículos elétricos caíam 11,2% depois que a empresa e a SpaceX falharam em chegar a um acordo sobre os termos The post Wall Street fecha em queda conforme aumentam preocupações com crescimento da\n\nProvocação: Isso muda o jogo ou é mais um anúncio? Onde você colocaria essa capacidade num experimento nosso amanhã?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: InfoMoney. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.infomoney.com.br/mercados/nasdaq-e-sp-500-recuam-com-preocupacoes-sobre-crescimento-da-ia/",
+    "tags": [
+      "ia-generativa"
+    ],
+    "meta": {
+      "imagem": "https://www.infomoney.com.br/wp-content/uploads/2026/06/NASDAQ_stock_market_display.jpg?fit=300%2C200&quality=70&strip=all"
+    },
+    "createdAt": "2026-12-08T03:59:25.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:nvidia-secret-deal-with-beijing-regulators-helped-chinese",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nvidia’s secret deal with Beijing regulators helped Chinese AI labs catch up",
+    "content": "Impacto na sociedade no Radar de hoje: DeepSeek said it used technology subject to a secret deal between Nvidia and the Chinese government to train a frontier LLM in 2024.\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: TechCrunch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://techcrunch.com/2026/12/07/nvidias-secret-deal-with-beijing-regulators-helped-chinese-ai-labs-catch-up/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://techcrunch.com/wp-content/uploads/2025/01/GettyImages-2192215566.jpg?resize=1200,800"
+    },
+    "createdAt": "2026-12-08T03:59:24.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:colorado-lawmakers-push-safety-rules-waymo-robotaxis-driverless",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Colorado lawmakers push for new safety rules for Waymo robotaxis, driverless cars - Sentinel Colorado",
+    "content": "Impacto na sociedade no Radar de hoje: Colorado lawmakers push for new safety rules for Waymo robotaxis, driverless cars Sentinel Colorado\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Carros autônomos (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQLThRTDJZTzFNYndkM3RLeFF3akNmbHc0Q25kX0g0Q0FrTG1IY3Azd2gyeUt0ekJ0RzlIYXRmZXhRYTI1dGRTVWR3NEY2SHFrR1JNZWZJdzFYWUg0QzhSRkJIM1o0SGI4czhLQm9sVk5RektmcHpYSXJld1g5Z1o3QkNZczhjRzBpTVVsWXlBa0kwVm9lLVNLR2RPRDNQVjRtZnhXcVpfZjVZYXhjTkw4YS1aeHEwMjA?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T03:59:23.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tesla-nvidia-plunge-tech-stocks-wobble",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla and Nvidia Plunge as U.S. Tech Stocks Wobble - 조선일보",
+    "content": "Alerta de bolha no Radar de hoje: Tesla and Nvidia Plunge as U.S. Tech Stocks Wobble 조선일보\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Google Notícias: bolha de IA. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNcjVKZkdRZVg0VFRuZHlQWENaMGZTckh4MlctUTZyaXBZckJyZXZGUHV0WGVWZTlQaWNPdjJhWmNoa3VyamdQamQxMmN4Um9KUEFFdkhzNGJnX0VUVEVUNEVlU3NGS0x2WjR1RHpORjNyQnItbnVST2RaTzRYLURTMXhNN0lJWVZnSFFWeXl3?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T03:59:22.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:ethereum-price-forecast-bitmine-buys-despite-quantum-computingdriven",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Ethereum Price Forecast: BitMine buys despite quantum computing-driven sell-off - FXStreet",
+    "content": "Alerta de bolha no Radar de hoje: Ethereum Price Forecast: BitMine buys despite quantum computing-driven sell-off FXStreet\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Computação quântica (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNZzM2c0FMVjUzcUoyNVNzS2NzN3JtVXNESjAzMlc0Mi1HOWR6YVhwekoxNkNVX3JjVGFEUXBYVWhDWU9XMWFLMTFQakgyZS1rV2N0dEp1QkZwYXk1dThJVnVuVG5yWDcydV9UeklpQnVibEp5a1JrZHR4ODUzeXkzVmRwSHN0RFlNMVlwWGdvYTdDdlRIZi10RnQ1SldWVzVRUUFCTUxaVFpXOGI1ZVg1cy1wRUtRc1FVY3lTUm5tcDVmZHE3Qjk4bTQ2S2pYbnhUOTBZSQ?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T03:59:21.868Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:york-times-sues-elon-musk-company-copyright-infringement",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "New York Times sues Elon Musk’s AI company for copyright infringement",
+    "content": "Impacto na sociedade no Radar de hoje: Lawsuit against SpaceXSI seeks billions in damages and claims Grok chatbot ‘recites Times content verbatim’ The New York Times has sued Elon Musk’s ⁠artificial intelligence company, claiming it misused millions ⁠of the ​news organisation’s articles without permission to train its Grok chatbot. The lawsuit filed in San Francisco’s federal court on Monday requests billions of dollars in damages, cla\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Guardian. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theguardian.com/science/2026/dec/08/new-york-times-sues-elon-musks-ai-company-for-copyright-infringement",
+    "tags": [],
+    "meta": {
+      "imagem": "https://i.guim.co.uk/img/media/e836b3c9d9a0ed03c33364b86e05b0fe9c173305/337_0_3423_2739/master/3423.jpg?width=140&quality=85&auto=format&fit=max&s=d919f3b69f16f534074bde87529dc821"
+    },
+    "createdAt": "2026-12-08T12:04:44.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:york-times-sues-spacex-over-alleged-grok-copyright",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "New York Times sues SpaceX over alleged Grok copyright breaches",
+    "content": "Direto do Vale do Silício no Radar de hoje: Lawsuit targeting Elon Musk’s company follows similar filing brought by publisher against OpenAI and Microsoft\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Financial Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.ft.com/content/c31f2ba0-5393-438f-9da2-4ce188b22548?syn-25a6b1a6=1",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T12:04:43.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:microsoft-nvidia-openai-interoperable-agents-magazine",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Microsoft, NVIDIA & OpenAI: Interoperable AI Agents - AI Magazine",
+    "content": "Direto do Vale do Silício no Radar de hoje: Microsoft, NVIDIA & OpenAI: Interoperable AI Agents AI Magazine\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico IA generativa e agentes (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOMFVMNjdzQTdPUE0xYndoeG1FUWQ4b1pFaUZ3LVhjWEdRWVFjalRzX1dTWmxzQ0VGdWs1ZkdsMG1paWE4ekdBaU9Pb2tSY2UwcU9PWXhnZXplaFJSUnNwRlJ4QWlDTURLYmdpVndHZ3dJY0VnSFBCeU9aYnhLaTdOV285NDFLT0VUUXItOG44QlREMUtBdEZCX2JTRVplbk40Wm5OUDZiZHBDdw?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T12:04:42.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:china-targets-lead-with-humanoid-robot-export-controls",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "China Targets US AI Lead With New Humanoid Robot Export Controls",
+    "content": "Tecnologia emergente no Radar de hoje: As the US tightens exports on its best chips, China is pulling the curtain on its best robotics\n\nProvocação: Onde isso entraria primeiro em campo: rede, loja ou logística? Você confiaria nessa autonomia sem alguém supervisionando?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/newsletters/2026-12-08/china-targets-us-ai-lead-with-new-humanoid-robot-export-controls",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/irFKc.KO6jcc/v0/1200x800.jpg"
+    },
+    "createdAt": "2026-12-08T12:04:41.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:inco-wants-speed-inference-using-guessed-agents",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Inco AI wants to speed up AI inference using, you guessed it, AI agents",
+    "content": "Tecnologia emergente no Radar de hoje: Inco, a six-month-old startup that just raised $45 million, uses AI agents to make other AI run faster and cheaper, but because the chips it needs are expensive and its research is free for anyone to use, it's betting that its hard-earned engineering know-how will keep it ahead.\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: TechCrunch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://techcrunch.com/2026/12/08/inco-ai-wants-to-speed-up-ai-inference-using-you-guessed-it-ai-agents/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://techcrunch.com/wp-content/uploads/2026/12/inco-ai.jpg?resize=1200,800"
+    },
+    "createdAt": "2026-12-08T12:04:40.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:china-exploited-loophole-gain-access-nvidia-chips-american",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "How China Exploited a Loophole to Gain Access to Nvidia Chips and American Money",
+    "content": "Movimento de mercado no Radar de hoje: Dozens of data center projects in Southeast Asia have deep ties to China, including many backed by billions in American investment, a Times analysis found.\n\nProvocação: A conta de energia e de infraestrutura fecha? Que implicação isso traz para redes e data centers por aqui?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The New York Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.nytimes.com/2026/12/07/technology/nvidia-chips-wall-street-china-southeast-asia.html",
+    "tags": [
+      "sustentabilidade"
+    ],
+    "meta": {
+      "imagem": "https://static01.nyt.com/images/2026/12/04/multimedia/2026-11-17-se-asia-data-center-index/2026-11-17-se-asia-data-center-index-mediumSquareAt3X-v9.png"
+    },
+    "createdAt": "2026-12-08T12:04:39.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tech-stocks-edge-higher-after-nvidia-sparks-selloff",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "US tech stocks set to edge higher after Nvidia sparks sell-off",
+    "content": "Alerta de bolha no Radar de hoje: Futures point to a modest rebound on Wall Street following latest bout of volatility for AI trade\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Financial Times. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.ft.com/content/50dc4c18-37f0-4edd-8f92-aa1c8bceb2be?syn-25a6b1a6=1",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T12:04:38.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:data-centers-inteligencia-artificial-espaco-melhor-para-planeta",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Data centers de inteligência artificial no espaço: melhor para o planeta ou um experimento arriscado?",
+    "content": "Tecnologia emergente no Radar de hoje: A decisão dos reguladores dos EUA de permitir que a SpaceX prossiga com seus planos de implantar até um milhão de satélites gerou críticas de especialistas.\n\nProvocação: A conta de energia e de infraestrutura fecha? Que implicação isso traz para redes e data centers por aqui?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: BBC News Brasil. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bbc.com/portuguese/articles/cq1k9lx22wd7o?at_medium=RSS&at_campaign=rss",
+    "tags": [
+      "sustentabilidade"
+    ],
+    "meta": {
+      "imagem": "https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/10c1/live/aae019f0-ee6f-11f1-a094-5fdc692f3e33.png"
+    },
+    "createdAt": "2026-12-08T12:04:37.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:exanthropic-researcher-wants-broken-safety-testing",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "An Ex-Anthropic Researcher Wants to Fix AI’s Broken Safety Testing",
+    "content": "Impacto na sociedade no Radar de hoje: Denis Shilov thinks frontier labs are engaging in “safety theater” rather than proper security testing. So he built an alternative.\n\nProvocação: Quem fica exposto se isso der errado? Que salvaguardas a gente precisaria antes de adotar algo parecido com nossos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Wired. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.wired.com/story/an-ex-anthropic-researcher-wants-to-fix-ais-broken-safety-testing/",
+    "tags": [
+      "ciberseguranca"
+    ],
+    "meta": {
+      "imagem": "https://media.wired.com/photos/6b1742fd2656b6b1127a702a/master/pass/Ex-Anthropic-Safety-Researcher-AI-Startup-Business.jpg"
+    },
+    "createdAt": "2026-12-08T12:04:36.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:york-times-processa-spacex-elon-musk-copiar-artigos",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "New York Times processa SpaceX, de Elon Musk, por copiar artigos para treinar IA",
+    "content": "Impacto na sociedade no Radar de hoje: New York Times e Elon Musk Jornal Nacional/Reprodução e Gonzalo Fuentes/Reuters O The New York Times NYT.N processou a SpaceXSI SPCX.O em um tribunal federal de São Francisco na segunda-feira, alegando que a empresa de Elon Musk usou indevidamente milhões de artigos da organização de notícias sem permissão para treinar seu chatbot com inteligência artificial, o Grok. O processo judicial pedia bilh\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: g1 Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://g1.globo.com/tecnologia/noticia/2026/12/08/new-york-times-processa-spacex-de-elon-musk-por-copiar-artigos-para-treinar-ia.ghtml",
+    "tags": [],
+    "meta": {
+      "imagem": "https://s2-g1.glbimg.com/Y5X2CZ-gjtmzR9d-jyPO1oEKxuw=/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2026/r/W/QrP7EnQYO7UqbMcLAokA/design-sem-nome-42-.png"
+    },
+    "createdAt": "2026-12-08T12:04:35.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:crypto-survive-quantum-computing-threat",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Can Crypto Survive the AI and Quantum Computing Threat?",
+    "content": "Alerta de bolha no Radar de hoje: Bitcoin traders remain on edge following a bruising selloff amid concerns over AI and quantum computing threats to encryption. OKX's Gracie Lin remains optimistic about Bitcoin's medium-term outlook, while QuSecure CEO Rebecca Krauthamer warns that AI-driven security threats are accelerating. (Source: Bloomberg)\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-08/can-crypto-survive-the-ai-and-quantum-computing-threat-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/iX2NrPKlQYE0/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-08T12:04:34.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tech-stocks-slide-selloff-deepens",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tech Stocks Slide as AI Selloff Deepens",
+    "content": "Alerta de bolha no Radar de hoje: The Close brings you the latest news and analysis leading up to the final minutes and seconds before and after the closing bell on Wall Street. Today's guests are Allspring Global Investments CEO Kate Burke, Goldman Sachs Research US Leisure Analyst Lizzie Dove, Open Machine CEO Allie Miller, Janus Henderson Portfolio Manager Jeremiah Buckley, Telsey Advisory Group CEO & Chief Research Officer Dan\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/videos/2026-12-07/the-close-12-7-2026-video",
+    "tags": [],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/in3BjEGbsvnk/v3/500x-1.webp"
+    },
+    "createdAt": "2026-12-08T12:04:33.816Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:nvidia-openai-microsoft-unem-para-conectar-agentes",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nvidia, OpenAI e Microsoft se unem para conectar uso de agentes de IA",
+    "content": "Direto do Vale do Silício no Radar de hoje: Quatro empresas ligadas com inteligência artificial (IA) confirmaram nesta segunda-feira (7) um acordo de cooperação envolvendo agentes de IA . A aliança envolve o desenvolvimento de protocolos em comum para uso dessa tecnologia. As companhias em questão são a OpenAI, a Microsoft, a Nvidia e a Notion . Elas se comprometeram em trabalhar para o estabelecimento de parâmetros iguais que permitam o us\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: TecMundo. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.estadao.com.br/tecmundo/inteligencia-artificial/nvidia-openai-e-microsoft-se-unem-para-conectar-uso-de-agentes-de-ia/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://www.estadao.com.br/resizer/v2/UZ3OODB7DBNSLGRHX7D253Y3D4.jpg?quality=80&auth=2d04281a061d7e31e223e9f13f0d9bc6e267b87c407919530a63365fa6e1a8af&width=1150"
+    },
+    "createdAt": "2026-12-08T18:41:03.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:microsoft-calls-urgent-safety-laws-says-slipping-beyond",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’",
+    "content": "Direto do Vale do Silício no Radar de hoje: Tech company wants US Congress to pass sweeping laws by July 2027, saying ‘bold action’ needed to protect public AI is “veering off course” and “slipping beyond our control”, Microsoft has said, as it called on the US Congress to quickly pass sweeping AI safety laws by July 2027. The $3.4tn US tech company, which is one of the biggest investors in OpenAI and Anthropic and operates vast datacentres\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Guardian. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theguardian.com/technology/2026/dec/08/microsoft-calls-for-ai-safety-laws-brad-smith",
+    "tags": [],
+    "meta": {
+      "imagem": "https://i.guim.co.uk/img/media/c94fa44966e7db829dc41551410401e1b974ce76/758_0_5713_4570/master/5713.jpg?width=140&quality=85&auto=format&fit=max&s=8b8b68498f9195fcb14fb72a40290b15"
+    },
+    "createdAt": "2026-12-08T18:41:02.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:canva-unveils-agent-defend-business-from-openai",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Canva Unveils New AI Agent in Bid to Defend Business From OpenAI",
+    "content": "Direto do Vale do Silício no Radar de hoje: Canva Inc. launched a new AI agent it says is cheaper and more efficient to run than previous tools, part of an effort by the Australian software company to overhaul its business and stave off artificial intelligence from Anthropic PBC and OpenAI.\n\nProvocação: Agentes assim já dariam conta de um processo real nosso? Qual você entregaria primeiro, e com que limites?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Bloomberg Tecnologia. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.bloomberg.com/news/articles/2026-12-08/canva-unveils-new-ai-agent-in-bid-to-defend-business-from-openai",
+    "tags": [
+      "agentes"
+    ],
+    "meta": {
+      "imagem": "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/ilX4JlsUeKhY/v1/1200x800.jpg"
+    },
+    "createdAt": "2026-12-08T18:41:01.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:agentes-devem-ampliar-demanda-infraestrutura-preve-dell",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Agentes de IA devem ampliar demanda por infraestrutura, prevê Dell",
+    "content": "Tecnologia emergente no Radar de hoje: A implantação de agentes deve se tornar o principal motor da demanda por infraestrutura de inteligência artificial em 2027, segundo previsão da Dell Technologies. A empresa espera que a expansão desses sistemas aumente a procura por GPUs, CPUs, armazenamento e redes. Por outro lado, também alerta que valor produzido por cada tarefa deve compensar o custo com uso de agentes\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Teletime. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://teletime.com.br/08/12/2026/agentes-ia-demanda-dell/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://teletime.com.br/wp-content/uploads/2026/12/IA-ai--534x462.webp"
+    },
+    "createdAt": "2026-12-08T18:41:00.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:charges-chinese-executive-working-megaspeed-behalf-diverting-nvidia",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "DOJ charges Chinese executive working on Megaspeed’s behalf of diverting Nvidia chips, with two others also accused",
+    "content": "Movimento de mercado no Radar de hoje: The move comes as Silicon Valley, Wall Street and Washington, D.C., have been fixated for weeks on who may have violated U.S. export-control rules to provide China with access to restricted Nvidia chips.\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: MarketWatch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.marketwatch.com/story/doj-charges-chinese-executive-working-on-megaspeeds-behalf-of-diverting-nvidia-chips-with-two-others-also-accused-1608f700?mod=mw_rss_topstories",
+    "tags": [],
+    "meta": {
+      "imagem": "https://images.mktw.net/im-82187961"
+    },
+    "createdAt": "2026-12-08T18:40:59.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:esta-processando-spacex",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Por que o NYT está processando a SpaceX?",
+    "content": "Tecnologia emergente no Radar de hoje: Prédio do The New York Times em Nova York | Crédito: Matthew Nichols1 / Shutterstock.com No centro do embate está o uso de reportagens protegidas por direitos autorais para treinar modelos ou alimentar respostas com IA O post Por que o NYT está processando a SpaceX? apareceu primeiro em Startups .\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Startups.com.br. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://startups.com.br/negocios/por-que-o-nyt-esta-processando-a-spacex/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://uploads.startups.com.br/2026/12/NYT.jpg"
+    },
+    "createdAt": "2026-12-08T18:40:58.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:seguranca-agentes-openai-agente-gerou-outubro-control-room",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Segurança de agentes de IA na OpenAI: o que o agente gerou em outubro e o que o Control Room faz - NeoTeo",
+    "content": "Impacto na sociedade no Radar de hoje: Segurança de agentes de IA na OpenAI: o que o agente gerou em outubro e o que o Control Room faz NeoTeo\n\nProvocação: Quem fica exposto se isso der errado? Que salvaguardas a gente precisaria antes de adotar algo parecido com nossos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico IA generativa e agentes (PT) (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQc1R2ODg5TDB2NFlUNnV5SW8yUElhZkNscU5RUHBvaXpQNWEtMmRobVZkcW5tWlBZcVJGS3RtbzdvUjEwOEZSRVoyZjdHUC1YQ0FKME9FRVUzMk56S0dmeVY3S2ZxeS1aOUlxVU9sQ1pvRGJINlVEdG1iWks0bHMxdjFhY3lraThFYW9CZTAxU3dueThmQVc3UmhiTlUwMGFZajRjWkpNSlBmWTZNekdIcVFCa0pwejNuX3FDckdB?oc=5",
+    "tags": [
+      "ciberseguranca"
+    ],
+    "meta": {},
+    "createdAt": "2026-12-08T18:40:57.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:retail-investors-still-fear-bubble-despite-steep-selloff",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Retail investors still fear an ‘AI bubble’ despite steep sell-off - Investment Week",
+    "content": "Alerta de bolha no Radar de hoje: Retail investors still fear an ‘AI bubble’ despite steep sell-off Investment Week\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Google Notícias: bolha de IA. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNRk11dExsQVdJTkJJdF9ZU2swLXhTRjdPRlpuUy1ENU5kTHJ1S1J4RFAtdjZHVFVTckVkRnpaNDEzQkVXNEdTSmNaS1hWOWRYY0I0eUo5VV8wOWhRV3ZRVEhBX2F6bUV3bWt5Wm1PWFhUWWVyM25ORGFtalRlNzk3THdfTmdpOU1PclpiczFNYXB5aDN4T1JqZndLdHk?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T18:40:56.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:waymo-robotaxi-involved-hitandrun-crash-interstate-fox40",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Waymo robotaxi involved in hit-and-run crash on Interstate 80 - FOX40",
+    "content": "Alerta de bolha no Radar de hoje: Waymo robotaxi involved in hit-and-run crash on Interstate 80 FOX40\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Carros autônomos (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxPbHpHM0NkR2JScWJnSlRfS0lBU2lPYXNpRk9LdXZ1SjV1VWg0dEtnQUNlSjFMYXQ0NDgzWEFzUTZ1TlRnZ0w4a1V5UjJiM01YbHdsdGxCNE84ZUZ6RE10UjBTRVpxMFRJSDlqOWU1QVJWN29ZdFo4OGVxWW9aZy1GNlQyejQ4SFNLQjltT1h0UUxnNFJlQUNqaHM4REw5QdIBowFBVV95cUxPZGo5d2tEMDVpOEdsMkp0OUZoZ2JaNkM4VVVveU1sd2lkUWYyTXljclZwNXF6ZFlIX0JpYTJodHo5Smo2dTU1aU5IZ1FfckdTN25PQkxJV0FDQW83TEJ1SzU3Wlptb2VyR3NZcHNqUGdYVHFJZUYxWHJsakhETXBIcmFacFZ5NkwybUJTNmRfTm53eWFkRHp4dE03VlBYTFFzUThn?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T18:40:55.667Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:wall-street-wobbles-under-weight-technology-companies-following",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Wall Street wobbles under the weight of big technology companies following a two-day sell-off - AP News",
+    "content": "Alerta de bolha no Radar de hoje: Wall Street wobbles under the weight of big technology companies following a two-day sell-off AP News\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Associated Press (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbENlR25LeGY5bHFtazZOWTlBUUJlV2J4X3QwRFNjMzg1LUpEYkx3LWtaTHRkajE2dlNEQkYxLWNQTWpoM29rdDFJMXFsWndUWmVDQk8tamp4dzgtdktDNEx6THpOT2FCdGZtQ1BzeTRKV0U0ZUltTnlNN2hSd3ZvdlRBb3Rhb2NlS2o5aVZoUm1QMTRaTTlNcW1pTmo?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-08T18:40:54.667Z",
+    "likes": [],
+    "comments": []
   }
 ]

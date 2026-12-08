@@ -64,6 +64,8 @@ const FIELDS_INICIATIVA = [
   'customfield_11991', // PROP DOMINIO 01
   'customfield_30014', // Domínio (was customfield_11661)
   'customfield_30021', // Domínio (option select) — NOVO
+  'customfield_21499', // Diretoria (was customfield_10904)
+  'customfield_32432', // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
   'archiveddate',      // Preenchido quando a issue foi arquivada (fica fora de todas as contas)
 ].join(',')
 
@@ -89,6 +91,7 @@ const FIELDS_EPIC = [
   'customfield_30445', // Segmento (was customfield_11378)
   'customfield_30110', // Portfólio (was customfield_15919)
   'customfield_21499', // Diretoria (was customfield_10904)
+  'customfield_32432', // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
   'duedate',             // Data limite
   'attachment',          // Anexos
   'archiveddate',        // Preenchido quando a issue foi arquivada (fica fora de todas as contas)

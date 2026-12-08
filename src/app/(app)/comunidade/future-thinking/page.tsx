@@ -95,12 +95,12 @@ export default function FutureThinkingPage() {
   const filtrados = sinais.filter(p => (!dimensao || p.meta.dimensao === dimensao) && (!horizonte || p.meta.horizonte === horizonte))
 
   return (
-    <div className="max-w-[1080px]">
+    <div className="w-full max-w-[1680px]">
       <PageHeader eyebrow="Future Thinking" title="Propor um sinal"
         description="Viu uma mudança concreta (tecnológica, social, econômica, ambiental ou regulatória)? Traga a evidência, o horizonte e o que ela pode significar para a Claro. Os sinais propostos aqui passam por análise e curadoria antes de entrar no Catálogo de Sinais."
         action={<Button variant="primary" icon={Radar} onClick={() => openComposer({ kind: 'sinal' })}>Propor um sinal</Button>} />
 
-      <div className="grid gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
         <div className="min-w-0 lg:order-1">
           <div className="space-y-2 pb-4">
             <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrar por dimensão">
@@ -126,7 +126,7 @@ export default function FutureThinkingPage() {
           </div>
         </div>
 
-        <aside className="space-y-8 lg:order-2" aria-label="Exploração">
+        <aside className="space-y-8 lg:order-2 lg:sticky lg:top-6 lg:self-start" aria-label="Exploração">
           <section>
             <SectionTitle>Radar de sinais</SectionTitle>
             {sinais.length > 0
@@ -147,6 +147,25 @@ export default function FutureThinkingPage() {
               ))}
             </ul>
             <p className="mt-2 text-xs text-beon-muted">Clique em uma provocação para abrir uma discussão com ela.</p>
+          </section>
+          <section className="rounded-[24px] border border-beon-line bg-beon-soft p-5">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-beon-muted">Como funciona</p>
+            <ol className="mt-3 space-y-3">
+              {[
+                ['Traga a evidência', 'Um link, um dado ou um caso concreto que mostre a mudança acontecendo.'],
+                ['Diga o horizonte', 'Até 2 anos, de 2 a 5 anos ou mais de 5 anos.'],
+                ['Explique o impacto', 'O que isso pode significar para a Claro e para os clientes.'],
+                ['Curadoria', 'O time do Lab revisa e, se aprovado, o sinal entra no Catálogo de Sinais.'],
+              ].map(([titulo, texto], i) => (
+                <li key={titulo} className="flex gap-3">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-beon-red ring-1 ring-beon-line">{i + 1}</span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-beon-ink">{titulo}</span>
+                    <span className="block text-[13px] leading-snug text-beon-body">{texto}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </section>
         </aside>
       </div>
