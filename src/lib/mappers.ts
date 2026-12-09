@@ -26,6 +26,7 @@ import type { ChangelogEntry } from './jira'
 import { epicBloqueado, sinaisDeBloqueio } from './bloqueio'
 import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
 import type { MetaCategoria } from './portfolio-classifier'
+import { metaDoCampoJira } from './meta-estrategica'
 // Simplified type for board configuration (shape varies by API); keep as any to avoid strict coupling here
 type JiraBoardConfiguration = any
 import type { SegmentoMercado } from './segmento-classifier'
@@ -206,6 +207,8 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     portfolio: f.customfield_30110?.value ?? null,
     diretoria: f.customfield_21499 ?? null,
     metaCategoria: null,
+    metaEstrategica: f.customfield_32432?.value ?? null,
+    metaOrigem: null,
     tipo: f.issuetype?.name ?? null,
     mercado: getSegmentoFallback(f.customfield_11987?.value ?? f.customfield_30014),
     descricao: f.description ?? null,
@@ -221,6 +224,7 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     criadoEm: f.created ?? null,
     concluidoEm,
     canceladoEm,
+    entrada: typeof (f as any).entrada === 'object' ? ((f as any).entrada?.value ?? null) : ((f as any).entrada ?? null),
     anexos: f.attachment?.map(a => ({
       filename: a.filename,
       url: `${process.env.JIRA_BASE_URL}/secure/attachment/${a.id}/${encodeURIComponent(a.filename)}`,
@@ -311,6 +315,30 @@ export function buildDashboardData(
     })
   )
 
+  // 1.1 Meta estratégica: o campo "Meta Estratégica" do Jira manda. Vale o do Epic; quando vazio, o da
+  // Iniciativa-mãe; a classificação por IA fica só como último recurso (para quem não tem o campo preenchido).
+  const metaDaIniciativa = new Map<string, MetaCategoria | null>()
+  for (const ini of iniciativasRaw) {
+    metaDaIniciativa.set(ini.key, metaDoCampoJira(ini.fields.customfield_32432?.value))
+  }
+  for (const epic of epicsRaw) {
+    const detail = epicDetailMap.get(epic.key)
+    if (!detail) continue
+    const doEpic = metaDoCampoJira(epic.fields.customfield_32432?.value)
+    const daMae = epic.fields.parent?.key ? metaDaIniciativa.get(epic.fields.parent.key) ?? null : null
+    if (doEpic) {
+      detail.metaCategoria = doEpic
+      detail.metaOrigem = 'epic'
+    } else if (daMae) {
+      detail.metaCategoria = daMae
+      detail.metaOrigem = 'iniciativa'
+    } else if (detail.metaCategoria) {
+      detail.metaOrigem = 'ia'
+    } else {
+      detail.metaOrigem = null
+    }
+  }
+
   // 2. Agrupar Epics por Iniciativa-mãe (via parent.key)
   const epicsByParent = new Map<string, JiraIssue[]>()
   for (const epic of epicsRaw) {
@@ -358,12 +386,13 @@ export function buildDashboardData(
       existing.valor += epic.beneficioQuantitativo ?? 0
       metaCounts.set(metaKey, existing)
     }
-    const metaCategoria = Array.from(metaCounts.entries())
-      .sort((a, b) => {
-        if (b[1].count !== a[1].count) return b[1].count - a[1].count
-        return b[1].valor - a[1].valor
-      })[0]?.[0] ?? null
-
+    // A meta da Iniciativa é a do próprio campo "Meta Estratégica"; sem ele, a meta dominante entre os Epics.
+    const metaCategoria = metaDaIniciativa.get(ini.key)
+      ?? Array.from(metaCounts.entries())
+        .sort((a, b) => {
+          if (b[1].count !== a[1].count) return b[1].count - a[1].count
+          return b[1].valor - a[1].valor
+        })[0]?.[0] ?? null
     return {
       key: ini.key,
       nome: ini.fields.summary,
@@ -384,6 +413,7 @@ export function buildDashboardData(
       descricao: ini.fields.description ?? null,
       bo: ini.fields.customfield_30340 ?? null,
       dominio: ini.fields.customfield_30021?.value ?? ini.fields.customfield_11987?.value ?? ini.fields.customfield_11991?.value ?? null,
+      entrada: typeof (ini.fields as any).entrada === 'object' ? ((ini.fields as any).entrada?.value ?? null) : ((ini.fields as any).entrada ?? null),
       statusDetalhado: ini.fields.lastComment ?? null,
       conectadas: chavesVinculadas(ini.fields),
     }
@@ -581,8 +611,9 @@ export function buildDashboardData(
     })
     .filter(d => d.value > 0)
 
-  // 9. Metas agregadas por categoria LLM
-  // Cada Epic é classificado individualmente. O count reflete número de experimentos, não de iniciativas.
+  // 9. Metas agregadas por categoria
+  // Cada Epic conta na meta do campo "Meta Estratégica" do Jira (do próprio Epic ou, quando vazio, da
+  // iniciativa-mãe — ver bloco 1.1). O count reflete número de experimentos, não de iniciativas.
   const metasAgregadas: Record<MetaCategoria, { count: number; valor: number }> = {
     EBITDA:  { count: 0, valor: 0 },
     NPS:     { count: 0, valor: 0 },
@@ -594,41 +625,12 @@ export function buildDashboardData(
     NPS: [],
     Receita: [],
   }
-  // Distribuir epics para cada meta com base na classificação LLM de cada epic
   for (const epic of allEpicDetails) {
     const meta = epic.metaCategoria as MetaCategoria | null
-    if (!meta) continue
+    if (!meta || !(meta in metasAgregadas)) continue
     epicsPorMeta[meta].push(epic)
     metasAgregadas[meta].count++
-    // Valor: benefício total da iniciativa-mãe quando o epic contribui
-    const iniciativaMae = iniciativas.find(i => i.epics.some(e => e.key === epic.key))
-    if (iniciativaMae) {
-      metasAgregadas[meta].valor += iniciativaMae.beneficioQuantitativoTotal
-    }
-  }
-  // Normalizar: evitar dupla contagem do valor quando múltiplos epics da mesma iniciativa
-  // caem na mesma meta — somamos o benefícioTotal da iniciativa apenas uma vez por meta.
-  for (const iniciativa of iniciativas) {
-    for (const meta of Object.keys(epicsPorMeta) as MetaCategoria[]) {
-      const temEpicNaMeta = iniciativa.epics.some(e => e.metaCategoria === meta)
-      if (temEpicNaMeta) {
-        metasAgregadas[meta].valor += iniciativa.beneficioQuantitativoTotal
-      }
-    }
-  }
-  // Subtrai o valor que foi adicionado individualmente no loop anterior,
-  // pois agora vamos somar por iniciativa (uma vez por meta) em vez de por epic.
-  // Primeiro zera e recalda corretamente:
-  for (const meta of Object.keys(metasAgregadas) as MetaCategoria[]) {
-    metasAgregadas[meta].valor = 0
-  }
-  for (const iniciativa of iniciativas) {
-    for (const meta of Object.keys(epicsPorMeta) as MetaCategoria[]) {
-      const temEpicNaMeta = iniciativa.epics.some(e => e.metaCategoria === meta)
-      if (temEpicNaMeta) {
-        metasAgregadas[meta].valor += iniciativa.beneficioQuantitativoTotal
-      }
-    }
+    metasAgregadas[meta].valor += epic.beneficioQuantitativo ?? 0
   }
 
   const cycleTimeExpResult = calculateCycleTimeExperimentacaoDetalhado(epicChangelogs, epicsRaw)
@@ -1194,6 +1196,7 @@ function calculateCycleTimeExperimentacaoDetalhado(
       analisados,
       semChangelog,
       semPeriodo,
+      naoConcluidos,
       semPorte: semPorteList,
     },
   }

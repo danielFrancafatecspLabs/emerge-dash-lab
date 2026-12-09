@@ -45,6 +45,7 @@ export interface JiraIssueFields {
   customfield_30445?: { value: string }               // Segmento (was customfield_11378)
   customfield_30110?: { value: string }               // Portfólio (was customfield_15919)
   customfield_21499?: string                          // Diretoria (was customfield_10904)
+  customfield_32432?: { value: string; id?: string } | null // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
   // Preenchido pelo backend com o valor do campo "Tecnologia" — customfield_ID
   // resolvido em runtime pelo NOME do campo (ver resolverCamposDinamicos em jira.ts)
   tecnologia?: { value: string } | string | null
@@ -58,6 +59,7 @@ export interface JiraIssueFields {
   duedate?: string | null
   // Anexos
   attachment?: { id: string; filename: string; content: string; mimeType: string; created: string }[]
+  entrada?: string | null
 }
 
 export interface JiraIssue {
@@ -107,6 +109,10 @@ export interface EpicDetail {
   portfolio: string | null
   diretoria: string | null
   metaCategoria: string | null
+  /** Rótulo do campo "Meta Estratégica" do Jira (ex.: "50 - Margem (Eficiência)"), quando preenchido. */
+  metaEstrategica?: string | null
+  /** De onde veio a meta: campo do Epic, campo da Iniciativa-mãe ou classificação por IA. */
+  metaOrigem?: 'epic' | 'iniciativa' | 'ia' | null
   tipo: string | null
   mercado: string
   descricao: string | null
@@ -127,6 +133,7 @@ export interface EpicDetail {
   /** Última vez que o status foi para Cancelado (pelo histórico). */
   canceladoEm?: string | null
   anexos?: { filename: string; url: string }[] | null
+  entrada?: string | null
 }
 
 export interface Iniciativa {
@@ -148,6 +155,7 @@ export interface Iniciativa {
   descricao: string | null                  // Solução (description da Iniciativa)
   bo: string | null                         // Business Owner da própria Iniciativa
   dominio: string | null                    // Domínio da própria Iniciativa
+  entrada?: string | null
   /** Último comentário da Iniciativa (situação atual / observação no deck Semanal). */
   statusDetalhado?: string | null
   /** Iniciativas vinculadas a esta no Jira (chaves): "Iniciativas conectadas" no deck. */
@@ -223,6 +231,7 @@ export interface CycleTimeDiagnostico {
   analisados: number        // Epics com changelog que tiveram períodos em experimentação
   semChangelog: number      // Epics sem changelog (pulados)
   semPeriodo: number        // Epics com changelog mas sem período em experimentação
+  naoConcluidos: number     // Epics ainda não concluídos
   semPorte: { key: string; nome: string; cycleTimeDias: number }[]  // Epics analisados sem complexidade definida
 }
 

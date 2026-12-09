@@ -110,7 +110,7 @@ export interface ResultadosEstrategia {
   comBeneficio: EpicDetail[]
   cancelados: { valor: number; epics: EpicDetail[] }
   hipoteses: Hipoteses
-  /** Experimentos não cancelados sem meta estratégica (a IA ainda não classificou). */
+  /** Experimentos não cancelados sem meta estratégica (campo "Meta Estratégica" vazio no Epic e na Iniciativa-mãe). */
   semMeta: EpicDetail[]
 }
 
@@ -209,7 +209,8 @@ export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro
     .map(([nome, epics]) => agregarMercado({ nome, epics } as MercadoAgregado, epics))
     .sort((a, b) => b.qtdExperimentos - a.qtdExperimentos)
 
-  // Metas: cada experimento (não cancelado) conta na meta em que a IA o classificou, com o próprio benefício.
+  // Metas: cada experimento (não cancelado) conta na meta do campo "Meta Estratégica" do Jira — do próprio Epic ou,
+  // quando vazio, da iniciativa-mãe (ver lib/mappers.ts, bloco 1.1). O valor é o benefício do experimento.
   const metasAgregadas: Record<MetaCategoria, { count: number; valor: number }> = {
     EBITDA: { count: 0, valor: 0 }, NPS: { count: 0, valor: 0 }, Receita: { count: 0, valor: 0 },
   }

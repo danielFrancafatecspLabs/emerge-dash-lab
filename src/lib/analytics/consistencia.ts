@@ -698,7 +698,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
     alerta('sem-iniciativa', 'Experimentos sem iniciativa-mãe', epics(semMae)),
     alerta('mae-inexistente', 'Experimentos com iniciativa-mãe fora do board de Ideação', maeInexistente.map(x => refDoEpic(x, `mãe: ${x.parentKey}`))),
     alerta('sem-dominio', 'Experimentos sem domínio (nem no experimento nem na iniciativa)', epics(semDominio)),
-    alerta('sem-meta', 'Experimentos sem meta estratégica (classificação da IA pendente)', epics(est.semMeta)),
+    alerta('sem-meta', 'Experimentos sem meta estratégica (campo Meta Estratégica vazio no experimento e na iniciativa)', epics(est.semMeta)),
     alerta('etapa-sem-concluido', 'Iniciativas em aguardando piloto, piloto ou escala sem experimento concluído (contam nas etapas, não nas hipóteses)', etapaSemConcluido.map(refDaIniciativa)),
     alerta('bloqueio-fora', 'Sinal de bloqueio fora de experimentação (não conta em Bloqueados)', epics(bloqueioForaDeExperimentacao)),
     ...inventarioDeStatus(e, colIni, colExp),

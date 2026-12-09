@@ -1,43 +1,22 @@
-import React from 'react';
-import { ViewTab, SignalFeatureCollection } from '../types/signal';
-import { Download, Upload, RefreshCw } from 'lucide-react';
+﻿import React from 'react';
+import { PanelTopClose, PanelTopOpen } from 'lucide-react';
+import { ViewTab } from '../types/signal';
 
 interface HeaderProps {
   currentTab: ViewTab;
   onTabChange: (tab: ViewTab) => void;
-  onOpenDataModal: () => void;
-  onUploadGeoJSON?: (collection: SignalFeatureCollection, fileName?: string) => void;
   isAiEnabled?: boolean;
+  areControlsCollapsed: boolean;
+  onToggleControls: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
   onTabChange,
-  onOpenDataModal,
-  onUploadGeoJSON,
   isAiEnabled = false,
+  areControlsCollapsed,
+  onToggleControls,
 }) => {
-  const handleDirectFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !onUploadGeoJSON) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const text = event.target?.result as string;
-        const parsed = JSON.parse(text);
-        if (parsed && parsed.type === 'FeatureCollection' && Array.isArray(parsed.features)) {
-          onUploadGeoJSON(parsed as SignalFeatureCollection, file.name);
-        } else {
-          alert('Invalid GeoJSON: File must be a FeatureCollection with a "features" array.');
-        }
-      } catch (err: any) {
-        console.error('Failed to parse uploaded GeoJSON:', err);
-      }
-    };
-    reader.readAsText(file);
-    // Reset input so same file can be reloaded if needed
-    e.target.value = '';
-  };
   return (
     <header className="h-14 bg-slate-950 border-b border-slate-800/80 px-6 flex items-center justify-between z-30 select-none">
       {/* Zone 1: Single text element wordmark (Display face) */}
@@ -54,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
         </a>
       </div>
 
-      {/* Zone 2: 4 clean text navigation links / view switcher */}
+      {/* Zone 2: dashboard navigation / view switcher */}
       <nav className="flex items-center gap-1 sm:gap-2">
         <button
           onClick={() => onTabChange('map')}
@@ -89,6 +68,16 @@ export const Header: React.FC<HeaderProps> = ({
           Signals Registry
         </button>
         <button
+          onClick={() => onTabChange('watchlist')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+            currentTab === 'watchlist'
+              ? 'bg-slate-800 text-cyan-300 shadow-sm border border-slate-700/60'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+          }`}
+        >
+          Watchlist
+        </button>
+        <button
           onClick={() => onTabChange('matrix')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             currentTab === 'matrix'
@@ -112,31 +101,20 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </nav>
 
-      {/* Zone 3: Primary Actions */}
-      <div className="flex items-center gap-2">
-        <label
-          className="px-3 py-1.5 text-xs font-mono text-cyan-300 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/80 rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-          title="Upload a new GeoJSON file to completely refresh and replace the active signals"
-        >
-          <Upload className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Upload GeoJSON</span>
-          <input
-            type="file"
-            accept=".json,.geojson,application/geo+json,application/json"
-            onChange={handleDirectFileSelect}
-            className="hidden"
-          />
-        </label>
+      <button
+        onClick={onToggleControls}
+        className="flex items-center gap-2 rounded-md border-2 border-cyan-400 bg-cyan-500 px-3 py-2 text-xs font-black text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.45)] hover:bg-cyan-300 transition-colors whitespace-nowrap"
+        aria-expanded={!areControlsCollapsed}
+        aria-controls="dashboard-control-strip"
+        aria-label={areControlsCollapsed ? 'Expandir mapa OSINT' : 'Ocultar controles e expandir mapa OSINT'}
+      >
+        {areControlsCollapsed ? <PanelTopOpen className="w-4 h-4" /> : <PanelTopClose className="w-4 h-4" />}
+        <span className="font-mono text-[12px] tracking-wider">
+          {areControlsCollapsed ? 'MOSTRAR CONTROLES' : 'EXPANDIR MAPA'}
+        </span>
+      </button>
 
-        <button
-          onClick={onOpenDataModal}
-          className="px-3 py-1.5 text-xs font-mono text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap"
-          title="Import or Export GeoJSON FeatureCollection"
-        >
-          <Download className="w-3.5 h-3.5 text-slate-400" />
-          <span>GeoJSON I/O</span>
-        </button>
-      </div>
+      <div className="w-0" aria-hidden="true" />
     </header>
   );
 };

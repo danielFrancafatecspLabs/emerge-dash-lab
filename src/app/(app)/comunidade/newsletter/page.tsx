@@ -40,17 +40,30 @@ export default function NewsletterPage() {
     .map(p => [p.id.slice('radar:'.length), { id: p.id, comentarios: p.comments.length }])), [posts.data])
 
   const carregar = useCallback(() => { setErro(null); api<Edicao>('/community/newsletter').then(setEdicao).catch(e => setErro(errorMessage(e))) }, [])
-  useEffect(() => { carregar() }, [carregar])
+  useEffect(() => {
+    let ativo = true
+    setErro(null)
+    api<Edicao>('/community/newsletter')
+      .then(edicao => { if (ativo) setEdicao(edicao) })
+      .catch(e => { if (ativo) setErro(errorMessage(e)) })
+    return () => { ativo = false }
+  }, [])
+
+  const edicaoSegura = useMemo(() => {
+    if (!edicao) return null
+    if (!Array.isArray(edicao.noticias) || !Array.isArray(edicao.fontes)) return null
+    return { ...edicao, noticias: edicao.noticias.filter(n => n && typeof n.id === 'string' && typeof n.titulo === 'string') }
+  }, [edicao])
 
   const { manchete, grupos, destaques } = useMemo(() => {
-    const ns = edicao?.noticias ?? []
+    const ns = edicaoSegura?.noticias ?? []
     const manchete = ns.find(n => n.imagem) ?? ns[0]
     const grupos = SECOES.map(s => ({ secao: s.id, itens: ns.filter(n => n.secao === s.id) })).filter(g => g.itens.length)
     // Briefing: a manchete e, em seguida, a mais relevante de cada seção, depois as demais na ordem da edição.
     const primeiras = grupos.map(g => g.itens[0]).filter(n => n !== manchete)
     const destaques = [...new Set([manchete, ...primeiras, ...ns])].filter(Boolean).slice(0, NO_BRIEFING)
     return { manchete, grupos, destaques }
-  }, [edicao])
+  }, [edicaoSegura])
 
   const novas = useMemo(() => (edicao?.noticias ?? []).filter(n => ehNova(n.publicadoEm) && !lidas.has(n.id)).length, [edicao, ehNova, lidas])
 
@@ -87,7 +100,6 @@ export default function NewsletterPage() {
       <div className="max-w-[1240px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Montando a edição de hoje">
         <Skeleton className="h-[520px] rounded-[28px]" />
         <Skeleton className="h-36 rounded-3xl" />
-        <div className="flex gap-4 overflow-hidden">{[0, 1, 2].map(i => <Skeleton key={i} className="h-80 w-80 shrink-0 rounded-3xl" />)}</div>
       </div>
     )
   }

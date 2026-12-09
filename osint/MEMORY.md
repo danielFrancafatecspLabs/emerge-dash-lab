@@ -1,7 +1,7 @@
-# Project Memory: Aegis Signals (OSINT Intelligence Dashboard)
+﻿# Project Memory: Signal Strategic Dashboard (OSINT Intelligence Dashboard)
 
 ## Project Overview
-- **Name**: Aegis Signals: Strategic OSINT Intelligence Dashboard
+- **Name**: Signal Strategic Dashboard
 - **Directory**: `/home/anton/pocs/signal-osint`
 - **Purpose**: Strategic OSINT intelligence dashboard for monitoring and plotting geospatial signals, regulatory developments, market expansions, and satellite infrastructure (LEO telecommunications, orbital launches, spectrum governance, sovereign market access).
 - **Core Value Proposition**: Dual-mode operational capability: runs 100% offline/air-gapped without API keys using deterministic TypeScript synthesis, or runs with live LLM synthesis via Google Gemini (`gemini-3.8-flash`).
@@ -23,11 +23,11 @@
 ## Key Endpoints & Architecture
 1. **`GET /api/health`**: Reports AI readiness (`hasApiKey`, `aiActive`), active data directory, and signals availability.
 2. **`POST /api/feed/upload`**: Ingests new GeoJSON, saves to disk (`data/signals.geojson`), invalidates AI caches.
-3. **`POST /api/ai/briefing`**: Contact Point 1 — generates 4-section executive memorandum for High stakeholder relevance signals.
+3. **`POST /api/ai/briefing`**: Contact Point 1 ÔÇö generates 4-section executive memorandum for High stakeholder relevance signals.
    - Caches responses by composite signal ID-date hash.
    - Circuit breaker: activates 60-second cooldown on 429/quota exhaustion.
    - Resilient model order: `gemini-3.8-flash` -> `gemini-3.1-flash-lite` -> fallback to deterministic engine.
-4. **`POST /api/ai/dossier`**: Contact Point 2 — deep-dive tactical assessment on a single signal (structured JSON output).
+4. **`POST /api/ai/dossier`**: Contact Point 2 ÔÇö deep-dive tactical assessment on a single signal (structured JSON output).
    - In-memory cache by `signal.id`.
 5. **Static `/data/signals.geojson`**: Serves either `./data/signals.geojson` (custom mount) or `./public/data/signals.geojson` (bundled baseline) with `no-store, no-cache` headers.
 

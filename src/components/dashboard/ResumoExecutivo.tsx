@@ -23,7 +23,7 @@ const METAS = ['Receita', 'NPS', 'EBITDA'] as const
 
 const rotulo = 'text-[10px] font-bold uppercase tracking-[0.14em]'
 
-export default function ResumoExecutivo({ data, resultados, jiraUrl, classificacao }: Props) {
+export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
   const [modal, setModal] = useState<{ title: string; epics: EpicDetail[] } | null>(null)
   const validado = totalValidado()
   const potencial = resultados.beneficio
@@ -137,9 +137,8 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl, classificac
           {resultados.semMeta.length > 0 && (
             <button type="button" onClick={() => setModal({ title: 'Experimentos ainda sem meta estratégica', epics: resultados.semMeta })}
               className="mt-1 text-left text-[10.5px] text-gray-400 hover:text-gray-600"
-              title="A classificação em meta estratégica é feita por IA; quem ainda não foi classificado não entra em nenhuma meta.">
-              {resultados.semMeta.length} {resultados.semMeta.length === 1 ? 'experimento ainda sem meta' : 'experimentos ainda sem meta'} (classificação pendente)
-              {classificacao && !classificacao.iaConfigurada && ' · IA de classificação não configurada'}
+              title="A meta vem do campo Meta Estratégica do Jira (no experimento ou, se vazio, na iniciativa-mãe). Quem não tem o campo preenchido não entra em nenhuma meta.">
+              {resultados.semMeta.length} {resultados.semMeta.length === 1 ? 'experimento ainda sem meta' : 'experimentos ainda sem meta'} (campo Meta Estratégica vazio)
             </button>
           )}
         </div>

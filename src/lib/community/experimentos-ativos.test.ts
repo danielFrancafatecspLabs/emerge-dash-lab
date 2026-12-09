@@ -34,6 +34,15 @@ describe('Experimentos em andamento na Comunidade', () => {
       { chave: 'GL-900', iniciativa: 'Epic GL-900', diretoria: null, fase: 'Em andamento', ciclos: 1, atualizadoEm: '2026-10-01T10:00:00Z', experimentos: ['GL-900'] },
     ])
   })
+
+  it('sem o campo Diretoria, usa o Domínio do Experimento e, na falta dele, o da Iniciativa-mãe', () => {
+    const iniciativas = [{ key: 'GL-400', fields: { summary: 'Evolução da Clarinha', customfield_11987: { value: 'Diretoria de Rede' } } }] as unknown as JiraIssue[]
+    const itens = experimentosAtivos([
+      epic('GL-510', ANDAMENTO, { ...pai('GL-400', 'Evolução da Clarinha'), customfield_30021: { value: 'Diretoria Digital' }, updated: '2026-10-25T10:00:00Z' }),
+      epic('GL-511', ANDAMENTO, { ...pai('GL-400', 'Evolução da Clarinha'), updated: '2026-10-20T10:00:00Z' }),
+    ], iniciativas)
+    expect(itens.map(i => i.diretoria)).toEqual(['Diretoria Digital'])
+  })
 })
 
 describe('Prévia do Radar OSINT', () => {

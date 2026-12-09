@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { SignalFeature, extractSignalModule, DOMAIN_COLORS, getSignalTruthCoordinates } from '../types/signal';
 import { FormattedBriefingReport } from './FormattedBriefingReport';
 import {
@@ -19,7 +19,6 @@ import {
   Eye,
   Code,
 } from 'lucide-react';
-import { API_BASE } from '../utils/paths';
 
 interface BriefingGeneratorProps {
   signals: SignalFeature[];
@@ -144,7 +143,7 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
     setIsGenerating(true);
     try {
       if (highRelevanceSignals.length > 0) {
-        const response = await fetch(`${API_BASE}/ai/briefing`, {
+        const response = await fetch('/api/ai/briefing', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ signals: highRelevanceSignals }),
@@ -216,7 +215,7 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
       md += `- **Date:** ${p.date} | **Module:** ${p.module || extractSignalModule(s)}\n`;
       md += `- **Domain:** ${p.domain} | **Subtheme:** ${p.subtheme}\n`;
       const truth = getSignalTruthCoordinates(s);
-      const locCoords = truth ? `${truth[1].toFixed(2)}°, ${truth[0].toFixed(2)}°` : 'No map marker / Unmapped';
+      const locCoords = truth ? `${truth[1].toFixed(2)}┬░, ${truth[0].toFixed(2)}┬░` : 'No map marker / Unmapped';
       md += `- **Location:** ${p.location} (${locCoords})\n`;
       md += `- **Relevance:** High | **Horizon:** ${p.horizon} | **Confidence:** ${p.confidence}\n`;
       if (p.Details || p.details) {
@@ -256,9 +255,9 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
           <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono mb-1">
             <Shield className="w-3.5 h-3.5" />
             <span>EXECUTIVE MEMORANDUM SYNTHESIS</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span aria-hidden="true" className="text-slate-600">┬À</span>
             <span className="text-rose-400 font-semibold">HIGH RELEVANCE FOCUS</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span aria-hidden="true" className="text-slate-600">┬À</span>
             {hasGenerated ? (
               synthesisMode === 'gemini' ? (
                 <span className="text-cyan-300 font-semibold flex items-center gap-1 bg-cyan-950/80 border border-cyan-800/80 px-1.5 py-0.2 rounded text-[10px]">
@@ -416,7 +415,7 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
-                    Produces a dense, structured intelligence memorandum covering executive synthesis, cross-domain nexus vectors, sector consequence matrices, and 30–90 day foresight directives.
+                    Produces a dense, structured intelligence memorandum covering executive synthesis, cross-domain nexus vectors, sector consequence matrices, and 30ÔÇô90 day foresight directives.
                   </p>
                 </div>
                 <button
@@ -622,13 +621,13 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
                     <div className="flex items-center justify-between font-mono text-[11px] text-slate-500 mb-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-cyan-400 font-bold">{p.id}</span>
-                        <span aria-hidden="true" className="text-slate-700">·</span>
+                        <span aria-hidden="true" className="text-slate-700">┬À</span>
                         <span className="px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/60 uppercase font-semibold text-[10px]">
                           {mod}
                         </span>
-                        <span aria-hidden="true" className="text-slate-700">·</span>
+                        <span aria-hidden="true" className="text-slate-700">┬À</span>
                         <span>{p.date}</span>
-                        <span aria-hidden="true" className="text-slate-700">·</span>
+                        <span aria-hidden="true" className="text-slate-700">┬À</span>
                         <span style={{ color: domainColor }} className="font-semibold">
                           {p.domain}
                         </span>
@@ -653,11 +652,11 @@ export const BriefingGenerator: React.FC<BriefingGeneratorProps> = ({
                         <span className="text-slate-300">
                           <strong>Location:</strong> {p.location}
                         </span>
-                        <span aria-hidden="true" className="text-slate-700">·</span>
+                        <span aria-hidden="true" className="text-slate-700">┬À</span>
                         <span>
                           <strong>Horizon:</strong> {p.horizon}
                         </span>
-                        <span aria-hidden="true" className="text-slate-700">·</span>
+                        <span aria-hidden="true" className="text-slate-700">┬À</span>
                         <span>
                           <strong>Confidence:</strong> {p.confidence}
                         </span>

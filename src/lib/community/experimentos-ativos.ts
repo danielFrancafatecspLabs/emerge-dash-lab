@@ -37,6 +37,20 @@ function texto(v: unknown): string | null {
 }
 
 /**
+ * Diretoria do Experimento. O campo "Diretoria" (customfield_21499) costuma vir vazio; a Diretoria é representada
+ * pelo campo "Domínio" — mesma ordem de precedência do mapper do portfólio (lib/mappers.ts): customfield_30021 →
+ * customfield_11987 → customfield_11991. Sem domínio no Experimento, vale o da Iniciativa-mãe.
+ */
+function diretoriaDe(epic: JiraIssue, ini?: JiraIssue): string | null {
+  const de = (f: JiraIssue['fields'] | undefined) =>
+    texto(f?.customfield_21499)
+    ?? texto(f?.customfield_30021)
+    ?? texto(f?.customfield_11987)
+    ?? texto(f?.customfield_11991)
+  return de(epic.fields) ?? de(ini?.fields)
+}
+
+/**
  * Uma linha por Iniciativa com Experimento ativo, a mais recentemente atualizada primeiro. Se a Iniciativa tem
  * vários Ciclos ativos, conta todos e fica "Em andamento" se algum estiver em andamento.
  */
@@ -51,7 +65,7 @@ export function experimentosAtivos(epics: JiraIssue[], iniciativas: JiraIssue[] 
     const chave = pai?.key ?? e.key
     const nome = (ini?.fields.summary ?? pai?.fields?.summary ?? e.fields.summary ?? '').trim()
     if (!nome) continue
-    const diretoria = texto(e.fields.customfield_21499) ?? texto(ini?.fields.customfield_21499)
+    const diretoria = diretoriaDe(e, ini)
     const atualizadoEm = e.fields.updated ?? null
     const atual = porIniciativa.get(chave)
     if (!atual) {
@@ -147,7 +161,7 @@ export function experimentosDetalhados(
         descricao: textoDaDescricao(e.fields.description) ?? textoDaDescricao(ini?.fields.description),
         fase,
         sponsor: sponsor ? normalizarSponsor(sponsor) : null,
-        diretoria: texto(e.fields.customfield_21499) ?? texto(ini?.fields.customfield_21499),
+        diretoria: diretoriaDe(e, ini),
         criadoEm: e.fields.created ?? null,
         atualizadoEm: e.fields.updated ?? null,
         links: links[e.key] ?? {},
