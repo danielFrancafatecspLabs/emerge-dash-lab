@@ -17,7 +17,7 @@
   },
   "GL-140": {
     "epicKey": "GL-140",
-    "statusValidacao": "validado",
+    "statusValidacao": "em_validacao",
     "beneficioValidado": null,
     "observacoes": null,
     "validadoPor": "admin",
@@ -27,8 +27,61 @@
         "data": "2026-08-30T19:23:57.677Z",
         "autor": "admin",
         "acao": "validou o benefício"
+      },
+      {
+        "data": "2026-12-09T01:48:33.999Z",
+        "autor": "dev.temporario",
+        "acao": "marcou como Em Validação"
       }
     ],
-    "atualizadoEm": "2026-08-30T19:23:57.677Z"
+    "atualizadoEm": "2026-12-09T01:48:33.999Z"
+  },
+  "GL-488": {
+    "epicKey": "GL-488",
+    "statusValidacao": "validado",
+    "beneficioValidado": null,
+    "observacoes": null,
+    "validadoPor": "dev.temporario",
+    "dataValidacao": "2026-12-09T01:48:43.634Z",
+    "historico": [
+      {
+        "data": "2026-12-09T01:48:43.634Z",
+        "autor": "dev.temporario",
+        "acao": "validou o benefício"
+      }
+    ],
+    "atualizadoEm": "2026-12-09T01:48:43.634Z"
+  },
+  "GL-496": {
+    "epicKey": "GL-496",
+    "statusValidacao": "em_validacao",
+    "beneficioValidado": null,
+    "observacoes": null,
+    "validadoPor": null,
+    "dataValidacao": null,
+    "historico": [
+      {
+        "data": "2026-12-09T01:48:51.607Z",
+        "autor": "dev.temporario",
+        "acao": "marcou como Em Validação"
+      }
+    ],
+    "atualizadoEm": "2026-12-09T01:48:51.607Z"
+  },
+  "GL-648": {
+    "epicKey": "GL-648",
+    "statusValidacao": "rejeitado",
+    "beneficioValidado": null,
+    "observacoes": null,
+    "validadoPor": null,
+    "dataValidacao": null,
+    "historico": [
+      {
+        "data": "2026-12-09T01:48:58.461Z",
+        "autor": "dev.temporario",
+        "acao": "rejeitou o benefício"
+      }
+    ],
+    "atualizadoEm": "2026-12-09T01:48:58.461Z"
   }
 }

@@ -89,6 +89,8 @@ export function colunasDoBoard(entidade: Entidade, config: JiraBoardConfiguratio
 /** Texto plano e curto para a tela (a descrição do Jira vem em markup de wiki). */
 export function textoLimpo(t: string | null | undefined, max = 700): string | null {
   if (!t) return null
+  // A descrição pode chegar como objeto (ADF do Jira) em vez de string: sem texto, a tela fica sem descrição.
+  if (typeof t !== 'string') return null
   const limpo = t
     .replace(/\{[a-z]+(:[^}]*)?\}/gi, '')
     .replace(/^h[1-6]\.\s*/gim, '')
