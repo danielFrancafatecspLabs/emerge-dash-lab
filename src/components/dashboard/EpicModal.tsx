@@ -1,8 +1,13 @@
 'use client'
 
+// Lista de experimentos aberta pelos painéis (benefício, metas, top 5, pipeline…): resumo no topo, busca, ordenação
+// e uma linha limpa por experimento, com o benefício em destaque. Esc ou clique fora fecham.
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowDownWideNarrow, FlaskConical, Search, X } from 'lucide-react'
 import { EpicDetail } from '@/lib/types'
 import { formatBRL } from '@/lib/mappers'
-import { X } from 'lucide-react'
 
 interface Props {
   title: string
@@ -10,108 +15,157 @@ interface Props {
   onClose: () => void
 }
 
-const COLS: { label: string; render: (e: EpicDetail) => string | null }[] = [
-  { label: 'Chave',         render: e => e.key },
-  { label: 'Tipo',          render: e => e.tipo },
-  { label: 'Experimento',   render: e => e.nome },
-  { label: 'Status',        render: e => e.status.name },
-  { label: 'Domínio',       render: e => e.dominio },
-  { label: 'Sponsor',       render: e => e.sponsor },
-  { label: 'Time',          render: e => e.timeResponsavel },
-  { label: 'Benef. Quant.', render: e => e.beneficioQuantitativo ? formatBRL(e.beneficioQuantitativo) : null },
-  { label: 'Segmento',      render: e => e.segmento },
-  { label: 'Portfólio',     render: e => e.portfolio },
-]
+type Ordem = 'beneficio' | 'nome'
+
+const META_NOME: Record<string, { nome: string; cor: string }> = {
+  Receita: { nome: 'Receita', cor: '#15803D' },
+  NPS: { nome: 'Experiência do Cliente', cor: '#2563EB' },
+  EBITDA: { nome: 'Eficiência Operacional', cor: '#D97706' },
+}
+
+/** Cor do selo de status, pelo nome do status no Jira. */
+function corDoStatus(nome: string): { bg: string; fg: string } {
+  const n = nome.toLowerCase()
+  if (n.includes('cancel')) return { bg: '#F3F4F6', fg: '#6B7280' }
+  if (n.includes('valid')) return n.includes('em ') ? { bg: '#FEF3C7', fg: '#92400E' } : { bg: '#FDE8E8', fg: '#B3261E' }
+  if (n.includes('conclu') || n.includes('finaliz') || n.includes('done')) return { bg: '#DCFCE7', fg: '#166534' }
+  if (n.includes('andamento') || n.includes('experiment') || n.includes('piloto')) return { bg: '#DBEAFE', fg: '#1E40AF' }
+  return { bg: '#F3F4F6', fg: '#4B5563' }
+}
 
 export default function EpicModal({ title, epics, onClose }: Props) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: 'rgba(0,0,0,0.55)' }}
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-xl shadow-2xl flex flex-col"
-        style={{ width: '92vw', maxWidth: 1200, maxHeight: '85vh' }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <p className="font-bold text-gray-800" style={{ fontSize: 14 }}>{title}</p>
-            <span className="text-gray-400 text-xs">
-              {epics.length} experimento{epics.length !== 1 ? 's' : ''}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-full p-1 hover:bg-gray-100 transition-colors text-gray-500"
-          >
-            <X size={18} />
-          </button>
-        </div>
+  const [busca, setBusca] = useState('')
+  const [ordem, setOrdem] = useState<Ordem>('beneficio')
+  const [visivel, setVisivel] = useState(false)
 
-        <div className="overflow-auto flex-1">
-          <table className="w-full text-xs border-collapse">
-            <thead>
-              <tr style={{ background: '#f9f9f9' }} className="sticky top-0 z-10">
-                {COLS.map(c => (
-                  <th
-                    key={c.label}
-                    className="text-left font-semibold text-gray-600 border-b border-gray-200 whitespace-nowrap"
-                    style={{ padding: '8px 10px' }}
-                  >
-                    {c.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {epics.length === 0 && (
-                <tr>
-                  <td colSpan={COLS.length} className="py-8 text-center text-gray-400">
-                    Nenhum experimento encontrado
-                  </td>
-                </tr>
-              )}
-              {epics.map((epic, i) => (
-                <tr
-                  key={epic.key}
-                  style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}
-                  className="hover:bg-red-50 transition-colors"
-                >
-                  {COLS.map(c => {
-                    const val = c.render(epic)
-                    return (
-                      <td
-                        key={c.label}
-                        className="border-b border-gray-100 text-gray-700 align-top"
-                        style={{ padding: '7px 10px', maxWidth: c.label === 'Experimento' ? 240 : 180 }}
-                      >
-                        {c.label === 'Chave' ? (
-                          <span className="font-mono font-semibold" style={{ color: '#CC0000' }}>
-                            {val}
-                          </span>
-                        ) : c.label === 'Experimento' ? (
-                          <span className="font-medium" title={val ?? ''} style={{
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical' as const,
-                            overflow: 'hidden',
-                          }}>
-                            {val ?? '—'}
-                          </span>
-                        ) : (
-                          <span className={val ? 'text-gray-700' : 'text-gray-300'}>{val ?? '—'}</span>
-                        )}
-                      </td>
-                    )
-                  })}
-                </tr>
+  // Quem abre costuma passar uma função nova a cada render: guarda a última para o efeito rodar uma vez só.
+  const fechar = useRef(onClose)
+  fechar.current = onClose
+  useEffect(() => {
+    const t = setTimeout(() => setVisivel(true), 10)
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar.current() }
+    document.addEventListener('keydown', tecla)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { clearTimeout(t); document.removeEventListener('keydown', tecla); document.body.style.overflow = overflow }
+  }, [])
+
+  const total = useMemo(() => epics.reduce((s, e) => s + (e.beneficioQuantitativo ?? 0), 0), [epics])
+  const comBeneficio = useMemo(() => epics.filter(e => (e.beneficioQuantitativo ?? 0) > 0).length, [epics])
+  const maior = useMemo(() => Math.max(1, ...epics.map(e => e.beneficioQuantitativo ?? 0)), [epics])
+
+  const lista = useMemo(() => {
+    const q = busca.trim().toLowerCase()
+    const filtrados = epics.filter(e => !q || [e.key, e.nome, e.sponsor, e.dominio, e.timeResponsavel, e.status?.name, e.diretoria]
+      .filter(Boolean).join(' ').toLowerCase().includes(q))
+    return [...filtrados].sort((a, b) => (ordem === 'nome'
+      ? a.nome.localeCompare(b.nome)
+      : (b.beneficioQuantitativo ?? 0) - (a.beneficioQuantitativo ?? 0) || a.nome.localeCompare(b.nome)))
+  }, [epics, busca, ordem])
+
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="t-epic-modal">
+      <button type="button" aria-label="Fechar" onClick={onClose}
+        className={`absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] transition-opacity duration-200 ${visivel ? 'opacity-100' : 'opacity-0'}`} />
+      <div className={`relative flex max-h-[86vh] w-full max-w-[980px] flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl transition-all duration-200 ${visivel ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+        {/* Cabeçalho */}
+        <header className="border-b border-gray-100 px-6 pb-4 pt-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-[#C0282D]"><FlaskConical size={18} aria-hidden /></span>
+              <div className="min-w-0">
+                <h2 id="t-epic-modal" className="text-[18px] font-extrabold leading-tight tracking-tight text-gray-900">{title}</h2>
+                <p className="mt-0.5 text-[12.5px] text-gray-500">Clique fora ou pressione Esc para fechar</p>
+              </div>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Fechar"
+              className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"><X size={18} aria-hidden /></button>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {[
+              { v: String(epics.length), l: epics.length === 1 ? 'experimento' : 'experimentos' },
+              { v: total ? formatBRL(total) : '—', l: 'benefício somado', destaque: true },
+              { v: String(comBeneficio), l: 'com benefício informado' },
+            ].map(k => (
+              <div key={k.l} className={`rounded-2xl px-4 py-2.5 ${k.destaque ? 'bg-[#C0282D] text-white' : 'bg-gray-50 ring-1 ring-inset ring-gray-100'}`}>
+                <p className={`text-[22px] font-black leading-none tracking-tight tabular-nums ${k.destaque ? '' : 'text-gray-900'}`}>{k.v}</p>
+                <p className={`mt-1 text-[11.5px] ${k.destaque ? 'text-red-100' : 'text-gray-500'}`}>{k.l}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-full bg-gray-100 px-4 focus-within:bg-white focus-within:ring-2 focus-within:ring-red-200">
+              <Search size={15} className="flex-shrink-0 text-gray-400" aria-hidden />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por experimento, chave, sponsor, área ou status"
+                aria-label="Buscar experimentos" className="w-full bg-transparent text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none" />
+            </label>
+            <div role="tablist" aria-label="Ordenar" className="flex items-center gap-0.5 rounded-full bg-gray-100 p-1">
+              <ArrowDownWideNarrow size={14} className="ml-2 mr-1 text-gray-400" aria-hidden />
+              {(['beneficio', 'nome'] as const).map(o => (
+                <button key={o} type="button" role="tab" aria-selected={ordem === o} onClick={() => setOrdem(o)}
+                  className={`h-8 rounded-full px-3.5 text-[12.5px] font-semibold transition-colors ${ordem === o ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'}`}>
+                  {o === 'beneficio' ? 'Benefício' : 'A–Z'}
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
+        </header>
+
+        {/* Lista */}
+        <div className="flex-1 overflow-y-auto px-3 py-3">
+          {lista.length === 0 ? (
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400"><FlaskConical size={20} aria-hidden /></span>
+              <p className="mt-3 text-[14px] font-bold text-gray-800">{busca ? 'Nada encontrado' : 'Nenhum experimento aqui ainda'}</p>
+              <p className="mt-1 max-w-sm text-[12.5px] text-gray-500">
+                {busca ? `Nenhum experimento corresponde a “${busca}”.` : 'Quando houver experimentos nesta categoria, eles aparecem nesta lista.'}
+              </p>
+            </div>
+          ) : (
+            <ul className="space-y-1.5">
+              {lista.map((e, i) => {
+                const status = e.status?.name ?? '—'
+                const cor = corDoStatus(status)
+                const meta = e.metaCategoria ? META_NOME[e.metaCategoria] : null
+                const valor = e.beneficioQuantitativo ?? 0
+                const detalhes = [e.dominio || e.diretoria, e.timeResponsavel].filter(Boolean) as string[]
+                return (
+                  <li key={e.key} className="group flex items-center gap-4 rounded-2xl px-4 py-3 ring-1 ring-inset ring-gray-100 transition-colors hover:bg-gray-50 hover:ring-gray-200">
+                    <span className="w-6 flex-shrink-0 text-right text-[12px] font-bold tabular-nums text-gray-300">{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md bg-red-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#C0282D]">{e.key}</span>
+                        <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ background: cor.bg, color: cor.fg }}>{status}</span>
+                        {meta && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.cor }} aria-hidden />{meta.nome}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 truncate text-[14px] font-bold text-gray-900" title={e.nome}>{e.nome}</p>
+                      <p className="mt-0.5 truncate text-[12px] text-gray-500">
+                        {e.sponsor ? <>Sponsor: <b className="font-semibold text-gray-700">{e.sponsor}</b></> : <span className="text-gray-400">Sponsor não informado</span>}
+                        {detalhes.length > 0 && <> · {detalhes.join(' · ')}</>}
+                      </p>
+                    </div>
+                    <div className="w-[150px] flex-shrink-0 text-right">
+                      <p className={`text-[16px] font-black tabular-nums ${valor ? 'text-gray-900' : 'text-gray-300'}`}>{valor ? formatBRL(valor) : '—'}</p>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                        <div className="ml-auto h-full rounded-full bg-gradient-to-l from-[#C0282D] to-[#E86B5F]" style={{ width: `${valor ? Math.max(4, (valor / maior) * 100) : 0}%` }} />
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
