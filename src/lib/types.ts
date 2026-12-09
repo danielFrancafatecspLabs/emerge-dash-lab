@@ -227,7 +227,7 @@ export interface LeadTimeJornada {
   blockedTimePct: number               // % do blocked time sobre o total de dias dos concluídos
   insights: string[]                   // bullets de insight executivo
   /** Tempo de experimentação (sem bloqueio e sem outliers) mês a mês, pelos experimentos que terminaram em cada mês. */
-  experimentacaoMensal?: { mes: string; ano: number; dias: number; experimentos: number }[]
+  experimentacaoMensal?: { mes: string; ano: number; dias: number | null; experimentos: number }[]
 }
 
 export interface CycleTimeDiagnostico {
