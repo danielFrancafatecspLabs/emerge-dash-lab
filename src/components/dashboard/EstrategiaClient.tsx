@@ -23,13 +23,13 @@ import type { EstadoDaClassificacao } from '@/lib/portfolio-classifier'
 interface EstrategiaClientProps {
   data: DashboardData
   monitoramento: MonitoramentoData
-  /** Benefício já validado pelo Financeiro, por Epic (controle em /beneficios). */
-  beneficioValidadoPorEpic: Record<string, number>
+  /** URL do Jira para os links das iniciativas (sem barra no fim). */
+  jiraUrl: string | null
   /** Situação da classificação das metas pela IA (por que há experimentos sem meta). */
   classificacao: EstadoDaClassificacao
 }
 
-export default function EstrategiaClient({ data, beneficioValidadoPorEpic, classificacao }: EstrategiaClientProps) {
+export default function EstrategiaClient({ data, jiraUrl, classificacao }: EstrategiaClientProps) {
   const [periodoFiltro, setPeriodoFiltro] = useState<PeriodoFiltro>({ tipo: 'ultimos12' })
   const [modoSlide, setModoSlide] = useState(() =>
     typeof document !== 'undefined' && document.body.classList.contains('modo-apresentacao')
@@ -56,11 +56,6 @@ export default function EstrategiaClient({ data, beneficioValidadoPorEpic, class
 
   // Benefício, cancelados e hipóteses do período (regras em lib/estrategia/resultados.ts).
   const resultados = useMemo(() => resultadosDaEstrategia(dadosFiltrados), [dadosFiltrados])
-  // Validado pelo Financeiro: só os experimentos do período que não foram cancelados.
-  const beneficioValidadoTotal = useMemo(
-    () => dadosFiltrados.allEpics.reduce((s, e) => s + (ehCancelado(e) ? 0 : beneficioValidadoPorEpic[e.key] ?? 0), 0),
-    [dadosFiltrados, beneficioValidadoPorEpic],
-  )
 
   // Diretorias: a contagem é por experimento; sem domínio no experimento, vale o da iniciativa-mãe.
   const dominioDaIniciativa = useMemo(() => {
@@ -283,7 +278,7 @@ export default function EstrategiaClient({ data, beneficioValidadoPorEpic, class
                 loading={insightsLoading}
                 ocultarInsight
               >
-                <ResumoExecutivo data={dadosFiltrados} resultados={resultados} beneficioValidadoTotal={beneficioValidadoTotal} classificacao={classificacao} />
+                <ResumoExecutivo data={dadosFiltrados} resultados={resultados} jiraUrl={jiraUrl} classificacao={classificacao} />
               </GraficoComInsight>
 
               <GraficoComInsight

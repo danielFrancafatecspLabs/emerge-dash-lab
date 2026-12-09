@@ -3,7 +3,6 @@ import { talvezRodarAgenteAnalitico } from '@/lib/analytics/agente'
 import { buildDashboardData, buildMonitoramentoData } from '@/lib/mappers'
 import { classifyPortfolios, estadoDaClassificacao } from '@/lib/portfolio-classifier'
 import { classifySegmentos } from '@/lib/segmento-classifier'
-import { loadValidacoes } from '@/lib/beneficios'
 import EstrategiaClient from '@/components/dashboard/EstrategiaClient'
 import type { MonitoramentoData } from '@/lib/types'
 import { PortalDataError } from '@/components/shell/PortalDataError'
@@ -45,14 +44,6 @@ export default async function PortfolioPage() {
     return <PortalDataError title="Estratégia" error={error} />
   }
 
-  // Benefício já validado pelo Financeiro (controle em /beneficios), por Epic: a tela soma só os do período e
-  // deixa de fora os cancelados.
-  const validacoes = loadValidacoes()
-  const beneficioValidadoPorEpic: Record<string, number> = {}
-  for (const e of data.allEpics) {
-    const v = validacoes[e.key]
-    if (v?.statusValidacao === 'validado') beneficioValidadoPorEpic[e.key] = v.beneficioValidado ?? e.beneficioQuantitativo ?? 0
-  }
-
-  return <EstrategiaClient data={data} monitoramento={monitoramento} beneficioValidadoPorEpic={beneficioValidadoPorEpic} classificacao={estadoDaClassificacao()} />
+  // Benefício validado: lista fixa em lib/estrategia/validados.ts (ainda sem fonte no Jira).
+  return <EstrategiaClient data={data} monitoramento={monitoramento} jiraUrl={process.env.JIRA_BASE_URL ?? null} classificacao={estadoDaClassificacao()} />
 }
