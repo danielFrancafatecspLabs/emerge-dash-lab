@@ -12,7 +12,7 @@ import BurnupChart from '@/components/monitoramento/BurnupChart'
 import LeadTimeJornada from '@/components/dashboard/LeadTimeJornada'
 import FunilExperimentos from '@/components/dashboard/FunilExperimentos'
 import GraficoComInsight from '@/components/dashboard/GraficoComInsight'
-import { PeriodoFiltro } from '@/lib/periodo-filter'
+import { PeriodoFiltro, getPeriodoLabel } from '@/lib/periodo-filter'
 import { DashboardData, EpicDetail, MonitoramentoData, InsightExecutivo } from '@/lib/types'
 import { buildMonitoramentoData } from '@/lib/mappers'
 import { ehCancelado, filtrarDashboardData, resultadosDaEstrategia } from '@/lib/estrategia/resultados'
@@ -334,7 +334,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               <GraficoComInsight
                 step={5}
                 titulo="Top 5 Experimentos"
-                subtitulo="Maior valor potencial (R$)"
+                subtitulo={`Maior benefício potencial (R$) · ${getPeriodoLabel(periodoFiltro)}`}
                 insight={insightsMap['top5']}
                 loading={insightsLoading}
                 ocultarInsight
@@ -345,7 +345,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               <GraficoComInsight
                 step={6}
                 titulo="Diretorias por Experimentos"
-                subtitulo="Ordenado por volume de experimentos · benefício potencial"
+                subtitulo={`Experimentos e benefício potencial · ${getPeriodoLabel(periodoFiltro)}`}
                 insight={insightsMap['portfolio']}
                 loading={insightsLoading}
                 ocultarInsight
