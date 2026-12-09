@@ -161,3 +161,17 @@ Cache recomendado: `revalidate: 300` (5 min) para respeitar rate limit.
 | **Piloto** | Fase do pipeline onde o Experimento está sendo validado em campo. |
 | **Board de Ideação (2706)** | Onde as Iniciativas vivem e avançam no pipeline. |
 | **Board de Experimentação/Piloto (2707)** | Onde os Experimentos/Ciclos vivem, com dados ricos de negócio. |
+
+---
+
+## Governança das Métricas
+
+> Uma métrica, uma regra, uma ficha.
+
+- **Regras de conta compartilhadas** (média, mediana, outliers por Tukey, normalização de status, série mensal):
+  `src/lib/metricas/regras.ts` (com testes em `regras.test.ts`).
+- **Ficha de cada métrica** (o que mede, composição, cálculo, telas onde aparece): `src/lib/metricas/catalogo.ts`,
+  exibida no Mapa de Métricas. Valores atuais em `src/lib/metricas/valores.ts`.
+- **Antes de mudar uma métrica, reutilizá-la em outra tela ou criar uma parecida**: revisar juntos a ficha, a regra,
+  todas as telas listadas em `ondeAparece` e os testes. Não recriar a conta localmente num componente.
+- Nenhum gráfico com dado inventado: sem dado real, mostrar estado vazio.

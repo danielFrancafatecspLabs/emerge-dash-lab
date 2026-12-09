@@ -203,6 +203,8 @@ export interface CycleTimeEstagio {
   medianaDias: number       // mediana de dias
   qtdIniciativas: number    // quantas iniciativas passaram por esse estágio
   blockedTimeDias?: number  // média de dias bloqueados nesse estágio (opcional)
+  /** Quantos ficaram de fora da média por serem outliers (lib/metricas/regras.ts). */
+  outliersRemovidos?: number
 }
 
 export interface LeadTimeJornadaFase {
@@ -224,6 +226,8 @@ export interface LeadTimeJornada {
   blockedTimeDias: number              // média de dias bloqueados dos experimentos concluídos
   blockedTimePct: number               // % do blocked time sobre o total de dias dos concluídos
   insights: string[]                   // bullets de insight executivo
+  /** Tempo de experimentação (sem bloqueio e sem outliers) mês a mês, pelos experimentos que terminaram em cada mês. */
+  experimentacaoMensal?: { mes: string; ano: number; dias: number; experimentos: number }[]
 }
 
 export interface CycleTimeDiagnostico {
@@ -277,6 +281,10 @@ export interface SerieMensal {
   beneficio: MesValor[]    // benefício potencial acumulado mês a mês (R$)
   anteriores?: number      // concluídos antes do primeiro mês (o ponto de partida do acumulado)
   noPeriodo?: number       // concluídos dentro dos meses do gráfico
+  /** Avaliados (experimentos criados) mês a mês, acumulado dentro do período: a outra leitura do crescimento. */
+  avaliados?: (MesValor & { epics?: EpicDetail[] })[]
+  avaliadosNoPeriodo?: number
+  avaliadosAnteriores?: number
 }
 
 export interface SerieMensalComEpics extends SerieMensal {

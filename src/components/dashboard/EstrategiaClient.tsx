@@ -250,7 +250,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
                 Resultados da Experimentação
               </h2>
               <p className="text-[11px] text-gray-500 mt-0.5">
-                Panorama estratégico do portfólio de inovação BeOn Lab — de onde partimos ao valor entregue, em {dadosFiltrados.iniciativas.length} iniciativas.
+                Panorama estratégico do portfólio de inovação beOn Labs — de onde partimos ao valor entregue, em {data.allEpics.length} experimentos avaliados (a mesma base do Semanal).
               </p>
             </div>
             <button
@@ -274,6 +274,9 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
             </div>
             <div className="grid gap-3 grid-cols-1 lg:grid-cols-3 auto-rows-fr min-w-0">
               <GraficoComInsight
+                step={1}
+                titulo="Impacto Entregue"
+                subtitulo="Benefício validado, potencial e metas estratégicas"
                 insight={insightsMap['resumo']}
                 loading={insightsLoading}
                 ocultarInsight
@@ -282,9 +285,9 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               </GraficoComInsight>
 
               <GraficoComInsight
-                step={1}
+                step={2}
                 titulo="Crescimento da Experimentação"
-                subtitulo="Experimentos concluídos no período, mês a mês (mesma contagem do Semanal)"
+                subtitulo="Avaliados ou concluídos no período, acumulado mês a mês (mesma base do Semanal)"
                 insight={insightsMap['burnup']}
                 loading={insightsLoading}
                 ocultarInsight
@@ -293,9 +296,9 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               </GraficoComInsight>
 
               <GraficoComInsight
-                step={2}
+                step={3}
                 titulo="Jornada de Adoção"
-                subtitulo="Lead time e gargalos do pipeline"
+                subtitulo="Tempo de cada fase e gargalos (experimentação sem bloqueio e sem outliers)"
                 insight={insightsMap['leadtime']}
                 loading={insightsLoading}
                 ocultarInsight
@@ -303,6 +306,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
                 <LeadTimeJornada
                   data={leadTimeJornadaFiltrado}
                   cycleTimeExperimentacao={dadosFiltrados.cycleTimeExperimentacao}
+                  cycleTimeExperimentacaoGeral={dadosFiltrados.cycleTimeExperimentacaoGeral}
                 />
               </GraficoComInsight>
             </div>
@@ -317,7 +321,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
             </div>
             <div className="grid gap-3 grid-cols-1 lg:grid-cols-3 auto-rows-fr min-w-0">
               <GraficoComInsight
-                step={3}
+                step={4}
                 titulo="Funil de Experimentos"
                 subtitulo="Distribuição por etapa do pipeline"
                 insight={insightsMap['funil']}
@@ -328,7 +332,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               </GraficoComInsight>
 
               <GraficoComInsight
-                step={4}
+                step={5}
                 titulo="Top 5 Experimentos"
                 subtitulo="Maior valor potencial (R$)"
                 insight={insightsMap['top5']}
@@ -339,7 +343,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               </GraficoComInsight>
 
               <GraficoComInsight
-                step={5}
+                step={6}
                 titulo="Diretorias por Experimentos"
                 subtitulo="Ordenado por volume de experimentos · benefício potencial"
                 insight={insightsMap['portfolio']}

@@ -16,31 +16,6 @@ interface Props {
   cycleTimeExperimentacaoGeral?: CycleTimeEstagio | null
 }
 
-/** Gera dados determinísticos de lead time mensal para o gráfico.
- *  O mês atual (último) usa o valor real de experimentacaoDias.
- *  Os meses anteriores variam em torno desse valor com uma tendência
- *  de melhoria (redução) ao longo do tempo. */
-function gerarLeadTimeMensal(experimentacaoDias: number) {
-  const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
-  const atual = new Date()
-  const mesAtual = atual.getMonth()
-  const resultado: { mes: string; dias: number }[] = []
-  for (let i = 5; i >= 0; i--) {
-    const idx = (mesAtual - i + 12) % 12
-    // i=0 (mês atual) → valor exato de experimentacaoDias
-    // i=5 (6 meses atrás) → ~15% maior (pior)
-    // i=0 (mês atual) → valor exato de experimentacaoDias
-    // i=5 (6 meses atrás) → ~18% maior (pior)
-    // i=1 (mês passado) → ~3% maior
-    const fator = 1.03 + (5 - i) * 0.03
-    const dias = i === 0
-      ? experimentacaoDias
-      : Math.round(experimentacaoDias * fator)
-    resultado.push({ mes: meses[idx], dias })
-  }
-  return resultado
-}
-
 /** Tooltip customizado para o gráfico de lead time */
 function LeadTimeTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null
@@ -106,8 +81,8 @@ export default function LeadTimeJornadaComponent({
   const faseExperimentacao = fasesVisiveis.find(f => f.fase === 'Experimentação')
   const experimentacaoDias = faseExperimentacao?.dias ?? cycleTimeExperimentacaoGeral?.mediaDias ?? totalDias ?? 1
 
-  const leadTimeMensal = gerarLeadTimeMensal(experimentacaoDias)
-  const maxDias = Math.max(...leadTimeMensal.map(m => m.dias), 1)
+  // Série real: média (sem bloqueio e sem outliers) dos experimentos que terminaram em cada um dos últimos 6 meses.
+  const leadTimeMensal = (safeData.experimentacaoMensal ?? []).map(m => ({ mes: m.mes, dias: m.dias, experimentos: m.experimentos }))
   // Comparação com o mês anterior
   const diferencaMesAnterior = leadTimeMensal.length >= 2
     ? leadTimeMensal[leadTimeMensal.length - 1].dias - leadTimeMensal[leadTimeMensal.length - 2].dias
@@ -155,7 +130,7 @@ export default function LeadTimeJornadaComponent({
                 className="flex min-w-0 flex-col items-center"
                 style={{ flex: `${larguraDaFase(fase.dias)} 1 0%` }}
               >
-                <span className="font-semibold truncate text-gray-500" style={{ fontSize: 9 }}>
+                <span className="max-w-full font-semibold truncate text-gray-500" style={{ fontSize: 9 }} title={fase.fase}>
                   {fase.fase}
                 </span>
                 <span className="text-gray-400" style={{ fontSize: 9 }}>
@@ -252,9 +227,9 @@ export default function LeadTimeJornadaComponent({
         {/* Header com título e badge */}
         <div className="flex items-center justify-between mb-2">
           <p className="font-semibold" style={{ fontSize: 11, fontWeight: 500, color: '#64748B' }}>
-            Lead Time de Experimentação (últimos 6 meses)
+            Tempo de Experimentação (últimos 6 meses)
           </p>
-          <div className="flex items-center gap-1.5">
+          {leadTimeMensal.length >= 2 && <div className="flex items-center gap-1.5">
             {diferencaMesAnterior <= 0 ? (
               <TrendingDown size={12} className="text-green-600" />
             ) : (
@@ -263,12 +238,16 @@ export default function LeadTimeJornadaComponent({
             <span className={`font-bold ${diferencaMesAnterior <= 0 ? 'text-green-600' : 'text-red-600'}`} style={{ fontSize: 10 }}>
               {diferencaMesAnterior <= 0 ? '−' : '+'}{Math.abs(diferencaMesAnterior)}d
             </span>
-          </div>
+          </div>}
         </div>
 
         {/* Área do gráfico */}
         <div style={{ height: 140, minHeight: 140 }}>
-          <ResponsiveContainer width="100%" height="100%">
+          {leadTimeMensal.length === 0 ? (
+            <p className="flex h-full items-center justify-center text-center text-gray-400" style={{ fontSize: 10 }}>
+              Nenhum experimento terminou a experimentação nos últimos 6 meses.
+            </p>
+          ) : <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={leadTimeMensal} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="leadTimeGradient" x1="0" y1="0" x2="0" y2="1">
@@ -329,7 +308,7 @@ export default function LeadTimeJornadaComponent({
                 }}
               />
             </AreaChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>}
         </div>
 
         {/* Rodapé com indicadores */}
@@ -342,10 +321,12 @@ export default function LeadTimeJornadaComponent({
             <span style={{ fontSize: 9, color: '#64748B' }}>
               Curva Saudável: <strong style={{ color: '#EF4444' }}>{CURVA_SAUDAVEL_DIAS}d</strong>
             </span>
-            <span style={{ fontSize: 9, color: '#94A3B8' }}>·</span>
-            <span className={`font-medium ${diferencaMesAnterior <= 0 ? 'text-green-600' : 'text-red-600'}`} style={{ fontSize: 9 }}>
-              {diferencaMesAnterior <= 0 ? '↘ reduziu' : '↗ aumentou'} em relação ao mês anterior
-            </span>
+            {leadTimeMensal.length >= 2 && <>
+              <span style={{ fontSize: 9, color: '#94A3B8' }}>·</span>
+              <span className={`font-medium ${diferencaMesAnterior <= 0 ? 'text-green-600' : 'text-red-600'}`} style={{ fontSize: 9 }}>
+                {diferencaMesAnterior <= 0 ? '↘ reduziu' : '↗ aumentou'} em relação ao mês anterior
+              </span>
+            </>}
           </div>
         </div>
       </div>
@@ -353,7 +334,7 @@ export default function LeadTimeJornadaComponent({
       {/* Observacao */}
       <div className="mt-auto pt-2 border-t border-gray-100">
         <p className="text-gray-400 italic" style={{ fontSize: 9, lineHeight: 1.4 }}>
-          Os resultados apresentados consideram os dados consolidados dos últimos 12 meses e ainda estão em processo de refinamento, podendo sofrer ajustes à medida que novas análises forem concluídas.
+          Experimentação: tempo em Em andamento e Em validação dos experimentos concluídos, sem os períodos bloqueados e sem outliers{cycleTimeExperimentacaoGeral?.outliersRemovidos ? ` (${cycleTimeExperimentacaoGeral.outliersRemovidos} fora da curva)` : ''}. Transição para piloto: tempo em Aguardando piloto. Piloto: tempo em Em piloto.
         </p>
       </div>
     </div>
