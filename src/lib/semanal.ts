@@ -436,7 +436,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
-    beneficioValidado: weekly.beneficioValidado,
+    beneficioValidado: weekly.beneficioValidado ?? 0,
     beneficioDetalhe: { itens: weekly.epicsConsiderados, fora: weekly.foraDaConta, validados: weekly.validados },
     semBeneficio: weekly.semBeneficio.count,
     semSponsor: weekly.semSponsor.count,
@@ -455,7 +455,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const fora = new Set([...chavesAndamento, ...chavesCancelados, ...chavesValidadas, ...chavesRefutadas])
   const potencialEpics = weekly.epicsConsiderados.filter(c => !c.validado).map(c => epicByKey.get(c.key)).filter((e): e is EpicDetail => !!e)
   const destaqueKey = resumo.piloto.execucao.destaque?.key
-  const validadosItens = weekly.validados.map(itemDeValidado)
+  const validadosItens = (weekly.validados ?? []).map(itemDeValidado)
   for (const v of validadosItens) itens[`validado:${v.key}`] = v
   const detalhes: DetalhesDoPainel = {
     itens,
