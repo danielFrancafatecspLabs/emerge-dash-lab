@@ -252,22 +252,19 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
           expandido ? 'w-[256px] px-3' : 'w-[72px] items-center px-0')}
         style={{ background: `radial-gradient(130% 38% at 50% 0%, rgba(211,24,9,0.14), transparent 62%), linear-gradient(180deg, #1C1D22 0%, ${FUNDO_MENU} 55%, #101114 100%)` }}
       >
-        {/* Marca: o logo direto sobre a barra (recolhida, em tamanho reduzido) */}
+        {/* Marca: o logo numa bolinha branca (menor com a barra recolhida) */}
         <Link href="/comunidade" aria-label="beOn Labs — início" {...dicaDe('beOn Labs')}
-          className={cx('flex shrink-0 items-center rounded-2xl transition-opacity hover:opacity-90', anel, expandido ? 'h-[60px] w-full px-3' : 'h-12 w-[60px] justify-center')}>
-          {expandido ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/jira/logobeonlabs.png" alt="" className="h-[46px] w-auto drop-shadow-[0_4px_14px_rgba(211,24,9,0.35)]" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/jira/logobeonlabs.png" alt="" className="w-[54px] max-w-none drop-shadow-[0_4px_12px_rgba(211,24,9,0.35)]" />
-          )}
+          className={cx('flex shrink-0 items-center rounded-full transition-transform hover:scale-[1.03]', anel, expandido ? 'ml-2 self-start' : 'justify-center')}>
+          <span className={cx('flex items-center justify-center rounded-full bg-white ring-1 ring-black/5 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.55)]', expandido ? 'h-16 w-16' : 'h-12 w-12')}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/jira/logobeonlabs.png" alt="" className={cx('h-auto max-w-none', expandido ? 'w-[50px]' : 'w-[38px]')} />
+          </span>
         </Link>
 
         {/* Abrir e fechar: botão preso na borda da barra */}
         <button type="button" onClick={alternar} aria-label={expandido ? 'Recolher o menu' : 'Expandir o menu'} aria-expanded={expandido}
           {...dicaDe('Expandir o menu')}
-          className={cx('absolute -right-3 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red', expandido ? 'top-[34px]' : 'top-[82px]')}>
+          className={cx('absolute -right-3 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red', expandido ? 'top-[36px]' : 'top-[28px]')}>
           {expandido ? <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
         </button>
 

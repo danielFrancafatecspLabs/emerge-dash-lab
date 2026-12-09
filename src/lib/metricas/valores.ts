@@ -110,6 +110,11 @@ export function valoresDasMetricas(o: {
     serie: criadosNoMes, serieUnidade: 'itens',
     leitura: `${criadosNoMes.reduce((s, p) => s + (p.valor ?? 0), 0)} experimentos entraram no portfólio em ${ano}; ${pct(qt.validadas + qt.refutadas, total)}% do total já foi concluído.`,
   }
+  const avaliadosAno = criadosNoMes.reduce((s, p) => s + (p.valor ?? 0), 0)
+  v.avaliados = {
+    valor: num(avaliadosAno), numero: avaliadosAno, legenda: `criados em ${ano}`, serie: criadosNoMes, serieUnidade: 'itens',
+    leitura: `${avaliadosAno} experimentos entraram no portfólio em ${ano}.`,
+  }
   const fatia = (id: keyof typeof qt, nome: string) => ({
     valor: num(qt[id]), numero: qt[id], legenda: `${pct(qt[id], total)}% do portfólio`, medidor: pct(qt[id], total),
     leitura: `${nome}: ${qt[id]} de ${total} experimentos (${pct(qt[id], total)}% do portfólio).`,

@@ -1,6 +1,10 @@
 // Mapa de Métricas: o catálogo de todas as métricas de experimentação do beOn Labs, com o que cada uma mede, de que
 // dados ela se compõe e como é calculada. O texto segue as regras do app (Semanal, Estratégia, Comparativo, Exploração):
 // quando uma regra muda lá, a ficha muda aqui. Os valores atuais saem de `valores.ts`.
+//
+// GOVERNANÇA: as regras de conta compartilhadas (média, mediana, outliers, status, série mensal) ficam em `regras.ts`.
+// Antes de mudar uma métrica, reaproveitar uma em outra tela ou criar uma parecida, revise juntos: a ficha aqui,
+// a regra em `regras.ts`, todas as telas listadas em `ondeAparece` e os testes. Uma métrica, uma regra, uma ficha.
 
 export type GrupoId = 'funil' | 'conversao' | 'tempo' | 'capacidade' | 'valor' | 'qualidade' | 'exploracao'
 
@@ -52,6 +56,13 @@ export const METRICAS: Metrica[] = [
     composicao: [BOARD_EXP],
     calculo: 'Contagem de todos os experimentos do board de Experimentação. As cinco fatias do funil (exploração, andamento, validadas, refutadas e cancelados) somam este total.',
     ondeAparece: ['Semanal', 'Weekly', 'Estratégia'], melhor: null,
+  },
+  {
+    id: 'avaliados', grupo: 'funil', nome: 'Experimentos avaliados', curto: 'Avaliados no período',
+    oQueE: 'Quantos experimentos entraram no portfólio no período: cada ideia que virou experimento para ser avaliada.',
+    composicao: [BOARD_EXP, 'Data de criação de cada experimento'],
+    calculo: 'Contagem dos experimentos criados no período, mês a mês e acumulada. Mesma base do total do Semanal.',
+    ondeAparece: ['Estratégia', 'Monitoramento', 'Mapa de Métricas'], melhor: 'maior',
   },
   {
     id: 'exploracao', grupo: 'funil', nome: 'Em exploração', curto: 'Em exploração',
@@ -108,7 +119,7 @@ export const METRICAS: Metrica[] = [
     id: 'cycleExperimentacao', grupo: 'tempo', nome: 'Cycle time da Experimentação', curto: 'Cycle time da Experimentação',
     oQueE: 'Tempo em que o experimento andou de fato: o lead time sem os períodos bloqueados.',
     composicao: [HISTORICO, 'Períodos bloqueados de cada experimento'],
-    calculo: 'Lead time da Experimentação menos os dias bloqueados. O número do período é a mediana dos experimentos concluídos nele.',
+    calculo: 'Lead time da Experimentação menos os dias bloqueados. No Comparativo, o número do período é a mediana dos experimentos concluídos nele. Na Estratégia (Jornada de Adoção), é a média sem os outliers de cada porte (regra de Tukey em regras.ts), e a série dos últimos 6 meses agrupa pelo mês em que a experimentação terminou.',
     ondeAparece: ['Comparativo', 'Estratégia'], melhor: 'menor',
   },
   {
@@ -129,21 +140,21 @@ export const METRICAS: Metrica[] = [
     id: 'aguardandoPiloto', grupo: 'tempo', nome: 'Cycle time de Aguardando piloto', curto: 'Aguardando piloto',
     oQueE: 'Quanto tempo uma hipótese validada espera até o piloto começar.',
     composicao: ['Histórico de status da iniciativa no board de Ideação'],
-    calculo: 'Dias que a iniciativa ficou em Aguardando piloto até sair da coluna. O número do período é a mediana das que saíram nele.',
-    ondeAparece: ['Comparativo'], melhor: 'menor',
+    calculo: 'Dias que a iniciativa ficou em Aguardando piloto (somando as passagens; a que ainda está lá conta até hoje). No Comparativo, o número do período é a mediana das que saíram nele; na Estratégia, a média vira a fase Transição para piloto da Jornada.',
+    ondeAparece: ['Comparativo', 'Estratégia'], melhor: 'menor',
   },
   {
     id: 'piloto', grupo: 'tempo', nome: 'Cycle time do Piloto', curto: 'Cycle time do Piloto',
     oQueE: 'Quanto dura um piloto em campo com a área de negócio.',
     composicao: ['Histórico de status da iniciativa no board de Ideação'],
-    calculo: 'Dias que a iniciativa ficou Em piloto até sair da coluna. O número do período é a mediana das que saíram nele.',
-    ondeAparece: ['Comparativo'], melhor: 'menor',
+    calculo: 'Dias que a iniciativa ficou Em piloto (somando as passagens; a que ainda está lá conta até hoje). No Comparativo, o número do período é a mediana das que saíram nele; na Estratégia, a média vira a fase Piloto da Jornada.',
+    ondeAparece: ['Comparativo', 'Estratégia'], melhor: 'menor',
   },
   {
     id: 'leadJornada', grupo: 'tempo', nome: 'Lead time da jornada', curto: 'Lead time da jornada',
     oQueE: 'O caminho completo de uma ideia: exploração, experimentação, transição para piloto, piloto e escala.',
     composicao: ['Histórico de status dos experimentos e das iniciativas', 'Períodos bloqueados'],
-    calculo: 'Soma do tempo médio de cada fase: exploração e experimentação sem os períodos bloqueados, mais transição para piloto, piloto e escala. Mostra também a fase que mais consome tempo (o gargalo).',
+    calculo: 'Soma do tempo médio de cada fase: exploração; experimentação sem os períodos bloqueados e sem outliers; transição para piloto (tempo em Aguardando piloto); piloto (tempo Em piloto); e escala. Mostra também a fase que mais consome tempo (o gargalo).',
     ondeAparece: ['Estratégia'], melhor: 'menor',
   },
 
@@ -220,7 +231,7 @@ export const METRICAS: Metrica[] = [
     oQueE: 'Experimentos que terminaram, com a hipótese validada ou refutada.',
     composicao: ['Data de conclusão de cada experimento (pelo histórico)'],
     calculo: 'Contagem dos experimentos que chegaram a Concluído no período (aqui, o ano atual).',
-    ondeAparece: ['Comparativo', 'Estratégia'], melhor: 'maior',
+    ondeAparece: ['Comparativo', 'Estratégia', 'Monitoramento'], melhor: 'maior',
   },
   {
     id: 'concluidosPorComplexidade', grupo: 'capacidade', nome: 'Concluídos por complexidade', curto: 'Concluídos por complexidade',

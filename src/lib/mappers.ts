@@ -27,6 +27,7 @@ import { epicBloqueado, sinaisDeBloqueio } from './bloqueio'
 import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
 import type { MetaCategoria } from './portfolio-classifier'
 import { metaDoCampoJira } from './meta-estrategica'
+import { media, normalizarStatus, porMes, semOutliers } from './metricas/regras'
 // Simplified type for board configuration (shape varies by API); keep as any to avoid strict coupling here
 type JiraBoardConfiguration = any
 import type { SegmentoMercado } from './segmento-classifier'
@@ -643,6 +644,7 @@ export function buildDashboardData(
     epicChangelogs,
     epicsRaw
   )
+  leadTimeJornadaResult.experimentacaoMensal = experimentacaoMensal(cycleTimeExpResult.mantidos)
 
   return {
     iniciativas,
@@ -799,6 +801,20 @@ function calculateExploracaoDias(
 
   if (todosDias.length === 0) return 0
   return Math.round(todosDias.reduce((s, d) => s + d, 0) / todosDias.length)
+}
+
+/**
+ * Tempo de experimentação dos últimos 6 meses, mês a mês: a média (sem bloqueio e sem outliers) dos experimentos que
+ * terminaram a experimentação em cada mês. Mês sem experimento terminado fica de fora.
+ */
+function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date()) {
+  const serie: { mes: string; ano: number; dias: number; experimentos: number }[] = []
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
+    const doMes = registros.filter(r => { const f = new Date(r.fim); return f.getFullYear() === d.getFullYear() && f.getMonth() === d.getMonth() })
+    if (doMes.length) serie.push({ mes: MESES_ABREV[d.getMonth()], ano: d.getFullYear(), dias: media(doMes.map(r => r.dias)), experimentos: doMes.length })
+  }
+  return serie
 }
 
 /**
@@ -1037,7 +1053,7 @@ function calculateCycleTimeExperimentacao(
 function calculateCycleTimeExperimentacaoDetalhado(
   epicChangelogs: Record<string, ChangelogEntry[]>,
   epicsRaw: JiraIssue[]
-): { ciclos: CycleTimeEstagio[]; geral: CycleTimeEstagio; diagnostico: CycleTimeDiagnostico } {
+): { ciclos: CycleTimeEstagio[]; geral: CycleTimeEstagio; mantidos: { key: string; dias: number; fim: number }[]; diagnostico: CycleTimeDiagnostico } {
   const EXPERIMENTACAO_NAMES = new Set(['Em andamento', 'In Progress', 'EM VALIDAÇÃO'])
   const CONCLUIDO_IDS = new Set(['10003', '10019'])
 
@@ -1052,9 +1068,8 @@ function calculateCycleTimeExperimentacaoDetalhado(
     'G':      'G',
   }
 
-  // Acumulador por porte (cycle time e blocked time)
-  const porteCycleTimes: Record<string, number[]> = {}
-  const porteBlockedTimes: Record<string, number[]> = {}
+  // Um registro por experimento concluído: tempo em experimentação sem bloqueio, tempo bloqueado e quando terminou.
+  const registros: { key: string; porte: string; dias: number; bloqueado: number; fim: number }[] = []
 
   // Lista de Epics sem porte (para diagnóstico)
   const semPorteList: { key: string; nome: string; cycleTimeDias: number }[] = []
@@ -1130,12 +1145,20 @@ function calculateCycleTimeExperimentacaoDetalhado(
         })
       }
 
-      if (!porteCycleTimes[porte]) porteCycleTimes[porte] = []
-      porteCycleTimes[porte].push(epicCycleTime)
-      if (!porteBlockedTimes[porte]) porteBlockedTimes[porte] = []
-      porteBlockedTimes[porte].push(epicBlockedTime)
+      registros.push({ key: epic.key, porte, dias: epicCycleTime, bloqueado: epicBlockedTime, fim: Math.max(...periodos.map(p => p.fim)) })
     }
   }
+
+  // Outliers saem por porte (alta complexidade é naturalmente mais longa): regra de Tukey, em lib/metricas/regras.ts.
+  const mantidosPorPorte: Record<string, typeof registros> = {}
+  const removidosPorPorte: Record<string, number> = {}
+  for (const porte of new Set(registros.map(r => r.porte))) {
+    const { mantidos, removidos } = semOutliers(registros.filter(r => r.porte === porte), r => r.dias)
+    mantidosPorPorte[porte] = mantidos
+    removidosPorPorte[porte] = removidos.length
+  }
+  const porteCycleTimes: Record<string, number[]> = Object.fromEntries(Object.entries(mantidosPorPorte).map(([k, l]) => [k, l.map(r => r.dias)]))
+  const porteBlockedTimes: Record<string, number[]> = Object.fromEntries(Object.entries(mantidosPorPorte).map(([k, l]) => [k, l.map(r => r.bloqueado)]))
 
   // Ordem de exibição: P, M, G, depois "Sem porte"
   const ORDEM = ['P', 'M', 'G', 'Sem porte']
@@ -1164,6 +1187,7 @@ function calculateCycleTimeExperimentacaoDetalhado(
       medianaDias: mediana,
       qtdIniciativas: sorted.length,
       blockedTimeDias: blockedTimeMedio,
+      outliersRemovidos: removidosPorPorte[porte] ?? 0,
     })
   }
 
@@ -1186,11 +1210,13 @@ function calculateCycleTimeExperimentacaoDetalhado(
     blockedTimeDias: todosBloqueios.length > 0
       ? Math.round(todosBloqueios.reduce((s, d) => s + d, 0) / todosBloqueios.length)
       : 0,
+    outliersRemovidos: Object.values(removidosPorPorte).reduce((s, n) => s + n, 0),
   }
 
   return {
     ciclos: resultado,
     geral,
+    mantidos: Object.values(mantidosPorPorte).flat(),
     diagnostico: {
       totalEpics: epicsRaw.length,
       analisados,
@@ -1431,12 +1457,17 @@ function calculateCycleTimeIdeacao(
    * O status "Finalizado" é ambíguo: pode ser EM ESCALA (id=10504) ou FINALIZADO (id=10003).
    * Usamos o status atual da iniciativa para desambiguar.
    */
+  // Nomes comparados sem caixa nem acento: o Jira mistura "Aguardando piloto", "Aguardando Piloto" e "AGUARDANDO PILOTO".
+  const PIPELINE_NORMALIZADO: Record<string, string> = Object.fromEntries(
+    Object.entries(STATUS_NOME_PIPELINE).map(([nome, estagio]) => [normalizarStatus(nome), estagio]))
   function resolveEstagio(nomeStatus: string, iniciativaStatusId: string): string | undefined {
-    if (nomeStatus === 'Finalizado' || nomeStatus === 'FINALIZADO' || nomeStatus === 'Done') {
+    const n = normalizarStatus(nomeStatus)
+    if (n === 'FINALIZADO' || n === 'DONE') {
       if (iniciativaStatusId === EM_ESCALA_STATUS_ID) return 'EM ESCALA'
       return 'FINALIZADO'
     }
-    return STATUS_NOME_PIPELINE[nomeStatus]
+    if (n === 'EM ESCALA') return 'EM ESCALA'
+    return PIPELINE_NORMALIZADO[n]
   }
 
   // Ordem de exibição (pipeline order)
@@ -1473,9 +1504,14 @@ function calculateCycleTimeIdeacao(
       (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime()
     )
 
-    // Rastreia: para cada nome de status, quando a iniciativa entrou nele
+    // Rastreia: para cada nome de status, quando a iniciativa entrou nele. O tempo de cada estágio é somado por
+    // iniciativa (quem saiu e voltou conta uma vez, com o tempo total na coluna).
     const entradas: Record<string, number> = {} // nomeStatus → timestamp de entrada
     const iniciativaStatusId = ini.fields.status.id
+    const diasNaIniciativa: Record<string, number> = {}
+    const somar = (estagio: string | undefined, dias: number) => {
+      if (estagio && estagioDias[estagio] && dias > 0) diasNaIniciativa[estagio] = (diasNaIniciativa[estagio] ?? 0) + dias
+    }
 
     for (const entry of sorted) {
       for (const item of entry.items) {
@@ -1487,13 +1523,7 @@ function calculateCycleTimeIdeacao(
 
         // Saiu de um status
         if (fromNome && entradas[fromNome] !== undefined) {
-          const dias = Math.round((ts - entradas[fromNome]) / MS_POR_DIA)
-          if (dias > 0) {
-            const estagio = resolveEstagio(fromNome, iniciativaStatusId)
-            if (estagio && estagioDias[estagio]) {
-              estagioDias[estagio].push(dias)
-            }
-          }
+          somar(resolveEstagio(fromNome, iniciativaStatusId), Math.round((ts - entradas[fromNome]) / MS_POR_DIA))
           delete entradas[fromNome]
         }
 
@@ -1507,16 +1537,11 @@ function calculateCycleTimeIdeacao(
     // Para status onde a iniciativa ainda está (não saiu), conta até hoje
     const agora = Date.now()
     for (const [nomeStatus, entradaTs] of Object.entries(entradas)) {
-      if (nomeStatus === ini.fields.status.name) {
-        const dias = Math.round((agora - entradaTs) / MS_POR_DIA)
-        if (dias > 0) {
-          const estagio = resolveEstagio(nomeStatus, iniciativaStatusId)
-          if (estagio && estagioDias[estagio]) {
-            estagioDias[estagio].push(dias)
-          }
-        }
+      if (normalizarStatus(nomeStatus) === normalizarStatus(ini.fields.status.name)) {
+        somar(resolveEstagio(nomeStatus, iniciativaStatusId), Math.round((agora - entradaTs) / MS_POR_DIA))
       }
     }
+    for (const [estagio, dias] of Object.entries(diasNaIniciativa)) estagioDias[estagio].push(dias)
   }
 
   // Monta resultado
@@ -1699,7 +1724,15 @@ export function buildMonitoramentoData(data: DashboardData, periodo: PeriodoFilt
     acumuladoBeneficio += epicsNoMes.reduce((s, e) => s + (e.beneficioQuantitativo ?? 0), 0)
     beneficioAcumulado.push({ mes, ano, valor: acumuladoBeneficio })
   }
-  const burnup: SerieMensal = { realizado, beneficio: beneficioAcumulado, anteriores: anteriores.length, noPeriodo: doPeriodo.length }
+  // Avaliados: todo experimento criado no board de Experimentação, pela data de criação (a mesma base do total do
+  // Semanal). Acumula só dentro do período; o que foi criado antes fica como referência.
+  const avaliadosMes = porMes(todosEpics, meses, e => e.criadoEm)
+  const avaliadosAnteriores = todosEpics.filter(e => !e.criadoEm || new Date(e.criadoEm).getTime() < inicio).length
+  const avaliados = avaliadosMes.map(m => ({ mes: m.mes, ano: m.ano, valor: m.acumulado, epics: avaliadosMes.filter(x => x.ano * 12 + x.mesIdx <= m.ano * 12 + m.mesIdx).flatMap(x => x.noMes) }))
+  const burnup: SerieMensal = {
+    realizado, beneficio: beneficioAcumulado, anteriores: anteriores.length, noPeriodo: doPeriodo.length,
+    avaliados, avaliadosNoPeriodo: avaliadosMes.at(-1)?.acumulado ?? 0, avaliadosAnteriores,
+  }
 
   // ── Benefício por Área (via domínio) ──
   const areaMap = new Map<string, number>()
