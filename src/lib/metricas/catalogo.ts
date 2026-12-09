@@ -250,6 +250,20 @@ export const METRICAS: Metrica[] = [
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
   },
   {
+    id: 'potencialControle', grupo: 'valor', nome: 'Potencial no controle financeiro', curto: 'Potencial (Financeiro)',
+    oQueE: 'O benefício potencial que o Financeiro acompanha: todo experimento com benefício informado, menos os cancelados.',
+    composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
+    calculo: 'Soma do benefício dos experimentos não cancelados (refutados continuam na conta, como na Estratégia). Regra em lib/beneficios-resumo.ts.',
+    ondeAparece: ['Benefícios'], melhor: 'maior',
+  },
+  {
+    id: 'validadoFinanceiro', grupo: 'valor', nome: 'Benefício validado pelo Financeiro', curto: 'Validado pelo Financeiro',
+    oQueE: 'O valor que o Financeiro confirmou no controle de benefícios do portal.',
+    composicao: ['Status de validação registrado pelo Financeiro', 'Valor validado informado (ou o potencial, sem ele)'],
+    calculo: 'Soma do valor validado dos experimentos com status Validado, sem os cancelados. Taxa de validação = validado ÷ potencial no controle.',
+    ondeAparece: ['Benefícios'], melhor: 'maior',
+  },
+  {
     id: 'beneficioValidadas', grupo: 'valor', nome: 'Benefício das hipóteses validadas', curto: 'Benefício validado',
     oQueE: 'O valor potencial dos experimentos que confirmaram a hipótese.',
     composicao: ['Campo Benefício Quantitativo (R$)', 'Hipóteses validadas'],

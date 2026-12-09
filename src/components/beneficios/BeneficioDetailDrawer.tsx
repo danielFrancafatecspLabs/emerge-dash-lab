@@ -5,8 +5,8 @@ import {
   X, Loader2, Check,
   DollarSign, Wallet, MessageSquareText, History, Calendar, User, Building2,
 } from 'lucide-react'
-import type { BeneficioEpicRow } from './BeneficiosClient'
-import { STATUS_CONFIG } from './BeneficiosClient'
+import type { BeneficioEpicRow } from './comum'
+import { STATUS_CONFIG } from './comum'
 import type { ValidacaoBeneficio, StatusValidacao } from '@/lib/beneficios'
 
 interface Props {
