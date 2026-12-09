@@ -254,6 +254,8 @@ export interface DashboardData {
   /** Classe de cada experimento no benefício potencial, calculada com todos os experimentos antes do filtro de período
    * (lib/metricas/potencial.ts). Sem o campo, a tela calcula na hora. */
   classesNoPotencial?: Record<string, import('./metricas/potencial').ClasseNoPotencial>
+  /** Período do filtro que gerou estes dados (filtrarDashboardData); sem o campo, todo o período. */
+  periodo?: import('./periodo-filter').PeriodoFiltro
   totalEpicsAtivos: number
   beneficioTotal: number
   beneficioMedio: number

@@ -197,3 +197,47 @@ describe('o que fica fora do benefício potencial', () => {
     expect(r.beneficio + r.foraDoPotencial.reduce((s, i) => s + i.valor, 0)).toBe(cadastrado)
   })
 })
+
+describe('potencial = o que ainda não foi validado; validado pelo Financeiro', () => {
+  // GL-920 (Integridade do Produto) é validado em 2026; o experimento dele sai do potencial a partir de 2026.
+  const integridade = epic('GL-921', 'GL-920', { status: ANDAMENTO, beneficioQuantitativo: 250, criadoEm: '2025-03-01T10:00:00.000-0300' })
+  const outro = epic('GL-30', 'GL-300', { status: ANDAMENTO, beneficioQuantitativo: 40, criadoEm: '2025-03-01T10:00:00.000-0300' })
+  const data = {
+    allEpics: [integridade, outro],
+    iniciativas: [ini('GL-920', PILOTO, [integridade]), ini('GL-300', EXPERIMENTACAO, [outro])],
+    mercadosSegmento: [], pilotoStatusIds: [], escalaStatusIds: [],
+  } as unknown as DashboardData
+
+  it('em todo o período: o validado sai do potencial e conta no Validado', () => {
+    const r = resultadosDaEstrategia(filtrarDashboardData(data, { tipo: 'tudo' }))
+    expect(r.beneficio).toBe(40)
+    expect(r.validado.total).toBe(254_000_000 + 5_000_000 + 4_000_000)
+    expect(r.foraDoPotencial.find(i => i.epic.key === 'GL-921')?.motivo).toBe('validado')
+    expect(buildWeeklyData(filtrarDashboardData(data, { tipo: 'tudo' })).beneficioConsiderado).toBe(40)
+  })
+
+  it('em 2025 a validação ainda não tinha acontecido: tudo é potencial e o Validado é zero', () => {
+    const d = filtrarDashboardData(data, { tipo: 'ano', ano: 2025 })
+    const r = resultadosDaEstrategia(d)
+    expect(r.beneficio).toBe(290)
+    expect(r.validado.total).toBe(0)
+    const w = buildWeeklyData(d)
+    expect(w.beneficioConsiderado).toBe(290)
+    expect(w.beneficioValidado).toBe(0)
+  })
+})
+
+describe('etapas da iniciativa pela coluna do board de Ideação', () => {
+  it('a coluna decide Aguardando piloto, Em piloto (Em execução) e Em escala', async () => {
+    const { etapaValidada } = await import('@/lib/hipoteses')
+    const s = (coluna: string, id = '1', name = 'Qualquer') => ({ id, name, coluna })
+    expect(etapaValidada(s('Aguardando Piloto'))).toBe('aguardando')
+    expect(etapaValidada(s('EM EXECUÇÃO'))).toBe('piloto')
+    expect(etapaValidada(s('Em piloto'))).toBe('piloto')
+    expect(etapaValidada(s('EM ESCALA'))).toBe('escala')
+    expect(etapaValidada(s('FINALIZADO'))).toBe('escala')
+    expect(etapaValidada(s('PRONTO PARA EXECUÇÃO', '10067', 'PRONTO PARA EXECUÇÃO'))).toBeNull()
+    // O status tem o id de Em piloto, mas o time o deixou na coluna Concluído: vale a coluna
+    expect(etapaValidada(s('Concluído', '12847', 'EM PILOTO'))).toBeNull()
+  })
+})

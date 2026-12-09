@@ -246,7 +246,7 @@ export const METRICAS: Metrica[] = [
     id: 'beneficio', grupo: 'valor', nome: 'Benefício potencial', curto: 'Benefício potencial',
     oQueE: 'O valor que as áreas de negócio estimam para os experimentos em jogo.',
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
-    calculo: 'Soma do benefício de tudo o que não foi cancelado nem teve a hipótese refutada: exploração, andamento, outras fases em aberto (como Pronto para execução), hipóteses validadas (inclusive por ajuste confirmado pelo time) e concluídos cujo experimento continua em outro ciclo. Regra única em lib/metricas/potencial.ts. O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts). Na Estratégia, "Fora do potencial" lista o que ficou de fora e o motivo (cancelado, refutado, repetido) e o que entra por regra especial.',
+    calculo: 'O potencial é o que ainda não foi validado: experimentos validados pelo Financeiro (lib/estrategia/validados.ts) saem do potencial e entram no Validado, a partir do ano da validação (antes dele, ainda eram potencial). Soma do benefício de tudo o que não foi cancelado nem teve a hipótese refutada: exploração, andamento, outras fases em aberto (como Pronto para execução), hipóteses validadas (inclusive por ajuste confirmado pelo time) e concluídos cujo experimento continua em outro ciclo. Regra única em lib/metricas/potencial.ts. O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts). Na Estratégia, "Fora do potencial" lista o que ficou de fora e o motivo (cancelado, refutado, repetido) e o que entra por regra especial.',
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
   },
   {

@@ -111,13 +111,17 @@ export interface SemanalMetrica {
 export interface SemanalBeneficioDetalhe {
   itens: EpicConsiderado[]
   fora: { cancelados: number; refutados: number }
+  /** Benefícios validados pelo Financeiro no período (contam no Validado, não no potencial). */
+  validados?: import('./estrategia/validados').BeneficioValidado[]
 }
 
 export interface SemanalResumo {
   totalExperimentos: number
   fatias: SemanalFatia[]
-  /** Benefício potencial dos Epics em exploração, em andamento e com hipótese validada (sem cancelados e refutados). */
+  /** Benefício potencial: o que ainda não foi validado (sem cancelados, refutados e o já validado). */
   beneficioTotal: number
+  /** Benefício validado pelo Financeiro até o fim do período (lib/estrategia/validados.ts), o mesmo da Estratégia. */
+  beneficioValidado: number
   beneficioDetalhe: SemanalBeneficioDetalhe
   exploracao: { oportunidades: number; ideiasNaoAvaliadas: number; beneficio: number }
   experimentacao: { experimentos: number; beneficio: number }
@@ -396,7 +400,8 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
-    beneficioDetalhe: { itens: weekly.epicsConsiderados, fora: weekly.foraDaConta },
+    beneficioValidado: weekly.beneficioValidado,
+    beneficioDetalhe: { itens: weekly.epicsConsiderados, fora: weekly.foraDaConta, validados: weekly.validados },
     semBeneficio: weekly.semBeneficio.count,
     semSponsor: weekly.semSponsor.count,
     epicsAtivos: weekly.semBeneficio.base,
@@ -435,6 +440,7 @@ interface ResumoInput {
   exploracao: number
   ideiasNaoAvaliadas: number
   beneficioTotal: number
+  beneficioValidado: number
   beneficioDetalhe: SemanalBeneficioDetalhe
   semBeneficio: number
   semSponsor: number
@@ -460,6 +466,7 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     totalExperimentos: totalFatias,
     fatias: labels.map(([id, label], k) => ({ id, label, quantidade: qtds[k], pct: pcts[k], pctDecimal: pct1(qtds[k], totalFatias) })),
     beneficioTotal: i.beneficioTotal,
+    beneficioValidado: i.beneficioValidado,
     beneficioDetalhe: i.beneficioDetalhe,
     exploracao: { oportunidades: i.backlog.length, ideiasNaoAvaliadas: i.ideiasNaoAvaliadas, beneficio: soma(i.backlog) },
     experimentacao: { experimentos: i.andamento.length, beneficio: soma(i.andamento) },
@@ -599,7 +606,7 @@ export const SAMPLE_SEMANAL_DATA: SemanalData = (() => {
     total: 210, backlog: sec('backlog'), andamento: sec('andamento'), aguardando: sec('aguardando'),
     piloto: sec('piloto'), escala: sec('escala'), cancelados: 88, refutadas: 60, ideiasNaoAvaliadas: 45,
     validadas: sec('aguardando').length + sec('piloto').length + sec('escala').length, exploracao: sec('backlog').length,
-    beneficioTotal: 416_000_000, beneficioDetalhe: { itens: [], fora: { cancelados: 88, refutados: 60 } },
+    beneficioTotal: 153_000_000, beneficioValidado: 263_000_000, beneficioDetalhe: { itens: [], fora: { cancelados: 88, refutados: 60 } },
     semBeneficio: ativos.filter(r => !r.beneficio).length, semSponsor: ativos.filter(r => !r.diretor).length, epicsAtivos: ativos.length,
   })
   // Sem Jira não há tecnologia, prioridade nem bloqueio: o exemplo mostra só a distribuição por área.

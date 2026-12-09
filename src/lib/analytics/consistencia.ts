@@ -512,7 +512,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
   const grupos = gruposDoFunil(tudo.allEpics)
   const fase = (id: string) => k(e.weekly.stages.find(s => s.id === id)?.experimentos ?? [])
   const portExpDe = (teste: (x: PortfolioDados['experimentos'][number]) => boolean) => k(e.portfolio.experimentos.filter(teste))
-  const portIniNa = (et: string) => k(e.portfolio.iniciativas.filter(i => etapaValidada({ id: i.statusId, name: i.status }) === et))
+  const portIniNa = (et: string) => k(e.portfolio.iniciativas.filter(i => etapaValidada({ id: i.statusId, name: i.status, coluna: i.colunaJira }) === et))
 
   const verificacoes: Verificacao[] = [
     conferir('total', 'Total de experimentos', 'Todos os Epics do board de Experimentação.', 'telas', {

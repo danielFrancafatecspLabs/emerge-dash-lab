@@ -135,7 +135,7 @@ export const SEM_CONCLUIDO = 'Sem experimento concluído'
 export type Hipotese = (typeof HIPOTESES)[number]
 
 export function iniciativaValidada(i: IniciativaItem): boolean {
-  return etapaValidada({ id: i.statusId, name: i.status }) !== null
+  return etapaValidada({ id: i.statusId, name: i.status, coluna: i.colunaJira }) !== null
 }
 
 /** Na iniciativa: a hipótese dos experimentos concluídos dela (todos têm a mesma mãe, então a mesma hipótese). */
@@ -506,7 +506,7 @@ export function resumir(itens: ItemPortfolio[], ctx: Contexto, completo = false)
     ctx.experimentos.forEach(e => experimentos.set(e.key, e))
   }
   const hipoteses = [...experimentos.values()].map(e => hipoteseDe(e, ctx))
-  const etapas = [...iniciativas.values()].map(i => etapaValidada({ id: i.statusId, name: i.status }))
+  const etapas = [...iniciativas.values()].map(i => etapaValidada({ id: i.statusId, name: i.status, coluna: i.colunaJira }))
   return {
     total: itens.length,
     ativos: itens.filter(i => i.situacao !== 'cancelado').length,

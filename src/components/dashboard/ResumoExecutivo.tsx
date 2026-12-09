@@ -10,7 +10,7 @@ import { formatBRL } from '@/lib/mappers'
 import EpicModal from './EpicModal'
 import { MOTIVOS_FORA_DO_POTENCIAL, type MotivoForaDoPotencial, type ResultadosEstrategia } from '@/lib/estrategia/resultados'
 import ForaDoPotencialModal from './ForaDoPotencialModal'
-import { BENEFICIOS_VALIDADOS, totalValidado } from '@/lib/estrategia/validados'
+import { BENEFICIOS_VALIDADOS } from '@/lib/estrategia/validados'
 import type { EstadoDaClassificacao } from '@/lib/portfolio-classifier'
 
 interface Props { data: DashboardData; resultados: ResultadosEstrategia; jiraUrl?: string | null; classificacao?: EstadoDaClassificacao }
@@ -29,11 +29,12 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
   const [modal, setModal] = useState<{ title: string; epics: EpicDetail[]; repetidos?: EpicDetail[] } | null>(null)
   // Benefício repetido (ciclos/cópias): fora da soma do potencial, mostrado à parte (lib/metricas/beneficio-repetido.ts).
   const repetidos = (data.allEpics ?? []).filter(e => e.beneficioRepetidoDe && !/cancel|descontinu/i.test(e.status?.name ?? ''))
-  const validado = totalValidado()
+  // Validado no período (a validação vale a partir do ano em que aconteceu) e potencial = o que ainda não foi validado.
+  const validado = resultados.validado.total
   const potencial = resultados.beneficio
   const totalMetas = METAS.reduce((s, k) => s + data.metasAgregadas[k].valor, 0)
   const doJira = new Map(data.allEpics?.map(e => [e.key, e]) ?? [])
-  const epicsValidados = BENEFICIOS_VALIDADOS.map(b => ({
+  const epicsValidados = resultados.validado.itens.map(b => ({
     ...(b.chave ? doJira.get(b.chave) : undefined),
     key: b.chave ?? b.nome, nome: b.nome, status: (b.chave && doJira.get(b.chave)?.status) || { id: '', name: 'Validado' },
     sponsor: b.diretor, dominio: b.area, beneficioQuantitativo: b.valor,
@@ -56,7 +57,7 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
             title="Perspectiva de ganho da área de negócio, caso o problema se confirme na experimentação. Soma do portfólio, sem os cancelados.">
             <p className={`${rotulo} flex items-center gap-1 text-gray-500`}><TrendingUp size={12} aria-hidden />Potencial</p>
             <p className="mt-1 text-[26px] font-black leading-none tracking-tight text-gray-900">{formatBRL(potencial)}</p>
-            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas · em aberto e hipóteses validadas{repetidos.length ? ' · sem repetidos' : ''}</p>
+            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas · ainda não validado (em aberto e hipóteses validadas){repetidos.length ? ' · sem repetidos' : ''}</p>
             {botao(() => setModal({ title: 'Experimentos contemplados no benefício potencial (regra do Semanal)', epics: resultados.comBeneficio, repetidos }))}
           </div>
           <div className="flex flex-col rounded-xl bg-gradient-to-br from-[#C0282D] to-[#8F0F05] px-3.5 py-3 text-white"
@@ -72,7 +73,10 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
         <div>
           <p className={`${rotulo} mb-1 text-gray-400`}>Benefício validado</p>
           <ul className="divide-y divide-gray-100 rounded-xl ring-1 ring-inset ring-gray-100">
-            {BENEFICIOS_VALIDADOS.map(b => (
+            {resultados.validado.itens.length === 0 && (
+              <li className="px-3 py-2 text-[12px] text-gray-500">Nada validado até o fim deste período: as validações do Financeiro são de {Math.min(...BENEFICIOS_VALIDADOS.map(v => v.anoDaValidacao))}. Aqui, o benefício ainda conta como potencial.</li>
+            )}
+            {resultados.validado.itens.map(b => (
               <li key={b.nome} className="flex items-center gap-2 px-3 py-2" title={b.descricao}>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1 truncate text-[13px] font-bold text-gray-900">
@@ -104,7 +108,7 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
                 <span className="text-[11px] text-gray-500"><b className="tabular-nums text-gray-800">{formatBRL(total)}</b> em {fora.length} exp. · <span className="text-[#C0282D] underline-offset-2 hover:underline">ver por quê</span></span>
               </button>
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {(['refutado', 'cancelado', 'repetido'] as const).filter(m => porMotivo(m).length).map(m => (
+                {(['validado', 'refutado', 'cancelado', 'repetido'] as const).filter(m => porMotivo(m).length).map(m => (
                   <button key={m} type="button" onClick={() => setFora(m)}
                     className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600 transition-colors hover:bg-gray-200"
                     title={MOTIVOS_FORA_DO_POTENCIAL[m].regra}>

@@ -202,19 +202,26 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
         </Caixa>
       )}
 
-      {/* Benefício potencial total */}
+      {/* Benefício: potencial (ainda não validado) à esquerda e validado pelo Financeiro à direita */}
       <Caixa x={P.beneficio.x} y={P.topoCartoes} w={P.beneficio.w} h={P.alturaTopo}
-        style={{ background: C.escuro, borderRadius: 14, color: '#fff', textAlign: 'center', cursor: onDetalhesBeneficio ? 'pointer' : 'default' }}>
+        style={{ background: C.escuro, borderRadius: 14, color: '#fff', cursor: onDetalhesBeneficio ? 'pointer' : 'default' }}>
         <div onClick={onDetalhesBeneficio} title="Ver os experimentos que compõem o benefício" style={{ position: 'absolute', inset: 0 }}>
-          <div style={{ marginTop: 26, fontSize: 10.5, fontWeight: 800, letterSpacing: 2.6 }}>BENEFÍCIO POTENCIAL TOTAL</div>
-          <div style={{ marginTop: 10, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8 }}>
-            <span style={{ fontSize: 17 }}>R$</span>
-            <span style={{ fontSize: 28, fontWeight: 800 }}>{formatMilhoes(r.beneficioTotal, '', true).trim()}</span>
-            <span style={{ fontSize: 20, fontWeight: 800 }}>milhões</span>
-          </div>
-          <div style={{ margin: '6px auto 0', width: 250, fontSize: 10.5, lineHeight: 1.35, color: '#E6E1E0' }}>
-            Concedido pelas áreas de negócio para os experimentos (sem cancelados e refutados)
-          </div>
+          <div style={{ marginTop: 16, textAlign: 'center', fontSize: 10.5, fontWeight: 800, letterSpacing: 2.6 }}>BENEFÍCIO</div>
+          <div style={{ position: 'absolute', left: P.beneficio.w / 2, top: 42, width: 1, height: 70, background: 'rgba(255,255,255,0.18)' }} />
+          {([
+            ['POTENCIAL', r.beneficioTotal, 'ainda não validado', '#fff'],
+            ['VALIDADO', r.beneficioValidado, 'pelo Financeiro', '#FF8C82'],
+          ] as const).map(([rot, valor, sub, cor], k) => (
+            <div key={rot} style={{ position: 'absolute', left: k * (P.beneficio.w / 2), top: 40, width: P.beneficio.w / 2, textAlign: 'center' }}>
+              <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: '#CFC8C7' }}>{rot}</div>
+              <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, color: cor }}>
+                <span style={{ fontSize: 13 }}>R$</span>
+                <span style={{ fontSize: 27, fontWeight: 800, lineHeight: 1 }}>{formatMilhoes(valor, '', true).trim()}</span>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>mi</span>
+              </div>
+              <div style={{ marginTop: 6, fontSize: 10.5, color: '#E6E1E0' }}>{sub}</div>
+            </div>
+          ))}
         </div>
       </Caixa>
 

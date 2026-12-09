@@ -34,6 +34,8 @@ interface ItemComum {
   status: string
   /** Id do status no Jira (as regras oficiais, como a das hipóteses, usam o id). */
   statusId: string
+  /** Nome da coluna do board no Jira (anotado na leitura), a fonte da verdade das etapas. */
+  colunaJira?: string | null
   /** Id da coluna do board em que o item está. */
   coluna: string
   situacao: Situacao

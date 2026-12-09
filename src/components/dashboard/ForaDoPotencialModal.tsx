@@ -7,12 +7,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Ban, Copy, FlaskConicalOff, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Ban, Copy, FlaskConicalOff, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { formatBRL } from '@/lib/mappers'
 import { GRUPOS_DO_POTENCIAL, MOTIVOS_FORA_DO_POTENCIAL, type ItemForaDoPotencial, type ItemPorRegraEspecial, type MotivoForaDoPotencial } from '@/lib/estrategia/resultados'
 
-const ORDEM: MotivoForaDoPotencial[] = ['refutado', 'cancelado', 'repetido']
+const ORDEM: MotivoForaDoPotencial[] = ['validado', 'refutado', 'cancelado', 'repetido']
 const ESTILO: Record<MotivoForaDoPotencial, { icone: LucideIcon; cor: string; fundo: string }> = {
+  validado: { icone: BadgeCheck, cor: '#047857', fundo: '#D1FAE5' },
   refutado: { icone: FlaskConicalOff, cor: '#B45309', fundo: '#FEF3C7' },
   cancelado: { icone: Ban, cor: '#6B7280', fundo: '#F3F4F6' },
   repetido: { icone: Copy, cor: '#7C2D12', fundo: '#FFEDD5' },
@@ -150,7 +151,7 @@ export default function ForaDoPotencialModal({ itens, especiais = [], potencial,
                         <span className="font-medium text-gray-900">{i.epic.nome}</span>
                         <span className="mt-0.5 block text-[11px] text-gray-500">{i.detalhe}{i.epic.dominio ? ` · ${i.epic.dominio}` : ''}</span>
                       </span>
-                      <span className="flex-shrink-0 font-semibold tabular-nums text-gray-500 line-through decoration-gray-300">{formatBRL(i.valor)}</span>
+                      <span className={`flex-shrink-0 font-semibold tabular-nums ${m === 'validado' ? 'text-emerald-700' : 'text-gray-500 line-through decoration-gray-300'}`}>{formatBRL(i.valor)}</span>
                     </li>
                   ))}
                 </ul>
