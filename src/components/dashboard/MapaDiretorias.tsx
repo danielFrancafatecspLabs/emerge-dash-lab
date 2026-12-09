@@ -14,6 +14,8 @@ interface Props {
   epics: EpicDetail[]
   /** Domínio usado quando o experimento não tem o dele (ex.: o da iniciativa-mãe). A contagem é sempre por experimento. */
   dominioReserva?: (e: EpicDetail) => string | null | undefined
+  /** Experimentos que entram no benefício potencial (regra do Semanal): só eles somam no benefício da diretoria. */
+  noPotencial?: Set<string>
 }
 
 interface Diretoria { nome: string; epics: EpicDetail[]; qtd: number; beneficio: number }
@@ -23,7 +25,7 @@ const SEM_DOMINIO = 'Sem diretoria'
 const VISIVEIS = 7
 const VERMELHO = '#CC0000'
 
-export default function MapaDiretorias({ epics, dominioReserva }: Props) {
+export default function MapaDiretorias({ epics, dominioReserva, noPotencial }: Props) {
   const [ordem, setOrdem] = useState<Ordem>('qtd')
   const [todas, setTodas] = useState(false)
   const [aberta, setAberta] = useState<{ titulo: string; epics: EpicDetail[] } | null>(null)
@@ -33,7 +35,7 @@ export default function MapaDiretorias({ epics, dominioReserva }: Props) {
     for (const e of epics) {
       const nome = e.dominio?.trim() || dominioReserva?.(e)?.trim() || SEM_DOMINIO
       const d = mapa.get(nome) ?? { nome, epics: [], qtd: 0, beneficio: 0 }
-      d.epics.push(e); d.qtd++; d.beneficio += beneficioDe(e)
+      d.epics.push(e); d.qtd++; d.beneficio += !noPotencial || noPotencial.has(e.key) ? beneficioDe(e) : 0
       mapa.set(nome, d)
     }
     const valor = (d: Diretoria) => (ordem === 'qtd' ? d.qtd : d.beneficio)
@@ -45,7 +47,7 @@ export default function MapaDiretorias({ epics, dominioReserva }: Props) {
       totalQtd: epics.length,
       totalBeneficio: [...mapa.values()].reduce((s, d) => s + d.beneficio, 0),
     }
-  }, [epics, dominioReserva, ordem])
+  }, [epics, dominioReserva, ordem, noPotencial])
 
   if (!epics.length) {
     return (

@@ -493,8 +493,8 @@ function inventarioDeStatus(e: EntradaConsistencia, colIni: Map<string, string>,
 
 export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsistencia {
   // ── Cada visão, com as funções da própria tela ──
-  const tudo = filtrarDashboardData(e.data, { tipo: 'tudo' })
-  const est = resultadosDaEstrategia(tudo)
+  const tudo = filtrarDashboardData(e.data, { tipo: 'tudo' }, e.exploracaoIds)
+  const est = resultadosDaEstrategia(tudo, e.exploracaoIds)
   const funil = contagensDoFunil(tudo.allEpics)
   const crescimento = buildMonitoramentoData(tudo, { tipo: 'tudo' }, e.data.allEpics)
   const ctx = criarContexto(e.portfolio)
@@ -550,8 +550,12 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
       Portfólio: portExpDe(x => x.situacao === 'concluido'),
     }, catalogo),
     comparar('beneficio', 'Benefício potencial (sem cancelados)', 'Soma do benefício dos Epics, tirando os cancelados.', {
-      'Estratégia (Tudo)': est.beneficio, 'Portfólio (experimentos)': portExp.beneficio,
+      'Estratégia (Tudo)': est.beneficioSemCancelados, 'Portfólio (experimentos)': portExp.beneficio,
     }, 'moeda', 1, 'telas'),
+    comparar('beneficio-semanal', 'Benefício potencial: Estratégia × Semanal',
+      'O Benefício Potencial do Impacto Entregue (Tudo) e o do Semanal: exploração + andamento + hipóteses validadas, sem cancelados nem refutados.', {
+        'Estratégia (Tudo)': est.beneficio, Semanal: e.weekly.beneficioConsiderado,
+      }, 'moeda', 1, 'telas'),
   ]
 
   // Conta independente da regra do app: lê só o NOME do status (o id é reaproveitado entre boards no Jira). Nenhum
@@ -561,7 +565,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
   verificacoes.push(
     comparar('beneficio-pelo-nome', 'Benefício potencial sem nenhum status de nome cancelado',
       'Soma direta do benefício, tirando todo Epic cujo nome de status diz cancelado/descontinuado.', {
-        'Estratégia (Tudo)': est.beneficio,
+        'Estratégia (Tudo)': est.beneficioSemCancelados,
         'Conta direta pelo nome do status': e.data.allEpics.reduce((acc, x) => acc + (pareceCancelado(x) ? 0 : x.beneficioQuantitativo ?? 0), 0),
       }, 'moeda', 1),
     comparar('lista-beneficio-sem-cancelado', 'Cancelados na lista do benefício potencial',
@@ -662,7 +666,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
       verificacoes.push(comparar(`comparativo-beneficio-${ano}`, `Benefício potencial de ${ano}: Comparativo × Estratégia`,
         'O cartão de benefício do Comparativo e o Benefício Potencial da Estratégia em "Todo ano" somam os mesmos experimentos.', {
           'Comparativo': resumirIndicador(benComp, janelaDe(String(ano))).soma,
-          [`Estratégia (Todo ${ano})`]: resultadosDaEstrategia(filtrarDashboardData(e.data, { tipo: 'ano', ano })).beneficio,
+          [`Estratégia (Todo ${ano})`]: resultadosDaEstrategia(filtrarDashboardData(e.data, { tipo: 'ano', ano })).beneficioSemCancelados,
         }, 'moeda', 1, 'telas'))
     }
   }

@@ -101,6 +101,10 @@ export interface EpicDetail {
   complexidade: string | null
   timeResponsavel: string | null
   beneficioQuantitativo: number | null
+  /** Valor informado no Jira quando o benefício é repetido de outro épico (ciclo/cópia): fica fora das somas. */
+  beneficioInformado?: number | null
+  /** Épico cujo benefício conta no lugar deste (lib/metricas/beneficio-repetido.ts). */
+  beneficioRepetidoDe?: string | null
   beneficioQualitativo: string | null
   dominio: string | null
   custoEstimado: number | null
@@ -227,7 +231,10 @@ export interface LeadTimeJornada {
   blockedTimePct: number               // % do blocked time sobre o total de dias dos concluídos
   insights: string[]                   // bullets de insight executivo
   /** Tempo de experimentação (sem bloqueio e sem outliers) mês a mês, pelos experimentos que terminaram em cada mês. */
-  experimentacaoMensal?: { mes: string; ano: number; dias: number | null; experimentos: number }[]
+  /** Média acumulada de experimentação mês a mês (todos os concluídos até o fim de cada mês). */
+  experimentacaoMensal?: { mes: string; ano: number; dias: number | null; experimentos: number; noMes: number }[]
+  /** A conta da régua, experimento por experimento (concluídos), para conferir o número. */
+  experimentacaoDetalhe?: ExperimentacaoDetalhe[]
 }
 
 export interface CycleTimeDiagnostico {
@@ -407,4 +414,19 @@ export interface IniciativaDelivery {
   proximosPassos: string
   sponsor: string
   dominio: string
+}
+
+/** Tempo de experimentação de um experimento concluído: dias em Em andamento e em Em validação, os bloqueados e o líquido. */
+export interface ExperimentacaoDetalhe {
+  key: string
+  nome: string
+  porte: string
+  andamento: number
+  validacao: number
+  bloqueado: number
+  /** Em andamento + Em validação − bloqueado. */
+  dias: number
+  fim: string
+  /** Fora da curva (Tukey): não entra na média. */
+  outlier: boolean
 }

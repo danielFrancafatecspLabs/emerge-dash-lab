@@ -106,22 +106,53 @@ export function contagensDoFunil(epics: EpicDetail[]): ContagensDoFunil {
 
 // ── Resultados do período ─────────────────────────────────────────────────────────────────────
 
+// ── Benefício potencial: a regra do Semanal ──────────────────────────────────────────────────────
+
+/** Status do Backlog do board de Experimentação, quando a configuração do board não vem junto (o id conhecido). */
+export const IDS_EXPLORACAO_PADRAO = ['10004']
+
+export type GrupoNoPotencial = 'exploracao' | 'andamento' | 'validada'
+
+/**
+ * Em que parte do benefício potencial o experimento entra — a mesma regra do Semanal (lib/weekly.ts,
+ * epicsConsiderados): em exploração (coluna Backlog), em andamento (refinamento, andamento, validação) ou concluído
+ * com hipótese validada (iniciativa em aguardando piloto, piloto ou escala). Cancelados e refutados ficam fora (null).
+ */
+export function grupoNoPotencial(e: EpicDetail, statusDaMae: Iniciativa['status'] | null | undefined, idsExploracao: Set<string>): GrupoNoPotencial | null {
+  if (ehCancelado(e)) return null
+  if (ehExperimentoConcluido(e)) return etapaValidada(statusDaMae) ? 'validada' : null
+  if (ehStatusEmRefinamento(e.status) || ehStatusEmExecucao(e.status) || ehStatusEmValidacao(e.status)) return 'andamento'
+  return idsExploracao.has(e.status?.id) ? 'exploracao' : null
+}
+
+/** Os experimentos que entram no benefício potencial (regra do Semanal). */
+export function epicsDoPotencial(epics: EpicDetail[], iniciativas: Iniciativa[], idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): EpicDetail[] {
+  const statusDaMae = new Map(iniciativas.map(i => [i.key, i.status]))
+  const ids = new Set(idsExploracao)
+  return epics.filter(e => grupoNoPotencial(e, e.parentKey ? statusDaMae.get(e.parentKey) : null, ids) !== null)
+}
+
 export interface ResultadosEstrategia {
+  /** Benefício potencial pela regra do Semanal: exploração + andamento + hipóteses validadas (sem cancelados nem refutados). */
   beneficio: number
-  /** Experimentos não cancelados com benefício informado. */
+  /** Experimentos que entram no benefício potencial, com benefício informado. */
   comBeneficio: EpicDetail[]
+  /** Soma sem os cancelados apenas (refutados incluídos): a conta do Portfólio, para o agente de analytics. */
+  beneficioSemCancelados: number
   cancelados: { valor: number; epics: EpicDetail[] }
   hipoteses: Hipoteses
   /** Experimentos não cancelados sem meta estratégica (campo "Meta Estratégica" vazio no Epic e na Iniciativa-mãe). */
   semMeta: EpicDetail[]
 }
 
-export function resultadosDaEstrategia(data: DashboardData): ResultadosEstrategia {
+export function resultadosDaEstrategia(data: DashboardData, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): ResultadosEstrategia {
   const ativos = data.allEpics.filter(e => !ehCancelado(e))
   const canceladosComBeneficio = data.allEpics.filter(e => ehCancelado(e) && beneficioDe(e) > 0)
+  const doPotencial = epicsDoPotencial(data.allEpics, data.iniciativas, idsExploracao)
   return {
-    beneficio: beneficioPotencial(data.allEpics),
-    comBeneficio: ativos.filter(e => beneficioDe(e) > 0),
+    beneficio: doPotencial.reduce((s, e) => s + beneficioDe(e), 0),
+    comBeneficio: doPotencial.filter(e => beneficioDe(e) > 0),
+    beneficioSemCancelados: beneficioPotencial(data.allEpics),
     cancelados: { valor: canceladosComBeneficio.reduce((s, e) => s + beneficioDe(e), 0), epics: canceladosComBeneficio },
     hipoteses: hipoteses(data.iniciativas, data.allEpics),
     semMeta: ativos.filter(e => !e.metaCategoria),
@@ -164,7 +195,7 @@ function agregarMercado<T extends { epics: EpicDetail[] }>(base: T, epics: EpicD
  * O DashboardData do período: os experimentos que contam nele (pela conclusão), as iniciativas desses experimentos
  * e todos os agregados recalculados, com o benefício potencial sempre sem os cancelados.
  */
-export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro): DashboardData {
+export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): DashboardData {
   const allEpics = data.allEpics.filter(e => epicNoPeriodo(e, periodo))
   const doPeriodo = new Set(allEpics.map(e => e.key))
 
@@ -237,7 +268,8 @@ export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro
     iniciativasEmPiloto: iniciativas.filter(i => getPipelineStage(i.status) === 'EM PILOTO').length,
     mercados,
     mercadosSegmento: (data.mercadosSegmento ?? []).map(ms => agregarMercado(ms, ms.epics.filter(e => doPeriodo.has(e.key)))),
-    top5Epics: [...comBeneficio].sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
+    // Top 5 do benefício potencial: o mesmo universo do Impacto Entregue (regra do Semanal).
+    top5Epics: epicsDoPotencial(allEpics, data.iniciativas, idsExploracao).filter(e => beneficioDe(e) > 0).sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
     topSponsors: [...sponsorCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nome, count]) => ({ nome, count })),
     statusDistribuicao: STATUS_DONUT_ORDER
       .map(key => ({

@@ -175,3 +175,5 @@ Cache recomendado: `revalidate: 300` (5 min) para respeitar rate limit.
 - **Antes de mudar uma métrica, reutilizá-la em outra tela ou criar uma parecida**: revisar juntos a ficha, a regra,
   todas as telas listadas em `ondeAparece` e os testes. Não recriar a conta localmente num componente.
 - Nenhum gráfico com dado inventado: sem dado real, mostrar estado vazio.
+- **Benefício repetido**: o mesmo experimento em vários épicos (ciclos, cópias) soma uma vez só, em todas as telas
+  (`src/lib/metricas/beneficio-repetido.ts`, aplicado em `buildDashboardData`). Conta o épico de maior benefício.

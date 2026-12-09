@@ -12,6 +12,7 @@ import {
   LeadTimeJornadaFase,
   CycleTimeEstagio,
   CycleTimeDiagnostico,
+  ExperimentacaoDetalhe,
   MonitoramentoData,
   BeneficioPorArea,
   FunilEtapa,
@@ -23,11 +24,12 @@ import {
   IniciativaLab,
 } from './types'
 import type { ChangelogEntry } from './jira'
-import { epicBloqueado, sinaisDeBloqueio } from './bloqueio'
+import { CAMPOS_BLOQUEIO_PADRAO, ehCampoDeBloqueio, epicBloqueado, sinaisDeBloqueio } from './bloqueio'
 import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
 import type { MetaCategoria } from './portfolio-classifier'
 import { metaDoCampoJira } from './meta-estrategica'
 import { media, normalizarStatus, porMes, semOutliers } from './metricas/regras'
+import { marcarBeneficiosRepetidos } from './metricas/beneficio-repetido'
 // Simplified type for board configuration (shape varies by API); keep as any to avoid strict coupling here
 type JiraBoardConfiguration = any
 import type { SegmentoMercado } from './segmento-classifier'
@@ -315,6 +317,9 @@ export function buildDashboardData(
       return [e.key, { ...detail, metaCategoria: portfolioClassification[e.key] ?? null }]
     })
   )
+
+  // 1.0 Benefício repetido (ciclos e cópias do mesmo experimento): conta uma vez só, em todas as telas.
+  marcarBeneficiosRepetidos([...epicDetailMap.values()])
 
   // 1.1 Meta estratégica: o campo "Meta Estratégica" do Jira manda. Vale o do Epic; quando vazio, o da
   // Iniciativa-mãe; a classificação por IA fica só como último recurso (para quem não tem o campo preenchido).
@@ -645,6 +650,7 @@ export function buildDashboardData(
     epicsRaw
   )
   leadTimeJornadaResult.experimentacaoMensal = experimentacaoMensal(cycleTimeExpResult.mantidos)
+  leadTimeJornadaResult.experimentacaoDetalhe = cycleTimeExpResult.detalhe
 
   return {
     iniciativas,
@@ -808,16 +814,18 @@ function calculateExploracaoDias(
  * terminaram a experimentação em cada mês. Mês sem experimento terminado fica de fora.
  */
 /**
- * Tempo de experimentação dos últimos 3 meses (sempre os 3, o atual incluído): média, sem bloqueio e sem outliers, dos
- * experimentos que terminaram a experimentação em cada mês. Mês sem conclusão fica com dias = null (o gráfico mostra o
- * vazio em vez de pular o mês). A mesma população da régua da Jornada (cycleTimeExperimentacaoGeral).
+ * Evolução do tempo de experimentação: em cada um dos últimos meses (12 por padrão, o atual incluído), a média
+ * acumulada de TODOS os experimentos concluídos até o fim daquele mês (sem bloqueio e sem os fora da curva). Mês sem
+ * conclusão repete a média anterior; o último ponto é a régua da Jornada. Antes da primeira conclusão, dias = null.
  */
-export function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date(), meses = 3) {
-  const serie: { mes: string; ano: number; dias: number | null; experimentos: number }[] = []
+export function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date(), meses = 12) {
+  const serie: { mes: string; ano: number; dias: number | null; experimentos: number; noMes: number }[] = []
   for (let i = meses - 1; i >= 0; i--) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
-    const doMes = registros.filter(r => { const f = new Date(r.fim); return f.getFullYear() === d.getFullYear() && f.getMonth() === d.getMonth() })
-    serie.push({ mes: MESES_ABREV[d.getMonth()], ano: d.getFullYear(), dias: doMes.length ? media(doMes.map(r => r.dias)) : null, experimentos: doMes.length })
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
+    const fimDoMes = new Date(hoje.getFullYear(), hoje.getMonth() - i + 1, 1).getTime()
+    const ate = registros.filter(r => r.fim < fimDoMes)
+    const noMes = ate.filter(r => r.fim >= inicio.getTime()).length
+    serie.push({ mes: MESES_ABREV[inicio.getMonth()], ano: inicio.getFullYear(), dias: ate.length ? media(ate.map(r => r.dias)) : null, experimentos: ate.length, noMes })
   }
   return serie
 }
@@ -1061,7 +1069,7 @@ function calculateCycleTimeExperimentacao(
 function calculateCycleTimeExperimentacaoDetalhado(
   epicChangelogs: Record<string, ChangelogEntry[]>,
   epicsRaw: JiraIssue[]
-): { ciclos: CycleTimeEstagio[]; geral: CycleTimeEstagio; mantidos: { key: string; dias: number; fim: number }[]; diagnostico: CycleTimeDiagnostico } {
+): { ciclos: CycleTimeEstagio[]; geral: CycleTimeEstagio; mantidos: { key: string; dias: number; fim: number }[]; detalhe: ExperimentacaoDetalhe[]; diagnostico: CycleTimeDiagnostico } {
   const CONCLUIDO_IDS = new Set(['10003', '10019'])
 
   // Mapeia complexidade → label de porte
@@ -1076,7 +1084,7 @@ function calculateCycleTimeExperimentacaoDetalhado(
   }
 
   // Um registro por experimento concluído: tempo em experimentação sem bloqueio, tempo bloqueado e quando terminou.
-  const registros: { key: string; porte: string; dias: number; bloqueado: number; fim: number }[] = []
+  const registros: { key: string; nome: string; porte: string; dias: number; bloqueado: number; fim: number; andamento: number; validacao: number }[] = []
 
   // Lista de Epics sem porte (para diagnóstico)
   const semPorteList: { key: string; nome: string; cycleTimeDias: number }[] = []
@@ -1100,27 +1108,23 @@ function calculateCycleTimeExperimentacaoDetalhado(
       (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime()
     )
 
-    // Coletar períodos em experimentação como intervalos (todos fechados, pois o Epic está concluído)
-    const periodos: { inicio: number; fim: number }[] = []
+    // Períodos em Em andamento e em Em validação, separados (o Epic está concluído: todos fechados).
+    const periodosAndamento: { inicio: number; fim: number }[] = []
+    const periodosValidacao: { inicio: number; fim: number }[] = []
+    let coluna: 'andamento' | 'validacao' | null = null
     let entrouEm: number | null = null
 
     for (const entry of sorted) {
       for (const item of entry.items) {
         if (item.field !== 'status') continue
-
-        const entrou = emExperimentacao(item.toString)
-        const saiu = emExperimentacao(item.fromString)
-
-        if (entrou && !saiu) {
-          entrouEm = new Date(entry.created).getTime()
-        } else if (saiu && !entrou) {
-          if (entrouEm !== null) {
-            periodos.push({ inicio: entrouEm, fim: new Date(entry.created).getTime() })
-            entrouEm = null
-          }
-        }
+        const quando = new Date(entry.created).getTime()
+        if (coluna && entrouEm !== null) (coluna === 'andamento' ? periodosAndamento : periodosValidacao).push({ inicio: entrouEm, fim: quando })
+        const para = normalizarStatus(item.toString)
+        coluna = emExperimentacao(item.toString) ? (para === 'EM VALIDACAO' ? 'validacao' : 'andamento') : null
+        entrouEm = coluna ? quando : null
       }
     }
+    const periodos = [...periodosAndamento, ...periodosValidacao]
 
     // NÃO considerar período aberto — só Epics concluídos, todos os períodos são fechados
 
@@ -1152,17 +1156,23 @@ function calculateCycleTimeExperimentacaoDetalhado(
         })
       }
 
-      registros.push({ key: epic.key, porte, dias: epicCycleTime, bloqueado: epicBlockedTime, fim: Math.max(...periodos.map(p => p.fim)) })
+      registros.push({
+        key: epic.key, nome: epic.fields.summary, porte, dias: epicCycleTime, bloqueado: epicBlockedTime, fim: Math.max(...periodos.map(p => p.fim)),
+        andamento: Math.round(periodosAndamento.reduce((t, p) => t + (p.fim - p.inicio), 0) / 864e5),
+        validacao: Math.round(periodosValidacao.reduce((t, p) => t + (p.fim - p.inicio), 0) / 864e5),
+      })
     }
   }
 
-  // Outliers saem por porte (alta complexidade é naturalmente mais longa): regra de Tukey, em lib/metricas/regras.ts.
+  // Outliers (regra de Tukey, lib/metricas/regras.ts) sobre todos os concluídos: sai quem está muito fora da curva
+  // (ex.: 200, 300, 400 dias). Uma regra só para a régua e para cada complexidade, para os números baterem entre si.
+  const foraDaCurva = new Set(semOutliers(registros, r => r.dias).removidos.map(r => r.key))
   const mantidosPorPorte: Record<string, typeof registros> = {}
   const removidosPorPorte: Record<string, number> = {}
   for (const porte of new Set(registros.map(r => r.porte))) {
-    const { mantidos, removidos } = semOutliers(registros.filter(r => r.porte === porte), r => r.dias)
-    mantidosPorPorte[porte] = mantidos
-    removidosPorPorte[porte] = removidos.length
+    const doPorte = registros.filter(r => r.porte === porte)
+    mantidosPorPorte[porte] = doPorte.filter(r => !foraDaCurva.has(r.key))
+    removidosPorPorte[porte] = doPorte.length - mantidosPorPorte[porte].length
   }
   const porteCycleTimes: Record<string, number[]> = Object.fromEntries(Object.entries(mantidosPorPorte).map(([k, l]) => [k, l.map(r => r.dias)]))
   const porteBlockedTimes: Record<string, number[]> = Object.fromEntries(Object.entries(mantidosPorPorte).map(([k, l]) => [k, l.map(r => r.bloqueado)]))
@@ -1224,6 +1234,9 @@ function calculateCycleTimeExperimentacaoDetalhado(
     ciclos: resultado,
     geral,
     mantidos: Object.values(mantidosPorPorte).flat(),
+    detalhe: registros
+      .map(r => ({ key: r.key, nome: r.nome, porte: r.porte, andamento: r.andamento, validacao: r.validacao, bloqueado: r.bloqueado, dias: r.dias, fim: new Date(r.fim).toISOString(), outlier: foraDaCurva.has(r.key) }))
+      .sort((a, b) => b.dias - a.dias),
     diagnostico: {
       totalEpics: epicsRaw.length,
       analisados,
@@ -1236,9 +1249,10 @@ function calculateCycleTimeExperimentacaoDetalhado(
 }
 
 /**
- * Extrai os períodos de bloqueio de UM Epic a partir do changelog.
- * Retorna array de intervalos { inicio, fim } em timestamps (ms).
- * Se o Epic ainda está bloqueado, o último intervalo vai até Date.now().
+ * Períodos em que UM Epic ficou bloqueado, pelo histórico. Conta qualquer sinal de bloqueio que o app reconhece
+ * (lib/bloqueio.ts): flag de impedimento, Motivo de Bloqueio, Tipo de Impedimento (pelo id ou pelo nome do campo) e
+ * status de bloqueio ("Bloqueado", "Impedido"…). O Epic está bloqueado enquanto ao menos um sinal estiver ativo.
+ * Retorna intervalos { inicio, fim } em timestamps (ms); o bloqueio ainda aberto conta até agora.
  */
 export function getPeriodosBloqueio(
   epicKey: string,
@@ -1247,54 +1261,32 @@ export function getPeriodosBloqueio(
   const changelog = epicChangelogs[epicKey]
   if (!changelog || changelog.length === 0) return []
 
-  const sorted = [...changelog].sort(
-    (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime()
-  )
-
-  const eventos: { data: number; ativou: boolean }[] = []
+  const sorted = [...changelog].sort((a, b) => new Date(a.created).getTime() - new Date(b.created).getTime())
+  const ativos = new Map<string, boolean>()
+  const periodos: { inicio: number; fim: number }[] = []
+  let desde: number | null = null
 
   for (const entry of sorted) {
+    const data = new Date(entry.created).getTime()
     for (const item of entry.items) {
-      if (item.fieldId !== 'customfield_13406') continue
-
-      const from = item.fromString
-      const to = item.toString
-
-      const estavaBloqueado = !!from && from !== 'None' && from !== 'null'
-      const ficouBloqueado = !!to && to !== 'None' && to !== 'null'
-
-      const data = new Date(entry.created).getTime()
-
-      if (!estavaBloqueado && ficouBloqueado) {
-        eventos.push({ data, ativou: true })
-      } else if (estavaBloqueado && !ficouBloqueado) {
-        eventos.push({ data, ativou: false })
-      }
-      // troca de motivo ou ambos vazios: ignorar
+      if (item.field === 'status') {
+        ativos.set('status', STATUS_DE_BLOQUEIO.test(normalizarStatus(item.toString)))
+      } else if (IDS_CAMPOS_BLOQUEIO.has(item.fieldId) || ehCampoDeBloqueio(item.field ?? '')) {
+        ativos.set(item.fieldId || item.field, valorDeBloqueioAtivo(item.toString))
+      } else continue
     }
+    const bloqueado = [...ativos.values()].some(Boolean)
+    if (bloqueado && desde === null) desde = data
+    else if (!bloqueado && desde !== null) { periodos.push({ inicio: desde, fim: data }); desde = null }
   }
-
-  const periodos: { inicio: number; fim: number }[] = []
-  let bloqueioAtual: number | null = null
-
-  for (const ev of eventos) {
-    if (ev.ativou) {
-      bloqueioAtual = ev.data
-    } else {
-      if (bloqueioAtual !== null) {
-        periodos.push({ inicio: bloqueioAtual, fim: ev.data })
-        bloqueioAtual = null
-      }
-    }
-  }
-
-  // Se ainda está bloqueado, conta até agora
-  if (bloqueioAtual !== null) {
-    periodos.push({ inicio: bloqueioAtual, fim: Date.now() })
-  }
-
+  if (desde !== null) periodos.push({ inicio: desde, fim: Date.now() })
   return periodos
 }
+
+const IDS_CAMPOS_BLOQUEIO = new Set(CAMPOS_BLOQUEIO_PADRAO.map(c => c.id))
+const STATUS_DE_BLOQUEIO = /BLOQUE|IMPED|BLOCKED|ON HOLD|PARALISAD|SUSPENS/
+const SEM_BLOQUEIO = new Set(['', 'NAO', 'NO', 'FALSE', 'NENHUM', 'NENHUMA', 'NONE', 'NULL', 'N/A', 'NA', '-', '—', '0', 'SEM BLOQUEIO', 'SEM IMPEDIMENTO'])
+const valorDeBloqueioAtivo = (v: string | null | undefined) => !SEM_BLOQUEIO.has(normalizarStatus(v))
 
 /**
  * Dado um array de períodos (ex.: períodos em experimentação) e um array de

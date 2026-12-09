@@ -133,6 +133,19 @@ const FICHAS: Record<string, Ficha> = {
       Portfólio: 'Os cartões de experimento com situação "concluído".',
     },
   },
+  'beneficio-semanal': {
+    pergunta: 'O Benefício Potencial do Impacto Entregue é o mesmo do Semanal?',
+    porQueImporta: 'É o número que vai para o Comitê. Regra do Semanal: experimentos em exploração (coluna Backlog), em andamento e concluídos com hipótese validada; cancelados e refutados ficam fora.',
+    afeta: 'Afeta o "Benefício Potencial" da Estratégia, o Top 5 e o benefício das Diretorias.',
+    como: {
+      'Estratégia (Tudo)': 'Soma do benefício dos experimentos que entram no potencial (src/lib/estrategia/resultados.ts, epicsDoPotencial), com o período em "Tudo".',
+      Semanal: 'Soma do benefício dos experimentos considerados no Semanal (src/lib/weekly.ts, epicsConsiderados).',
+    },
+    seDivergir: {
+      explicacao: 'As duas telas aplicam a mesma regra. Quando o valor difere, um experimento entra numa parte do potencial em uma tela e não na outra (status de exploração, de andamento ou a etapa da iniciativa-mãe).',
+      acoes: [{ onde: 'App', texto: 'Conferir os status de exploração passados à Estratégia (statusIdsDeExploracao) e a regra de epicsDoPotencial.' }],
+    },
+  },
   beneficio: {
     pergunta: 'O benefício potencial é o mesmo na Estratégia e no Portfólio?',
     porQueImporta: 'É o número mais olhado do painel. Regra: soma do benefício de todos os experimentos, menos os cancelados.',

@@ -4,6 +4,20 @@ import { buildDashboardData } from '@/lib/mappers'
 import { loadValidacoes } from '@/lib/beneficios'
 import BeneficiosClient, { type BeneficioEpicRow } from '@/components/beneficios/BeneficiosClient'
 import { PortalDataError } from '@/components/shell/PortalDataError'
+import { ehCancelado } from '@/lib/estrategia/resultados'
+import { ehExperimentoConcluido } from '@/lib/concluido'
+import { ehStatusEmAndamento } from '@/lib/metricas/regras'
+import type { EpicDetail } from '@/lib/types'
+import type { SituacaoExecucao } from '@/lib/beneficios-resumo'
+
+// Situação de execução pelas regras únicas do app: cancelado, concluído, em andamento (refinamento + andamento +
+// validação) ou não iniciado (backlog, pronto para execução).
+function situacaoDe(e: EpicDetail): SituacaoExecucao {
+  if (ehCancelado(e)) return 'cancelado'
+  if (ehExperimentoConcluido(e)) return 'concluido'
+  if (ehStatusEmAndamento(e.status)) return 'andamento'
+  return 'nao_iniciado'
+}
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 300
@@ -44,6 +58,7 @@ export default async function BeneficiosPage() {
     key: e.key,
     nome: e.nome,
     status: e.status.name,
+    situacao: situacaoDe(e),
     dominio: e.dominio,
     segmento: e.segmento,
     sponsor: e.sponsor,

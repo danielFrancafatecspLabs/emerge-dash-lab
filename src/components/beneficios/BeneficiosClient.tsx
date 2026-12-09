@@ -1,32 +1,22 @@
 'use client'
 
+// Controle financeiro de benefícios: indicadores do Financeiro, a composição do potencial e três visões sobre os
+// mesmos filtros (Board, Tabela e Reporte). As contas estão em lib/beneficios-resumo.ts.
+
 import { useMemo, useState } from 'react'
 import { PortalPage } from '@/components/shell/PortalPage'
-import {
-  Search, SlidersHorizontal, X, TrendingUp, CheckCircle2, Clock, XCircle,
-  HelpCircle, ArrowUpDown,
-} from 'lucide-react'
+import { ArrowUpDown, FileText, KanbanSquare, Search, Table2, X } from 'lucide-react'
 import { formatBRL } from '@/lib/mappers'
-import type { ValidacaoBeneficio, StatusValidacao } from '@/lib/beneficios'
+import type { StatusValidacao, ValidacaoBeneficio } from '@/lib/beneficios'
+import { ORDEM_VALIDACAO, potencialDe, resumirBeneficios, statusDe, validadoDe } from '@/lib/beneficios-resumo'
 import BeneficioDetailDrawer from './BeneficioDetailDrawer'
+import BeneficiosBoard from './BeneficiosBoard'
+import BeneficiosTabela from './BeneficiosTabela'
+import BeneficiosReporte from './BeneficiosReporte'
+import { STATUS_CONFIG, gravarStatus, type BeneficioEpicRow } from './comum'
 
-export interface BeneficioEpicRow {
-  key: string
-  nome: string
-  status: string
-  dominio: string | null
-  segmento: string | null
-  sponsor: string | null
-  labResponsavel: string
-  prioridade: string | null
-  beneficioPotencial: number | null
-  beneficioQualitativo: string | null
-  custoEstimado: number | null
-  custoRealizado: string | null
-  criadoEm: string | null
-  concluidoEm: string | null
-  validacao: ValidacaoBeneficio | null
-}
+export type { BeneficioEpicRow } from './comum'
+export { STATUS_CONFIG } from './comum'
 
 interface Props {
   rows: BeneficioEpicRow[]
@@ -34,336 +24,232 @@ interface Props {
   currentUsername: string | null
 }
 
-export const STATUS_CONFIG: Record<StatusValidacao, { label: string; bg: string; text: string; border: string; icon: typeof CheckCircle2 }> = {
-  nao_validado: { label: 'Não Validado', bg: '#F3F4F6', text: '#6B7280', border: '#E5E7EB', icon: HelpCircle },
-  em_validacao: { label: 'Em Validação', bg: '#FEF3C7', text: '#B45309', border: '#FDE68A', icon: Clock },
-  validado: { label: 'Validado', bg: '#DCFCE7', text: '#15803D', border: '#BBF7D0', icon: CheckCircle2 },
-  rejeitado: { label: 'Rejeitado', bg: '#FEE2E2', text: '#B91C1C', border: '#FECACA', icon: XCircle },
-}
-
-function statusOf(row: BeneficioEpicRow): StatusValidacao {
-  return row.validacao?.statusValidacao ?? 'nao_validado'
-}
-
-function formatBRLFull(v: number): string {
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-}
-
+type Visao = 'board' | 'tabela' | 'reporte'
 type Ordenacao = 'potencial_desc' | 'validado_desc' | 'nome_asc' | 'atualizado_desc'
 
-export default function BeneficiosClient({ rows, currentRole, currentUsername }: Props) {
-  const [liveRows, setLiveRows] = useState(rows)
+const VISOES: { id: Visao; rotulo: string; icone: typeof Table2 }[] = [
+  { id: 'board', rotulo: 'Board', icone: KanbanSquare },
+  { id: 'tabela', rotulo: 'Tabela', icone: Table2 },
+  { id: 'reporte', rotulo: 'Reporte', icone: FileText },
+]
+
+function Indicador({ titulo, valor, cor, linha1, barra }: { titulo: string; valor: string; cor: string; linha1: string; barra?: { pct: number; cor: string } }) {
+  return (
+    <div className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-500">{titulo}</p>
+      <p className="mt-1 text-[26px] font-bold tabular-nums leading-tight" style={{ color: cor }}>{valor}</p>
+      <p className="mt-0.5 text-[11.5px] text-gray-500">{linha1}</p>
+      {barra && (
+        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.min(100, Math.max(barra.pct, 2))}%`, background: barra.cor }} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function BeneficiosClient({ rows, currentRole }: Props) {
+  const [linhasVivas, setLinhasVivas] = useState(rows)
+  const [visao, setVisao] = useState<Visao>('board')
   const [busca, setBusca] = useState('')
   const [statusFiltro, setStatusFiltro] = useState<StatusValidacao | 'todos'>('todos')
-  const [dominioFiltro, setDominioFiltro] = useState('todos')
-  const [sponsorFiltro, setSponsorFiltro] = useState('todos')
-  const [labFiltro, setLabFiltro] = useState('todos')
+  const [dominio, setDominio] = useState('todos')
+  const [sponsor, setSponsor] = useState('todos')
+  const [lab, setLab] = useState('todos')
   const [ordenacao, setOrdenacao] = useState<Ordenacao>('potencial_desc')
-  const [mostrarFiltros, setMostrarFiltros] = useState(false)
   const [selecionado, setSelecionado] = useState<BeneficioEpicRow | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
 
-  const canEdit = currentRole === 'admin' || currentRole === 'financeiro'
+  const podeEditar = currentRole === 'admin' || currentRole === 'financeiro'
 
-  // ── Opções dinâmicas dos filtros ──
-  const dominios = useMemo(
-    () => Array.from(new Set(liveRows.map(r => r.dominio).filter(Boolean) as string[])).sort(),
-    [liveRows]
-  )
-  const sponsors = useMemo(
-    () => Array.from(new Set(liveRows.map(r => r.sponsor).filter(Boolean) as string[])).sort(),
-    [liveRows]
-  )
-  const labs = useMemo(
-    () => Array.from(new Set(liveRows.map(r => r.labResponsavel).filter(Boolean))).sort(),
-    [liveRows]
-  )
+  const opcoes = useMemo(() => {
+    const unicos = (f: (r: BeneficioEpicRow) => string | null) => [...new Set(linhasVivas.map(f).filter((v): v is string => !!v && v !== '—'))].sort((a, b) => a.localeCompare(b))
+    return { dominios: unicos(r => r.dominio), sponsors: unicos(r => r.sponsor), labs: unicos(r => r.labResponsavel) }
+  }, [linhasVivas])
 
-  // ── KPIs (sempre sobre o universo completo, não o filtrado) ──
-  const kpis = useMemo(() => {
-    let potencialTotal = 0
-    let validadoTotal = 0
-    let comQualitativo = 0
-    const contagem: Record<StatusValidacao, number> = { nao_validado: 0, em_validacao: 0, validado: 0, rejeitado: 0 }
+  // Filtros comuns às três visões (o status só filtra na Tabela: no Board e no Reporte ele já é a organização).
+  const filtradas = useMemo(() => {
+    const q = busca.trim().toLowerCase()
+    const out = linhasVivas.filter(r =>
+      (!q || r.nome.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) || (r.sponsor ?? '').toLowerCase().includes(q))
+      && (dominio === 'todos' || r.dominio === dominio)
+      && (sponsor === 'todos' || r.sponsor === sponsor)
+      && (lab === 'todos' || r.labResponsavel === lab))
+    const ord = [...out]
+    if (ordenacao === 'potencial_desc') ord.sort((a, b) => potencialDe(b) - potencialDe(a) || (b.beneficioPotencial ?? 0) - (a.beneficioPotencial ?? 0))
+    if (ordenacao === 'validado_desc') ord.sort((a, b) => validadoDe(b) - validadoDe(a))
+    if (ordenacao === 'nome_asc') ord.sort((a, b) => a.nome.localeCompare(b.nome))
+    if (ordenacao === 'atualizado_desc') ord.sort((a, b) => (b.validacao?.atualizadoEm ?? '').localeCompare(a.validacao?.atualizadoEm ?? ''))
+    return ord
+  }, [linhasVivas, busca, dominio, sponsor, lab, ordenacao])
 
-    for (const r of liveRows) {
-      potencialTotal += r.beneficioPotencial ?? 0
-      if (r.beneficioQualitativo) comQualitativo++
-      const st = statusOf(r)
-      contagem[st]++
-      if (st === 'validado') validadoTotal += r.validacao?.beneficioValidado ?? r.beneficioPotencial ?? 0
-    }
+  const daTabela = statusFiltro === 'todos' ? filtradas : filtradas.filter(r => statusDe(r) === statusFiltro)
+  const resumo = useMemo(() => resumirBeneficios(filtradas), [filtradas])
+  const { total, porStatus } = resumo
 
-    const taxaValidacao = potencialTotal > 0 ? Math.round((validadoTotal / potencialTotal) * 100) : 0
-    return { potencialTotal, validadoTotal, comQualitativo, contagem, taxaValidacao, total: liveRows.length }
-  }, [liveRows])
+  const descricaoFiltros = [busca.trim() && `"${busca.trim()}"`, dominio !== 'todos' && dominio, sponsor !== 'todos' && sponsor, lab !== 'todos' && lab].filter(Boolean).join(' · ') || null
 
-  // ── Filtragem + ordenação ──
-  const filtrados = useMemo(() => {
-    let out = liveRows
-    if (busca.trim()) {
-      const q = busca.trim().toLowerCase()
-      out = out.filter(r => r.nome.toLowerCase().includes(q) || r.key.toLowerCase().includes(q))
-    }
-    if (statusFiltro !== 'todos') out = out.filter(r => statusOf(r) === statusFiltro)
-    if (dominioFiltro !== 'todos') out = out.filter(r => r.dominio === dominioFiltro)
-    if (sponsorFiltro !== 'todos') out = out.filter(r => r.sponsor === sponsorFiltro)
-    if (labFiltro !== 'todos') out = out.filter(r => r.labResponsavel === labFiltro)
+  function limpar() { setBusca(''); setDominio('todos'); setSponsor('todos'); setLab('todos'); setStatusFiltro('todos') }
 
-    const sorted = [...out]
-    switch (ordenacao) {
-      case 'potencial_desc':
-        sorted.sort((a, b) => (b.beneficioPotencial ?? 0) - (a.beneficioPotencial ?? 0)); break
-      case 'validado_desc':
-        sorted.sort((a, b) => (b.validacao?.beneficioValidado ?? 0) - (a.validacao?.beneficioValidado ?? 0)); break
-      case 'nome_asc':
-        sorted.sort((a, b) => a.nome.localeCompare(b.nome)); break
-      case 'atualizado_desc':
-        sorted.sort((a, b) => (b.validacao?.atualizadoEm ?? '').localeCompare(a.validacao?.atualizadoEm ?? '')); break
-    }
-    return sorted
-  }, [liveRows, busca, statusFiltro, dominioFiltro, sponsorFiltro, labFiltro, ordenacao])
-
-  const filtrosAtivos = statusFiltro !== 'todos' || dominioFiltro !== 'todos' || sponsorFiltro !== 'todos' || labFiltro !== 'todos' || busca.trim() !== ''
-
-  function limparFiltros() {
-    setBusca(''); setStatusFiltro('todos'); setDominioFiltro('todos'); setSponsorFiltro('todos'); setLabFiltro('todos')
+  function aplicar(epicKey: string, validacao: ValidacaoBeneficio | null) {
+    setLinhasVivas(prev => prev.map(r => (r.key === epicKey ? { ...r, validacao } : r)))
+    setSelecionado(prev => (prev && prev.key === epicKey ? { ...prev, validacao } : prev))
   }
 
-  function handleUpdated(epicKey: string, validacao: ValidacaoBeneficio) {
-    setLiveRows(prev => prev.map(r => r.key === epicKey ? { ...r, validacao } : r))
-    setSelecionado(prev => prev && prev.key === epicKey ? { ...prev, validacao } : prev)
+  // Board: muda o status na hora e desfaz se a gravação falhar.
+  async function mover(r: BeneficioEpicRow, para: StatusValidacao) {
+    const anterior = r.validacao
+    const agora = new Date().toISOString()
+    aplicar(r.key, {
+      epicKey: r.key, beneficioValidado: anterior?.beneficioValidado ?? null, observacoes: anterior?.observacoes ?? null,
+      validadoPor: anterior?.validadoPor ?? null, dataValidacao: anterior?.dataValidacao ?? null, historico: anterior?.historico ?? [],
+      ...anterior, statusValidacao: para, atualizadoEm: agora,
+    })
+    setErro(null)
+    try {
+      aplicar(r.key, await gravarStatus(r.key, para))
+    } catch (e) {
+      aplicar(r.key, anterior)
+      setErro(`${r.key}: ${e instanceof Error ? e.message : 'não foi possível salvar.'}`)
+    }
   }
+
+  const composicao = ORDEM_VALIDACAO.map(st => ({ st, valor: porStatus[st].potencial, cfg: STATUS_CONFIG[st] }))
+  const seletor = 'rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-100'
 
   return (
     <PortalPage
       title="Controle financeiro de benefícios"
-      description="Benefício quantitativo potencial × validado pelo Financeiro — board de Experimentação"
+      description="Benefício potencial dos experimentos × valor validado pelo Financeiro"
       refreshable
-      actions={!canEdit && (
-        <span className="rounded-full bg-beon-soft px-3 py-1 text-xs font-medium text-beon-muted">Modo leitura</span>
-      )}
+      actions={!podeEditar && <span className="rounded-full bg-beon-soft px-3 py-1 text-xs font-medium text-beon-muted">Modo leitura</span>}
     >
-      <div className="flex-1 p-5 md:p-6 flex flex-col gap-5 min-w-0">
-        {/* ── KPIs ── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4">
-            <div className="flex items-center gap-1.5 mb-1">
-              <TrendingUp size={13} className="text-gray-400" />
-              <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Benefício Potencial</p>
-            </div>
-            <p className="text-2xl font-extrabold text-gray-900 tracking-tight">{formatBRL(kpis.potencialTotal)}</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">{kpis.total} Epics no controle</p>
-          </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
+        {/* ── Indicadores do Financeiro ── */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Indicador titulo="Benefício potencial" valor={formatBRL(total.potencial)} cor="#111827"
+            linha1={`${total.qtd} experimentos · sem os cancelados`} />
+          <Indicador titulo="Validado pelo Financeiro" valor={formatBRL(total.validado)} cor="#15803D"
+            linha1={`${resumo.taxaValidacao}% do potencial · ${porStatus.validado.qtd} validados`} barra={{ pct: resumo.taxaValidacao, cor: '#16A34A' }} />
+          <Indicador titulo="Aguardando decisão" valor={formatBRL(resumo.pendente)} cor="#B45309"
+            linha1={`${porStatus.nao_validado.qtd} não validados · ${porStatus.em_validacao.qtd} em validação`} />
+          <Indicador titulo="Rejeitado" valor={formatBRL(porStatus.rejeitado.potencial)} cor="#B91C1C"
+            linha1={`${porStatus.rejeitado.qtd} experimento${porStatus.rejeitado.qtd === 1 ? '' : 's'} sem benefício reconhecido`} />
+        </div>
 
-          <div className="bg-white rounded-xl border border-emerald-100 shadow-sm p-4" style={{ background: 'linear-gradient(135deg, #F0FDF4, #FFFFFF)' }}>
-            <div className="flex items-center gap-1.5 mb-1">
-              <CheckCircle2 size={13} className="text-emerald-500" />
-              <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Benefício Validado</p>
-            </div>
-            <p className="text-2xl font-extrabold text-emerald-700 tracking-tight">{formatBRL(kpis.validadoTotal)}</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">{kpis.contagem.validado} Epics validados</p>
+        {/* ── Composição do potencial por status de validação ── */}
+        <div className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[13px] font-semibold text-gray-900">Composição do potencial</p>
+            <p className="text-[11px] text-gray-500">Potencial do Jira por status de validação, sem cancelados{descricaoFiltros ? ` · filtro: ${descricaoFiltros}` : ''}</p>
           </div>
-
-          <div className="bg-white rounded-xl border border-amber-100 shadow-sm p-4" style={{ background: 'linear-gradient(135deg, #FFFBEB, #FFFFFF)' }}>
-            <div className="flex items-center gap-1.5 mb-1">
-              <Clock size={13} className="text-amber-500" />
-              <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Pendente de Validação</p>
-            </div>
-            <p className="text-2xl font-extrabold text-amber-700 tracking-tight">
-              {formatBRL(Math.max(kpis.potencialTotal - kpis.validadoTotal, 0))}
-            </p>
-            <p className="text-[11px] text-gray-400 mt-0.5">
-              {kpis.contagem.nao_validado} não validados · {kpis.contagem.em_validacao} em validação
-            </p>
+          <div className="mt-3 flex h-4 overflow-hidden rounded-full bg-gray-100" role="img"
+            aria-label={composicao.map(c => `${c.cfg.label} ${formatBRL(c.valor)}`).join(', ')}>
+            {composicao.filter(c => c.valor > 0).map(c => (
+              <div key={c.st} title={`${c.cfg.label}: ${formatBRL(c.valor)}`} className="h-full border-r-2 border-white last:border-r-0"
+                style={{ width: `${(c.valor / Math.max(total.potencial, 1)) * 100}%`, background: c.cfg.barra }} />
+            ))}
           </div>
-
-          <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4">
-            <div className="flex items-center gap-1.5 mb-1">
-              <SlidersHorizontal size={13} className="text-gray-400" />
-              <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Taxa de Validação</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <p className="text-2xl font-extrabold text-gray-900 tracking-tight">{kpis.taxaValidacao}%</p>
-            </div>
-            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5">
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${Math.max(kpis.taxaValidacao, 2)}%` }} />
-            </div>
-            <p className="text-[11px] text-gray-400 mt-1.5">
-              {kpis.comQualitativo} de {kpis.total} com justificativa qualitativa
-            </p>
+          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-4">
+            {composicao.map(c => (
+              <button key={c.st} type="button" onClick={() => { setVisao('tabela'); setStatusFiltro(c.st) }}
+                className="flex items-start gap-2 rounded-lg p-1 text-left transition-colors hover:bg-gray-50" title={`${c.cfg.dica}. Ver na tabela.`}>
+                <span className="mt-1 h-2.5 w-2.5 flex-shrink-0 rounded-sm" style={{ background: c.cfg.barra }} />
+                <span className="leading-tight">
+                  <span className="block text-[11px] text-gray-500">{c.cfg.label} · {porStatus[c.st].qtd}</span>
+                  <span className="text-[13px] font-semibold tabular-nums text-gray-900">{formatBRL(c.valor)}</span>
+                  <span className="ml-1 text-[11px] tabular-nums text-gray-400">{total.potencial > 0 ? Math.round((c.valor / total.potencial) * 100) : 0}%</span>
+                </span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* ── Filtros ── */}
-        <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-300" />
-              <input
-                value={busca}
-                onChange={e => setBusca(e.target.value)}
-                placeholder="Buscar por nome ou chave (ex.: GL-501)"
-                className="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-300"
-              />
-            </div>
-
-            {/* Chips de status */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <button
-                onClick={() => setStatusFiltro('todos')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${statusFiltro === 'todos' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
-              >
-                Todos ({kpis.total})
-              </button>
-              {(Object.keys(STATUS_CONFIG) as StatusValidacao[]).map(st => {
-                const cfg = STATUS_CONFIG[st]
-                const ativo = statusFiltro === st
-                return (
-                  <button
-                    key={st}
-                    onClick={() => setStatusFiltro(ativo ? 'todos' : st)}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border"
-                    style={ativo
-                      ? { background: cfg.text, color: 'white', borderColor: cfg.text }
-                      : { background: cfg.bg, color: cfg.text, borderColor: cfg.border }}
-                  >
-                    {cfg.label} ({kpis.contagem[st]})
-                  </button>
-                )
-              })}
-            </div>
-
-            <button
-              onClick={() => setMostrarFiltros(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${mostrarFiltros ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
-            >
-              <SlidersHorizontal size={13} /> Mais filtros
-            </button>
-
-            <div className="flex items-center gap-1.5 ml-auto">
-              <ArrowUpDown size={13} className="text-gray-300" />
-              <select
-                value={ordenacao}
-                onChange={e => setOrdenacao(e.target.value as Ordenacao)}
-                className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none"
-              >
+        {/* ── Visões e filtros ── */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="tablist" aria-label="Visão" className="flex rounded-xl bg-gray-100 p-1">
+            {VISOES.map(v => {
+              const Icone = v.icone
+              return (
+                <button key={v.id} type="button" role="tab" aria-selected={visao === v.id} onClick={() => setVisao(v.id)}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${visao === v.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'}`}>
+                  <Icone size={14} aria-hidden /> {v.rotulo}
+                </button>
+              )
+            })}
+          </div>
+          <div className="relative min-w-[200px] flex-1">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden />
+            <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar experimento, chave ou sponsor"
+              className="w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-[12.5px] focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-100" />
+          </div>
+          <select value={dominio} onChange={e => setDominio(e.target.value)} className={seletor} aria-label="Diretoria">
+            <option value="todos">Todas as diretorias</option>
+            {opcoes.dominios.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+          <select value={sponsor} onChange={e => setSponsor(e.target.value)} className={seletor} aria-label="Sponsor">
+            <option value="todos">Todos os sponsors</option>
+            {opcoes.sponsors.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <select value={lab} onChange={e => setLab(e.target.value)} className={seletor} aria-label="Lab">
+            <option value="todos">Todos os labs</option>
+            {opcoes.labs.map(l => <option key={l} value={l}>{l}</option>)}
+          </select>
+          {visao !== 'reporte' && (
+            <label className="flex items-center gap-1.5">
+              <ArrowUpDown size={13} className="text-gray-400" aria-hidden />
+              <select value={ordenacao} onChange={e => setOrdenacao(e.target.value as Ordenacao)} className={seletor} aria-label="Ordenação">
                 <option value="potencial_desc">Maior potencial</option>
                 <option value="validado_desc">Maior validado</option>
                 <option value="atualizado_desc">Atualizado recentemente</option>
-                <option value="nome_asc">Nome (A-Z)</option>
+                <option value="nome_asc">Nome (A–Z)</option>
               </select>
-            </div>
-          </div>
-
-          {mostrarFiltros && (
-            <div className="flex flex-wrap items-center gap-2 mt-2.5 pt-2.5 border-t border-gray-100">
-              <select value={dominioFiltro} onChange={e => setDominioFiltro(e.target.value)} className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none">
-                <option value="todos">Todos os domínios</option>
-                {dominios.map(d => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <select value={sponsorFiltro} onChange={e => setSponsorFiltro(e.target.value)} className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none">
-                <option value="todos">Todos os sponsors</option>
-                {sponsors.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
-              <select value={labFiltro} onChange={e => setLabFiltro(e.target.value)} className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none">
-                <option value="todos">Todos os labs</option>
-                {labs.map(l => <option key={l} value={l}>{l}</option>)}
-              </select>
-              {filtrosAtivos && (
-                <button onClick={limparFiltros} className="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 font-medium ml-1">
-                  <X size={12} /> Limpar filtros
-                </button>
-              )}
-            </div>
+            </label>
+          )}
+          {(descricaoFiltros || statusFiltro !== 'todos') && (
+            <button type="button" onClick={limpar} className="flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800">
+              <X size={12} aria-hidden /> Limpar
+            </button>
           )}
         </div>
 
-        {/* ── Tabela ── */}
-        <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden flex-1">
-          <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
-            <p className="text-xs text-gray-400">
-              Mostrando <strong className="text-gray-600">{filtrados.length}</strong> de {kpis.total} Epics
-            </p>
+        {visao === 'tabela' && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={() => setStatusFiltro('todos')}
+              className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${statusFiltro === 'todos' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              Todos · {filtradas.length}
+            </button>
+            {ORDEM_VALIDACAO.map(st => {
+              const c = STATUS_CONFIG[st]
+              const ativo = statusFiltro === st
+              return (
+                <button key={st} type="button" onClick={() => setStatusFiltro(ativo ? 'todos' : st)}
+                  className="rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors"
+                  style={ativo ? { background: c.text, color: '#fff', borderColor: c.text } : { background: c.bg, color: c.text, borderColor: c.border }}>
+                  {c.label} · {porStatus[st].qtd}
+                </button>
+              )
+            })}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full" style={{ fontSize: 12.5 }}>
-              <thead>
-                <tr className="border-b border-gray-100" style={{ background: '#FAFAFA' }}>
-                  {['Epic', 'Domínio', 'Sponsor', 'Status', 'Benefício Potencial', 'Benefício Validado', 'Diferença', ''].map(h => (
-                    <th key={h} className="text-left px-4 py-2.5 text-gray-400 font-semibold uppercase whitespace-nowrap" style={{ fontSize: 10 }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtrados.map((r, i) => {
-                  const st = statusOf(r)
-                  const cfg = STATUS_CONFIG[st]
-                  const Icon = cfg.icon
-                  const validado = r.validacao?.beneficioValidado ?? null
-                  const potencial = r.beneficioPotencial ?? 0
-                  const diff = validado !== null ? validado - potencial : null
-                  return (
-                    <tr
-                      key={r.key}
-                      onClick={() => setSelecionado(r)}
-                      className="border-b border-gray-50 hover:bg-red-50/40 cursor-pointer transition-colors"
-                      style={{ background: i % 2 === 1 ? 'rgba(249,250,251,0.6)' : undefined }}
-                    >
-                      <td className="px-4 py-2.5">
-                        <p className="font-semibold text-gray-800 truncate max-w-[220px]">{r.nome}</p>
-                        <p className="text-gray-400 font-mono" style={{ fontSize: 10 }}>{r.key}</p>
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-600">{r.dominio ?? '—'}</td>
-                      <td className="px-4 py-2.5 text-gray-600">{r.sponsor ?? '—'}</td>
-                      <td className="px-4 py-2.5">
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold border"
-                          style={{ background: cfg.bg, color: cfg.text, borderColor: cfg.border, fontSize: 10.5 }}
-                        >
-                          <Icon size={10} /> {cfg.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-semibold text-gray-800 whitespace-nowrap">
-                        {r.beneficioPotencial ? formatBRLFull(r.beneficioPotencial) : <span className="text-gray-300 font-normal">—</span>}
-                      </td>
-                      <td className="px-4 py-2.5 font-semibold whitespace-nowrap" style={{ color: validado !== null ? '#15803D' : undefined }}>
-                        {validado !== null ? formatBRLFull(validado) : <span className="text-gray-300 font-normal">—</span>}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        {diff !== null ? (
-                          <span className={diff >= 0 ? 'text-emerald-600' : 'text-red-600'} style={{ fontSize: 11.5, fontWeight: 600 }}>
-                            {diff >= 0 ? '+' : '-'}{formatBRL(Math.abs(diff))}
-                          </span>
-                        ) : <span className="text-gray-300">—</span>}
-                      </td>
-                      <td className="px-4 py-2.5 text-right">
-                        <span className="text-gray-300 text-xs">Ver detalhe →</span>
-                      </td>
-                    </tr>
-                  )
-                })}
-                {filtrados.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-12 text-center text-gray-400 text-sm">
-                      Nenhum Epic encontrado com os filtros atuais.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+        )}
+
+        {erro && (
+          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-800" role="alert">
+            {erro}
+            <button type="button" onClick={() => setErro(null)} aria-label="Fechar aviso"><X size={14} /></button>
           </div>
-        </div>
+        )}
+        {visao === 'board' && podeEditar && (
+          <p className="-mt-1 text-[11px] text-gray-500">Arraste um experimento entre as colunas para mudar o status de validação. Clique para abrir o detalhe, informar o valor validado e as observações.</p>
+        )}
+
+        {visao === 'board' && <BeneficiosBoard linhas={filtradas} podeEditar={podeEditar} potencialTotal={total.potencial} onAbrir={setSelecionado} onMover={mover} />}
+        {visao === 'tabela' && <BeneficiosTabela linhas={daTabela} onAbrir={setSelecionado} />}
+        {visao === 'reporte' && <BeneficiosReporte linhas={filtradas} resumo={resumo} filtros={descricaoFiltros} onAbrir={setSelecionado} />}
       </div>
 
       {selecionado && (
-        <BeneficioDetailDrawer
-          row={selecionado}
-          canEdit={canEdit}
-          onClose={() => setSelecionado(null)}
-          onUpdated={handleUpdated}
-        />
+        <BeneficioDetailDrawer row={selecionado} canEdit={podeEditar} onClose={() => setSelecionado(null)} onUpdated={(k, v) => aplicar(k, v)} />
       )}
     </PortalPage>
   )
