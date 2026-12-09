@@ -1,3 +1,4 @@
+import { ehStatusEmValidacao } from './metricas/regras'
 import type { ChangelogEntry } from './jira'
 import type { DashboardData, EpicDetail, Iniciativa } from './types'
 import type { EpicConsiderado, WeeklyData } from './weekly'
@@ -388,7 +389,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   // Quadro de Governança: as mesmas fases da Weekly, com Em andamento separado de Em validação.
   const epicsDe = (id: string) => (stage(id)?.experimentos ?? []).map(r => epicByKey.get(r.key)).filter((e): e is EpicDetail => !!e)
   const inisDe = (id: string) => (stage(id)?.experimentos ?? []).map(r => iniByKey.get(r.key)).filter((i): i is Iniciativa => !!i)
-  const emValidacao = (e: EpicDetail) => e.status.id === '10204' || /valida/i.test(e.status.name)
+  const emValidacao = (e: EpicDetail) => ehStatusEmValidacao(e.status)
   const andamentoEpics = epicsDe('andamento')
 
   const resumo = montarResumo({

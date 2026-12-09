@@ -45,3 +45,37 @@ describe('em andamento (regra única)', () => {
     expect(ehColunaEmAndamento('BACKLOG')).toBe(false)
   })
 })
+
+describe('Em andamento pela coluna do board', () => {
+  it('a coluna do board decide: qualquer status na coluna Em andamento conta', async () => {
+    const { ehStatusEmAndamento, ehStatusEmExecucao, ehStatusEmRefinamento, ehStatusEmValidacao } = await import('./regras')
+    const experimentacao = { id: '12848', name: 'EM EXPERIMENTAÇÃO', coluna: 'Em andamento' }
+    const bloqueado = { id: '11111', name: 'Bloqueado', coluna: 'Em andamento' }
+    expect(ehStatusEmExecucao(experimentacao)).toBe(true)
+    expect(ehStatusEmAndamento(bloqueado)).toBe(true)
+    expect(ehStatusEmValidacao({ id: '99', name: 'Homologação', coluna: 'EM VALIDAÇÃO' })).toBe(true)
+    expect(ehStatusEmRefinamento({ id: '98', name: 'Discovery', coluna: 'Em refinamento' })).toBe(true)
+    // Pronto para execução e Backlog não são Em andamento, mesmo com um nome parecido
+    expect(ehStatusEmAndamento({ id: '10067', name: 'PRONTO PARA EXECUÇÃO', coluna: 'PRONTO PARA EXECUÇÃO' })).toBe(false)
+    expect(ehStatusEmAndamento({ id: '3', name: 'Em andamento', coluna: 'BACKLOG' })).toBe(false)
+  })
+
+  it('sem a coluna, valem o id e o nome conhecidos', async () => {
+    const { ehStatusEmExecucao, ehStatusEmValidacao } = await import('./regras')
+    expect(ehStatusEmExecucao({ id: '3', name: 'Em andamento' })).toBe(true)
+    expect(ehStatusEmValidacao({ id: '10204', name: 'EM VALIDAÇÃO' })).toBe(true)
+    expect(ehStatusEmExecucao({ id: '12848', name: 'EM EXPERIMENTAÇÃO' })).toBe(false)
+  })
+
+  it('a leitura do Jira anota a coluna em cada épico', async () => {
+    const { anotarColunasDoBoard } = await import('../jira')
+    const raw = {
+      iniciativas: [], epicChangelogs: {}, iniciativaChangelogs: {}, board2734Config: {},
+      board2735Config: { columnConfig: { columns: [{ name: 'Em andamento', statuses: [{ id: '3' }, { id: '12848' }] }, { name: 'BACKLOG', statuses: [{ id: '10004' }] }] } },
+      epics: [{ key: 'GL-1', fields: { status: { id: '12848', name: 'EM EXPERIMENTAÇÃO' } } }, { key: 'GL-2', fields: { status: { id: '777', name: 'Outro' } } }],
+    } as unknown as Parameters<typeof anotarColunasDoBoard>[0]
+    anotarColunasDoBoard(raw)
+    expect(raw.epics[0].fields.status.coluna).toBe('Em andamento')
+    expect(raw.epics[1].fields.status.coluna).toBeUndefined()
+  })
+})
