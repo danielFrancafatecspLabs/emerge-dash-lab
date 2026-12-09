@@ -3,8 +3,8 @@
 // quem decide o acesso é a política em lib/auth/access-policy.
 
 import {
-  Activity, BarChart2, Gauge, Beaker, BookOpen, Bookmark, Bot, CalendarCheck, Compass, GitFork, FileText, FlaskConical, GitCompareArrows, Home, Images, Library,
-  Lightbulb, MessageCircle, Network, Newspaper, Radar, Route, ScanSearch, Target, UserCog, Users, Wallet, type LucideIcon,
+  Activity, BarChart2, Gauge, Beaker, BookOpen, Bookmark, CalendarCheck, Compass, GitFork, FlaskConical, GitCompareArrows, Home, Images, LayoutDashboard, Library,
+  Lightbulb, MessageCircle, Microscope, Network, Newspaper, Radar, Route, ScanSearch, Settings2, ShieldCheck, Target, Telescope, UserCog, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
 import type { AuthSessionRole } from '@/lib/auth/session'
 
@@ -97,6 +97,49 @@ export const PORTAL_GROUPS: NavGroup[] = [
     ],
   },
 ]
+
+/** Grupo do menu lateral: aparece com nome e ícone na barra recolhida e abre um painel com as telas. */
+export interface MenuGroup extends NavGroup {
+  id: 'comunidade' | 'pesquisa' | 'future' | 'paineis' | 'governanca' | 'administracao'
+  /** Nome curto, embaixo do ícone na barra recolhida. */
+  short: string
+  icon: LucideIcon
+}
+
+const porHref = (href: string, lista: NavItem[]) => lista.find(i => i.href === href)!
+const TODOS_COMUNIDADE = [...COMMUNITY_AREAS, ...COMMUNITY_EXTRAS, ...COMMUNITY_SHORTCUTS]
+const PAINEIS = PORTAL_GROUPS.find(g => g.label === 'Painéis')!.items
+const RITUAIS = PORTAL_GROUPS.find(g => g.label === 'Rituais')!.items
+const ANALISES = PORTAL_GROUPS.find(g => g.label === 'Análises')!.items
+const ADMINISTRACAO = PORTAL_GROUPS.find(g => g.label === 'Administração')!.items
+
+/** O menu em seis grupos com nome. O OSINT fica só em Future Thinking (Radar OSINT); no celular, segue na barra inferior. */
+export const MENU_GROUPS: MenuGroup[] = [
+  { id: 'comunidade', label: 'Comunidade', short: 'Comunidade', icon: Users,
+    items: ['/comunidade', '/comunidade/pessoas', '/comunidade/mensagens', '/comunidade/salvos', '/comunidade/newsletter'].map(h => porHref(h, TODOS_COMUNIDADE)) },
+  { id: 'pesquisa', label: 'Pesquisa e experimentação', short: 'Pesquisa', icon: Microscope,
+    items: ['/comunidade/cientista', '/comunidade/pesquisas', '/comunidade/trilha', '/comunidade/experimentos-ativos', '/comunidade/open-source'].map(h => porHref(h, TODOS_COMUNIDADE)) },
+  { id: 'future', label: 'Future Thinking', short: 'Future', icon: Telescope, items: FUTURE_THINKING.items },
+  { id: 'paineis', label: 'Painéis', short: 'Painéis', icon: LayoutDashboard,
+    items: ['/estrategia', '/indicadores', '/beneficios', '/comparativo', '/portfolio', '/operacional', '/exploracao'].map(h => porHref(h, PAINEIS)) },
+  { id: 'governanca', label: 'Governança', short: 'Governança', icon: ShieldCheck, items: [...RITUAIS, ...ANALISES] },
+  { id: 'administracao', label: 'Administração', short: 'Admin', icon: Settings2, items: ADMINISTRACAO },
+]
+
+/** Os grupos que o perfil vê. Executivo, Financeiro e Viewer veem os Painéis primeiro. */
+export function menuGroupsFor(role: AuthSessionRole | null | undefined): MenuGroup[] {
+  const grupos = MENU_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(i => !i.roles || (!!role && i.roles.includes(role))) }))
+    .filter(g => g.items.length > 0)
+  if (role && role !== 'admin' && role !== 'community') grupos.sort((a, b) => Number(b.id === 'paineis') - Number(a.id === 'paineis'))
+  return grupos
+}
+
+/** O grupo e o item da página atual (para o caminho no topo da tela). */
+export function ondeEstou(path: string, grupos: MenuGroup[]): { grupo: MenuGroup; item: NavItem } | null {
+  for (const grupo of grupos) for (const item of grupo.items) if (isNavActive(path, item)) return { grupo, item }
+  return null
+}
 
 export function isNavActive(path: string, item: NavItem): boolean {
   if (item.href === '/comunidade') return path === '/comunidade' || path.startsWith('/comunidade/post')
