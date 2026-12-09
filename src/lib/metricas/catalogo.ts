@@ -246,7 +246,7 @@ export const METRICAS: Metrica[] = [
     id: 'beneficio', grupo: 'valor', nome: 'Benefício potencial', curto: 'Benefício potencial',
     oQueE: 'O valor que as áreas de negócio estimam para os experimentos em jogo.',
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
-    calculo: 'Soma do benefício dos experimentos em exploração, em andamento e com hipótese validada (cancelados e refutados ficam fora). O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts).',
+    calculo: 'Soma do benefício dos experimentos em exploração, em andamento e com hipótese validada (cancelados e refutados ficam fora). O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts). Na Estratégia, "Fora do potencial" lista o que ficou de fora e o motivo (cancelado, refutado, repetido, fora das fases).',
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
   },
   {

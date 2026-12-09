@@ -132,6 +132,48 @@ export function epicsDoPotencial(epics: EpicDetail[], iniciativas: Iniciativa[],
   return epics.filter(e => grupoNoPotencial(e, e.parentKey ? statusDaMae.get(e.parentKey) : null, ids) !== null)
 }
 
+// ── O que fica fora do benefício potencial, e por quê ────────────────────────────────────────────
+
+export type MotivoForaDoPotencial = 'cancelado' | 'refutado' | 'repetido' | 'fora_do_funil'
+
+export const MOTIVOS_FORA_DO_POTENCIAL: Record<MotivoForaDoPotencial, { titulo: string; regra: string }> = {
+  cancelado: { titulo: 'Cancelados', regra: 'O experimento foi cancelado no Jira.' },
+  refutado: { titulo: 'Hipóteses refutadas', regra: 'Concluído, mas a iniciativa-mãe não seguiu para Aguardando piloto, Em piloto ou Em escala.' },
+  repetido: { titulo: 'Repetidos', regra: 'O mesmo experimento em outro épico (ciclo ou cópia): o benefício conta uma vez só, no épico de maior valor.' },
+  fora_do_funil: { titulo: 'Fora das fases do potencial', regra: 'O status não é de exploração (coluna Backlog), de andamento nem de concluído: por exemplo, Pronto para execução.' },
+}
+
+export interface ItemForaDoPotencial {
+  epic: EpicDetail
+  motivo: MotivoForaDoPotencial
+  /** O benefício informado no Jira (para os repetidos, o valor original do épico). */
+  valor: number
+  /** O porquê, com o dado do caso: o status da mãe, o épico que conta no lugar, o status do experimento. */
+  detalhe: string
+}
+
+/**
+ * Todo experimento do período com benefício informado que NÃO entra no benefício potencial (regra do Semanal), com o
+ * motivo. Somado ao potencial, dá todo o benefício cadastrado no Jira para o período.
+ */
+export function foraDoPotencial(data: DashboardData, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): ItemForaDoPotencial[] {
+  const maes = new Map(data.iniciativas.map(i => [i.key, i]))
+  const ids = new Set(idsExploracao)
+  const nomeDe = new Map(data.allEpics.map(e => [e.key, e.nome]))
+  const itens: ItemForaDoPotencial[] = []
+  for (const e of data.allEpics) {
+    const valor = beneficioDe(e) || (e.beneficioInformado ?? 0)
+    if (valor <= 0) continue
+    const mae = e.parentKey ? maes.get(e.parentKey) : undefined
+    if (beneficioDe(e) > 0 && grupoNoPotencial(e, mae?.status, ids) !== null) continue
+    if (ehCancelado(e)) itens.push({ epic: e, motivo: 'cancelado', valor, detalhe: `Status no Jira: ${e.status?.name}` })
+    else if (e.beneficioRepetidoDe) itens.push({ epic: e, motivo: 'repetido', valor, detalhe: `Repete ${e.beneficioRepetidoDe}${nomeDe.get(e.beneficioRepetidoDe) ? ` (${nomeDe.get(e.beneficioRepetidoDe)})` : ''}, que fica na conta` })
+    else if (ehExperimentoConcluido(e)) itens.push({ epic: e, motivo: 'refutado', valor, detalhe: mae ? `Iniciativa-mãe ${mae.key} em ${mae.status?.name}` : 'Concluído sem iniciativa-mãe' })
+    else itens.push({ epic: e, motivo: 'fora_do_funil', valor, detalhe: `Status no Jira: ${e.status?.name}` })
+  }
+  return itens.sort((a, b) => b.valor - a.valor)
+}
+
 export interface ResultadosEstrategia {
   /** Benefício potencial pela regra do Semanal: exploração + andamento + hipóteses validadas (sem cancelados nem refutados). */
   beneficio: number
@@ -139,6 +181,8 @@ export interface ResultadosEstrategia {
   comBeneficio: EpicDetail[]
   /** Soma sem os cancelados apenas (refutados incluídos): a conta do Portfólio, para o agente de analytics. */
   beneficioSemCancelados: number
+  /** O que tem benefício informado e ficou fora do potencial, com o motivo. */
+  foraDoPotencial: ItemForaDoPotencial[]
   cancelados: { valor: number; epics: EpicDetail[] }
   hipoteses: Hipoteses
   /** Experimentos não cancelados sem meta estratégica (campo "Meta Estratégica" vazio no Epic e na Iniciativa-mãe). */
@@ -153,6 +197,7 @@ export function resultadosDaEstrategia(data: DashboardData, idsExploracao: strin
     beneficio: doPotencial.reduce((s, e) => s + beneficioDe(e), 0),
     comBeneficio: doPotencial.filter(e => beneficioDe(e) > 0),
     beneficioSemCancelados: beneficioPotencial(data.allEpics),
+    foraDoPotencial: foraDoPotencial(data, idsExploracao),
     cancelados: { valor: canceladosComBeneficio.reduce((s, e) => s + beneficioDe(e), 0), epics: canceladosComBeneficio },
     hipoteses: hipoteses(data.iniciativas, data.allEpics),
     semMeta: ativos.filter(e => !e.metaCategoria),
