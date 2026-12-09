@@ -162,6 +162,8 @@ export interface SemanalData {
   cancelamento: SemanalCancelamento
   secoes: SemanalSecao[]
   isSample: boolean
+  /** Filtros de período e laboratório aplicados (lib/semanal-filtros.ts); sem o campo, sem filtro. */
+  filtros?: import('./semanal-filtros').FiltrosSemanal
 }
 
 function pct(count: number, total: number): number {

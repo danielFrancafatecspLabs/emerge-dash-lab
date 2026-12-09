@@ -4,6 +4,7 @@ import { CircleX } from 'lucide-react'
 import type { SemanalCancelamento } from '@/lib/semanal'
 import { CANCELAMENTO_PAINEL as L, fraseDestaque, PAINEL, PAINEL_COR, pctUmaCasa } from '@/lib/semanal-deck'
 import { CabecalhoPainel } from './ResumoSlide'
+import type { FiltrosSemanal } from '@/lib/semanal-filtros'
 import { SLIDE_H, SLIDE_W } from './SlideArt'
 
 // Slide "Principais motivos de cancelamento", no estilo do painel: quantos foram cancelados e o peso no total, quanto
@@ -15,7 +16,7 @@ const FONTE = '"Segoe UI", Calibri, Arial, sans-serif'
 const BARRA = [C.vermelhoForte, C.bordo]
 const BARRA_DEMAIS = '#D5CCCB'
 
-export default function CancelamentoSlide({ cancelamento: k, dataLabel }: { cancelamento: SemanalCancelamento; dataLabel: string }) {
+export default function CancelamentoSlide({ cancelamento: k, dataLabel, filtros }: { cancelamento: SemanalCancelamento; dataLabel: string; filtros?: FiltrosSemanal }) {
   const max = Math.max(1, ...k.motivos.map(m => m.quantidade))
   const passo = L.alturaLinhas / Math.max(5, k.motivos.length)
   const principais = k.destaque?.motivos.length ?? 0
@@ -24,7 +25,7 @@ export default function CancelamentoSlide({ cancelamento: k, dataLabel }: { canc
   const P = PAINEL
   return (
     <div style={{ width: SLIDE_W, height: SLIDE_H, position: 'relative', overflow: 'hidden', background: C.fundo, color: C.tinta, fontFamily: FONTE }}>
-      <CabecalhoPainel titulo="Principais motivos de cancelamento" data={dataLabel} />
+      <CabecalhoPainel titulo="Principais motivos de cancelamento" data={dataLabel} filtros={filtros} />
 
       {/* Total de cancelados */}
       <div style={{ position: 'absolute', left: L.total.x, top: P.topoCartoes, width: L.total.w, height: P.alturaTopo, background: '#fff', borderRadius: 14,

@@ -640,7 +640,10 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   // que não foi cancelado nem teve a hipótese refutada — exploração, andamento, outras fases em aberto, hipóteses
   // validadas e concluídos que continuam em outro ciclo.
   const iniciativaPorKey = new Map(data.iniciativas.map(i => [i.key, i]))
-  const classes = classificarNoPotencial(data.allEpics, data.iniciativas, [...backlogStatusIds])
+  // Com filtro de período, a classe vem calculada com todos os experimentos (um ciclo de outro período ainda conta).
+  const classes = data.classesNoPotencial
+    ? new Map(Object.entries(data.classesNoPotencial))
+    : classificarNoPotencial(data.allEpics, data.iniciativas, [...backlogStatusIds])
   const ordemDoGrupo = new Map(GRUPOS_DO_POTENCIAL.map((g, i) => [g.id, i]))
   const refutadosCount = data.allEpics.filter(e => classes.get(e.key)?.fora === 'refutado').length
   const considerado = (e: EpicDetail): EpicConsiderado => {

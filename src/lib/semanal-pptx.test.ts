@@ -33,4 +33,12 @@ describe('PPTX editável da Semanal', () => {
     const rels = await zip.file(`ppt/slides/_rels/slide${primeiraLista}.xml.rels`)!.async('string')
     expect(rels).toContain('slide3.xml')
   }, 60000)
+
+  it('mostra os filtros de período e laboratório no cabeçalho do painel', async () => {
+    const data = { ...SAMPLE_SEMANAL_DATA, filtros: { periodo: '2025-1' as const, lab: 'beon' as const } }
+    const zip = await JSZip.loadAsync(await gerarPptxSemanal(data))
+    const resumo = await zip.file('ppt/slides/slide3.xml')!.async('string')
+    expect(resumo).toContain('1º semestre de 2025 · Só o beOn Labs')
+    expect(resumo).toContain('experimentos do beOn Labs')
+  })
 })

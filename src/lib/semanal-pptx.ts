@@ -1,4 +1,5 @@
 import { join } from 'path'
+import { AVISO_PORTFOLIO_ATUAL, filtroAtivo, legendaDoTotal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from './semanal-filtros'
 import JSZip from 'jszip'
 import PptxGenJS from 'pptxgenjs'
 import { PRAZO_ATENCAO_PCT, type SemanalCancelamento, type SemanalData, type SemanalResumo, type SemanalRow, type SemanalSecaoId, type SituacaoPrazo } from './semanal'
@@ -143,7 +144,7 @@ function cartaoPainel(slide: Slide, x: number, y: number, w: number, h: number, 
 }
 
 /** Cabeçalho comum: marca, título do slide, data da leitura e logo. */
-function cabecalhoPainel(slide: Slide, titulo: string, data: string) {
+function cabecalhoPainel(slide: Slide, titulo: string, data: string, filtros?: FiltrosSemanal) {
   texto(slide, 'beOn Labs', PAINEL.margem, 30, 200, 40, { fontSize: P(30), bold: true, color: PC.vermelho, valign: 'middle' })
   slide.addShape('line', { x: I(270), y: I(36), w: 0, h: I(28), line: { color: 'DCD3D2', width: 0.75 } })
   const wTitulo = Math.ceil(titulo.length * 7.4)
@@ -152,6 +153,13 @@ function cabecalhoPainel(slide: Slide, titulo: string, data: string) {
   slide.addShape('roundRect', { x: I(xData), y: I(35), w: I(128), h: I(30), rectRadius: I(15), fill: { color: 'FFFFFF' }, line: { color: 'E9B8B8', width: 1.1 } })
   imagem(slide, icone('calendario'), xData + 14, 42, 16, 16)
   texto(slide, data, xData + 38, 35, 86, 30, { fontSize: P(14), bold: true, color: PC.tinta, valign: 'middle' })
+  // Filtros de período e laboratório, quando há (lib/semanal-filtros.ts)
+  if (filtros && filtroAtivo(filtros)) {
+    const rotulo = `${rotuloPeriodo(filtros.periodo)} · ${rotuloLab(filtros.lab)}`
+    const w = Math.ceil(rotulo.length * 7.2) + 28
+    slide.addShape('roundRect', { x: I(xData + 138), y: I(35), w: I(w), h: I(30), rectRadius: I(15), fill: { color: 'FFFFFF' }, line: { color: 'E9B8B8', width: 1.1 } })
+    texto(slide, rotulo, xData + 138, 35, w, 30, { fontSize: P(13), bold: true, color: PC.tinta, align: 'center', valign: 'middle' })
+  }
   imagem(slide, join(ASSETS, 'logo.png'), PAINEL.direita - 76, 32, 76, 36)
 }
 
@@ -180,17 +188,21 @@ function detalhesPainel(slide: Slide, x: number, y: number, destino: number | un
     { fontSize: P(11), bold: true, color: PC.vermelho, align: 'right', valign: 'middle', charSpacing: P(0.4) })
 }
 
-function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id: SemanalSecaoId) => number | undefined) {
+function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id: SemanalSecaoId) => number | undefined, filtros?: FiltrosSemanal) {
   const L = PAINEL
   fundoPainel(slide)
-  cabecalhoPainel(slide, 'Painel de experimentos', dataLabel)
+  cabecalhoPainel(slide, 'Painel de experimentos', dataLabel, filtros)
+  if (filtros && filtros.periodo !== 'tudo') {
+    texto(slide, AVISO_PORTFOLIO_ATUAL, L.margem, L.topoCartoes + L.alturaTopo + 1, L.direita - L.margem, 14,
+      { fontSize: P(10.5), italic: true, color: PC.apagado, align: 'right', valign: 'middle' })
+  }
 
   // Total e composição
   cartaoPainel(slide, L.total.x, L.topoCartoes, L.total.w, L.alturaTopo)
   slide.addShape('roundRect', { x: I(82), y: I(125), w: I(56), h: I(56), rectRadius: I(12), fill: { color: PC.rosa }, line: { type: 'none' } })
   imagem(slide, icone('frasco-vermelho'), 96, 139, 28, 28)
   texto(slide, String(r.totalExperimentos), 150, 110, 200, 62, { fontSize: P(54), bold: true, color: PC.tinta, valign: 'middle' })
-  texto(slide, 'experimentos no beOn Labs', 152, 171, 200, 20, { fontSize: P(13.5), color: PC.apagado })
+  texto(slide, legendaDoTotal(filtros), 152, 171, 220, 20, { fontSize: P(13.5), color: PC.apagado })
   slide.addShape('line', { x: I(358), y: I(110), w: 0, h: I(86), line: { color: PC.linha, width: 0.75 } })
   for (const s of segmentosDaBarra(r.fatias.map(f => f.quantidade))) {
     slide.addShape('rect', { x: I(s.x), y: I(L.barra.y), w: I(s.w), h: I(L.barra.h), fill: { color: PAINEL_FATIA[r.fatias[s.i].id] }, line: { type: 'none' } })
@@ -414,10 +426,10 @@ function governanca(slide: Slide, g: SemanalGovernanca, geradoEm: string) {
 
 // ── Principais motivos de cancelamento ────────────────────────────────────────────────────────────────
 
-function cancelamento(slide: Slide, k: SemanalCancelamento, dataLabel: string) {
+function cancelamento(slide: Slide, k: SemanalCancelamento, dataLabel: string, filtros?: FiltrosSemanal) {
   const L = CANCELAMENTO_PAINEL, T = PAINEL
   fundoPainel(slide)
-  cabecalhoPainel(slide, 'Principais motivos de cancelamento', dataLabel)
+  cabecalhoPainel(slide, 'Principais motivos de cancelamento', dataLabel, filtros)
 
   // Total de cancelados e o peso no total de experimentos
   cartaoPainel(slide, L.total.x, T.topoCartoes, L.total.w, T.alturaTopo)
@@ -672,9 +684,9 @@ export async function gerarPptxSemanal(data: SemanalData): Promise<Buffer> {
     switch (pg.tipo) {
       case 'capa': capa(slide, pg.periodo); break
       case 'objetivo': objetivo(slide); break
-      case 'resumo': resumo(slide, data.resumo, pg.dataLabel, id => slideDe.get(id)); break
+      case 'resumo': resumo(slide, data.resumo, pg.dataLabel, id => slideDe.get(id), data.filtros); break
       case 'governanca': governanca(slide, data.governanca, data.geradoEm); break
-      case 'cancelamento': cancelamento(slide, pg.cancelamento, pg.dataLabel); break
+      case 'cancelamento': cancelamento(slide, pg.cancelamento, pg.dataLabel, data.filtros); break
       case 'divisor': divisor(slide, pg.linhas, pg.icone); break
       case 'lista': lista(slide, pg, slideDe.get('resumo')); break
       case 'obrigado': obrigado(slide); break

@@ -1,10 +1,11 @@
 'use client'
 
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowRight, CalendarDays, Crosshair, FlaskConical, Rocket, Target } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronDown, Crosshair, FlaskConical, FlaskRound, Rocket, Target, type LucideIcon } from 'lucide-react'
 import type { SemanalResumo, SemanalSecaoId } from '@/lib/semanal'
 import { formatMilhoes, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, reaisMi, segmentosDaBarra, setaDoPainel } from '@/lib/semanal-deck'
 import { SLIDE_H, SLIDE_W } from './SlideArt'
+import { AVISO_PORTFOLIO_ATUAL, filtroAtivo, LABS_SEMANAL, legendaDoTotal, PERIODOS_SEMANAL, rotuloLab, rotuloPeriodo, type FiltrosSemanal, type LabSemanal, type PeriodoSemanal } from '@/lib/semanal-filtros'
 
 // Slide "beOn Labs — Painel de experimentos": o total de experimentos e a composição, o benefício potencial total,
 // o funil Exploração → Experimentação → Piloto → Em escala (setas encaixadas, com um cartão debaixo de cada uma) e as
@@ -20,8 +21,41 @@ function Caixa({ x, y, w, h, style, children }: { x: number; y: number; w: numbe
   return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, ...style }}>{children}</div>
 }
 
-/** Cabeçalho comum ao painel e ao slide de cancelamento: marca, título do slide, data da leitura e logo. */
-export function CabecalhoPainel({ titulo, data }: { titulo: string; data: string }) {
+/** Filtro no cabeçalho: na tela é um seletor com cara de etiqueta; sem `onChange` (PPTX, impressão), só o texto. */
+function ChipFiltro<T extends string>({ icone: Icone, rotulo, valor, opcoes, onChange, titulo }: {
+  icone: LucideIcon; rotulo: string; valor: T; opcoes: { id: T; label: string; descricao?: string }[]; onChange?: (v: T) => void; titulo: string
+}) {
+  const estilo: CSSProperties = {
+    position: 'relative', height: 30, padding: '0 12px', borderRadius: 999, border: '1.5px solid #E9B8B8', background: '#fff',
+    display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 700, color: C.tinta, whiteSpace: 'nowrap',
+  }
+  return (
+    <label style={{ ...estilo, cursor: onChange ? 'pointer' : 'default' }} title={titulo}>
+      <Icone size={15} color={C.vermelhoForte} aria-hidden />
+      {rotulo}
+      {onChange && (
+        <>
+          <ChevronDown size={14} color={C.vermelhoForte} aria-hidden />
+          {/* Seletor nativo transparente por cima da etiqueta: acessível e funciona no slide escalado e na apresentação */}
+          <select aria-label={titulo} value={valor} onChange={e => onChange(e.target.value as T)}
+            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', fontSize: 14 }}>
+            {opcoes.map(o => <option key={o.id} value={o.id} title={o.descricao}>{o.label}</option>)}
+          </select>
+        </>
+      )}
+    </label>
+  )
+}
+
+/** Cabeçalho comum ao painel e ao slide de cancelamento: marca, título do slide, data da leitura, filtros e logo. */
+export function CabecalhoPainel({ titulo, data, filtros, onFiltros }: {
+  titulo: string; data: string
+  /** Filtros de período e laboratório do deck. */
+  filtros?: FiltrosSemanal
+  /** Com o handler, os filtros viram seletores (na tela); sem ele, só aparecem quando há filtro. */
+  onFiltros?: (f: FiltrosSemanal) => void
+}) {
+  const mostrarFiltros = !!filtros && (!!onFiltros || filtroAtivo(filtros))
   return (
     <>
       <div style={{ position: 'absolute', left: PAINEL.margem, top: 30, height: 40, display: 'flex', alignItems: 'center' }}>
@@ -32,6 +66,16 @@ export function CabecalhoPainel({ titulo, data }: { titulo: string; data: string
           display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: C.tinta }}>
           <CalendarDays size={16} color={C.vermelhoForte} />{data}
         </span>
+        {mostrarFiltros && filtros && (
+          <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <ChipFiltro<PeriodoSemanal> icone={CalendarDays} rotulo={rotuloPeriodo(filtros.periodo)} valor={filtros.periodo} opcoes={PERIODOS_SEMANAL}
+              titulo="Período: o experimento conta no período em que foi concluído ou cancelado; em aberto, no período em que foi criado"
+              onChange={onFiltros && (periodo => onFiltros({ ...filtros, periodo }))} />
+            <ChipFiltro<LabSemanal> icone={FlaskRound} rotulo={rotuloLab(filtros.lab)} valor={filtros.lab} opcoes={LABS_SEMANAL}
+              titulo="Laboratório responsável do experimento (ou da iniciativa, quando o experimento não tem)"
+              onChange={onFiltros && (lab => onFiltros({ ...filtros, lab }))} />
+          </span>
+        )}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/jira/semanal/logo.png" alt="beOn Labs" style={{ position: 'absolute', right: 1280 - PAINEL.direita, top: 32, height: 36 }} />
@@ -80,8 +124,10 @@ function LinhaPiloto({ n, rotulo, nome, valor, destaque, onClick, y, h }: {
   )
 }
 
-export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina }: {
+export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina, filtros, onFiltros }: {
   resumo: SemanalResumo
+  filtros?: FiltrosSemanal
+  onFiltros?: (f: FiltrosSemanal) => void
   /** Data da leitura do Jira ("16/11/2026"). */
   dataLabel: string
   onDetalhes?: (secao: SemanalSecaoId) => void
@@ -124,7 +170,7 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
 
   return (
     <div style={{ width: SLIDE_W, height: SLIDE_H, position: 'relative', overflow: 'hidden', background: C.fundo, color: C.tinta, fontFamily: FONTE }}>
-      <CabecalhoPainel titulo="Painel de experimentos" data={dataLabel} />
+      <CabecalhoPainel titulo="Painel de experimentos" data={dataLabel} filtros={filtros} onFiltros={onFiltros} />
 
       {/* Total e composição */}
       <Caixa x={P.total.x} y={P.topoCartoes} w={P.total.w} h={P.alturaTopo} style={{ background: '#fff', borderRadius: 14, boxShadow: '0 1px 3px rgba(60,20,20,0.06)' }} />
@@ -132,7 +178,7 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
         <FlaskConical size={28} color={C.vermelhoForte} />
       </Caixa>
       <Caixa x={152} y={112} w={200} h={60} style={{ fontSize: 54, fontWeight: 800, lineHeight: '60px', letterSpacing: -1 }}>{r.totalExperimentos}</Caixa>
-      <Caixa x={152} y={171} w={200} h={20} style={{ fontSize: 13.5, color: C.apagado }}>experimentos no beOn Labs</Caixa>
+      <Caixa x={152} y={171} w={200} h={20} style={{ fontSize: 13.5, color: C.apagado, whiteSpace: 'nowrap' }}>{legendaDoTotal(filtros)}</Caixa>
       <Caixa x={358} y={110} w={1} h={86} style={{ background: C.linha }} />
       {segs.map(s => (
         <Caixa key={s.i} x={s.x} y={P.barra.y} w={s.w} h={P.barra.h} style={{ background: c(PAINEL_FATIA[r.fatias[s.i].id]) }} />
@@ -147,6 +193,14 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
           <div style={{ fontSize: 11.5, color: C.apagado, lineHeight: 1.25, marginTop: 4 }}>{f.label}</div>
         </Caixa>
       ))}
+
+      {/* Com filtro de período, avisa que o meio do painel é a foto de hoje */}
+      {filtros && filtros.periodo !== 'tudo' && (
+        <Caixa x={P.margem} y={P.topoCartoes + P.alturaTopo + 1} w={P.direita - P.margem} h={14}
+          style={{ fontSize: 10.5, color: C.apagado, textAlign: 'right', lineHeight: '14px', fontStyle: 'italic' }}>
+          {AVISO_PORTFOLIO_ATUAL}
+        </Caixa>
+      )}
 
       {/* Benefício potencial total */}
       <Caixa x={P.beneficio.x} y={P.topoCartoes} w={P.beneficio.w} h={P.alturaTopo}
