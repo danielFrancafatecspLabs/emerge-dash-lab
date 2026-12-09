@@ -272,8 +272,14 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
                 1 · Impacto Entregue
               </p>
             </div>
-            <ResumoExecutivo data={dadosFiltrados} resultados={resultados} jiraUrl={jiraUrl} classificacao={classificacao} />
-            <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 auto-rows-fr min-w-0">
+            <div className="grid gap-3 grid-cols-1 lg:grid-cols-3 auto-rows-fr min-w-0">
+              <GraficoComInsight
+                insight={insightsMap['resumo']}
+                loading={insightsLoading}
+                ocultarInsight
+              >
+                <ResumoExecutivo data={dadosFiltrados} resultados={resultados} jiraUrl={jiraUrl} classificacao={classificacao} />
+              </GraficoComInsight>
 
               <GraficoComInsight
                 step={1}

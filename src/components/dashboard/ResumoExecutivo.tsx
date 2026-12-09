@@ -21,7 +21,7 @@ const META: Record<'Receita' | 'NPS' | 'EBITDA', { icone: LucideIcon; cor: strin
 }
 const METAS = ['Receita', 'NPS', 'EBITDA'] as const
 
-const rotulo = 'text-[11px] font-bold uppercase tracking-[0.14em]'
+const rotulo = 'text-[10px] font-bold uppercase tracking-[0.14em]'
 
 export default function ResumoExecutivo({ data, resultados, jiraUrl, classificacao }: Props) {
   const [modal, setModal] = useState<{ title: string; epics: EpicDetail[] } | null>(null)
@@ -31,74 +31,69 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl, classificac
 
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,1fr)]">
-        {/* ── Benefício validado ── */}
-        <section className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80">
-          <div className="bg-gradient-to-br from-[#C0282D] to-[#8F0F05] px-5 py-4 text-white">
-            <p className={`${rotulo} flex items-center gap-1.5 text-red-100`}><BadgeCheck size={13} aria-hidden />Benefício validado</p>
-            <p className="mt-1.5 text-[40px] font-black leading-none tracking-tight">{formatBRL(validado)}</p>
-            <p className="mt-2 text-[12.5px] leading-snug text-red-50">
-              Validação do Financeiro sobre o benefício potencial informado pela área de negócio no início do experimento.
-            </p>
+      <div className="flex h-full flex-col gap-3">
+        {/* ── Validado x potencial ── */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-gradient-to-br from-[#C0282D] to-[#8F0F05] px-3.5 py-3 text-white"
+            title="Validação do Financeiro sobre o benefício potencial informado pela área de negócio no início do experimento.">
+            <p className={`${rotulo} flex items-center gap-1 text-red-100`}><BadgeCheck size={12} aria-hidden />Validado</p>
+            <p className="mt-1 text-[26px] font-black leading-none tracking-tight">{formatBRL(validado)}</p>
+            <p className="mt-1.5 text-[10.5px] leading-snug text-red-100">confirmado pelo Financeiro</p>
           </div>
-          <ul className="flex flex-1 flex-col divide-y divide-gray-100">
+          <div className="rounded-xl bg-gray-50 px-3.5 py-3 ring-1 ring-inset ring-gray-100"
+            title="Perspectiva de ganho da área de negócio, caso o problema se confirme na experimentação. Soma do portfólio, sem os cancelados.">
+            <p className={`${rotulo} flex items-center gap-1 text-gray-500`}><TrendingUp size={12} aria-hidden />Potencial</p>
+            <p className="mt-1 text-[26px] font-black leading-none tracking-tight text-gray-900">{formatBRL(potencial)}</p>
+            <p className="mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas, sem cancelados</p>
+          </div>
+        </div>
+
+        {/* ── Iniciativas com benefício validado ── */}
+        <div>
+          <p className={`${rotulo} mb-1 text-gray-400`}>Benefício validado</p>
+          <ul className="divide-y divide-gray-100 rounded-xl ring-1 ring-inset ring-gray-100">
             {BENEFICIOS_VALIDADOS.map(b => (
-              <li key={b.nome} className="flex items-start gap-3 px-5 py-3">
+              <li key={b.nome} className="flex items-center gap-2 px-3 py-2" title={b.descricao}>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[14px] font-bold text-gray-900">
+                  <p className="flex items-center gap-1 truncate text-[13px] font-bold text-gray-900">
                     {b.nome}
                     {jiraUrl && b.chave && (
                       <a href={`${jiraUrl}/browse/${b.chave}`} target="_blank" rel="noopener noreferrer" title={`Abrir ${b.chave} no Jira`}
-                        className="text-gray-300 hover:text-red-600"><ExternalLink size={12} aria-hidden /></a>
+                        className="text-gray-300 hover:text-red-600"><ExternalLink size={11} aria-hidden /></a>
                     )}
                   </p>
-                  <p className="mt-0.5 text-[12px] leading-snug text-gray-500">{b.descricao}</p>
-                  <p className="mt-1 text-[11.5px] text-gray-500">
-                    Diretor: <b className="font-semibold text-gray-800">{b.diretor}</b> · Ponto focal: <b className="font-semibold text-gray-800">{b.pontoFocal}</b> · {b.area}
-                  </p>
+                  <p className="truncate text-[10.5px] text-gray-500">{b.diretor} · {b.pontoFocal} · {b.area}</p>
                 </div>
-                <div className="flex-shrink-0 text-right">
-                  <p className="text-[18px] font-black leading-tight tabular-nums text-gray-900">{formatBRL(b.valor)}</p>
-                  {b.periodo && <p className="text-[11px] text-gray-400">{b.periodo}</p>}
-                </div>
+                <p className="flex-shrink-0 text-right text-[14px] font-black tabular-nums text-gray-900">
+                  {formatBRL(b.valor)}{b.periodo && <span className="block text-[9.5px] font-medium text-gray-400">{b.periodo}</span>}
+                </p>
               </li>
             ))}
           </ul>
-        </section>
+        </div>
 
-        {/* ── Benefício potencial ── */}
-        <section className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200/80">
-          <p className={`${rotulo} flex items-center gap-1.5 text-gray-500`}><TrendingUp size={13} aria-hidden />Benefício potencial</p>
-          <p className="mt-1.5 text-[40px] font-black leading-none tracking-tight text-gray-900" title="Soma do Benefício Quantitativo dos experimentos do período, sem os cancelados.">
-            {formatBRL(potencial)}
-          </p>
-          <p className="mt-2 text-[12.5px] leading-snug text-gray-500">
-            Perspectiva de ganho da área de negócio, caso o problema que ela se propôs a validar se confirme na experimentação. Soma o portfólio, sem os cancelados.
-          </p>
+        {/* ── Experimentos contemplados no potencial ── */}
+        <div className="flex items-center gap-2">
           <button type="button"
             onClick={() => setModal({ title: 'Experimentos contemplados no benefício potencial (sem cancelados)', epics: resultados.comBeneficio })}
-            className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-gray-900 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C0282D]">
-            <List size={14} className="flex-shrink-0" aria-hidden /><span className="whitespace-nowrap">Ver experimentos contemplados</span>
+            className="flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#C0282D]">
+            <List size={12} aria-hidden />Experimentos contemplados
           </button>
           {resultados.cancelados.epics.length > 0 && (
             <button type="button"
               onClick={() => setModal({ title: 'Experimentos cancelados com benefício potencial (fora da conta)', epics: resultados.cancelados.epics })}
-              className="mt-3 flex items-center gap-1.5 text-left text-[12px] text-gray-400 hover:text-gray-600"
-              title="Benefício dos experimentos cancelados no período. Não entra no total.">
-              <Ban size={12} className="flex-shrink-0" aria-hidden />
-              Fora da conta: <b className="font-semibold text-gray-600">{formatBRL(resultados.cancelados.valor)}</b> em {resultados.cancelados.epics.length} cancelados
+              className="flex min-w-0 items-center gap-1 text-left text-[10.5px] text-gray-400 hover:text-gray-600"
+              title="Benefício dos experimentos cancelados no período. Não entra no potencial.">
+              <Ban size={11} className="flex-shrink-0" aria-hidden />
+              <span className="truncate">Fora da conta: <b className="font-semibold text-gray-600">{formatBRL(resultados.cancelados.valor)}</b> ({resultados.cancelados.epics.length} cancelados)</span>
             </button>
           )}
-          <div className="mt-auto rounded-xl bg-red-50/70 px-3.5 py-2.5 text-[12px] leading-snug text-gray-700 ring-1 ring-inset ring-red-100">
-            <b className="text-[#8F0F05]">Como o potencial vira validado:</b> a área estima o ganho, o experimento comprova com dados reais e o Financeiro valida.
-          </div>
-        </section>
+        </div>
 
         {/* ── Metas estratégicas ── */}
-        <section className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200/80">
-          <p className={`${rotulo} text-gray-500`}>Metas estratégicas</p>
-          <p className="mt-1 text-[12.5px] text-gray-500">Benefício potencial por direcionador (experimentos não cancelados).</p>
-          <ul className="mt-3 flex flex-1 flex-col gap-2">
+        <div className="flex flex-1 flex-col">
+          <p className={`${rotulo} mb-1 text-gray-400`}>Metas estratégicas</p>
+          <ul className="flex flex-1 flex-col justify-between gap-1">
             {METAS.map(meta => {
               const { icone: Icone, cor, nome } = META[meta]
               const stats = data.metasAgregadas[meta]
@@ -107,24 +102,21 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl, classificac
               return (
                 <li key={meta}>
                   <button type="button" disabled={!epics.length} onClick={() => setModal({ title: nome, epics })}
-                    className="group w-full rounded-xl px-3.5 py-3 text-left ring-1 ring-inset ring-gray-100 transition-colors enabled:hover:bg-gray-50">
-                    <span className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={{ background: `${cor}14`, color: cor }}><Icone size={17} aria-hidden /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-[14px] font-bold text-gray-900">{nome}</span>
-                          <span className="flex-shrink-0 text-[16px] font-black tabular-nums" style={{ color: stats.valor ? cor : '#D1D5DB' }}>{stats.valor ? formatBRL(stats.valor) : '—'}</span>
-                        </span>
-                        <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-gray-100">
-                          <span className="block h-full rounded-full" style={{ width: `${Math.max(pct, stats.valor ? 3 : 0)}%`, background: cor }} />
-                        </span>
-                        <span className="mt-1 flex justify-between text-[11.5px] text-gray-500">
-                          <span>{stats.count} {stats.count === 1 ? 'experimento' : 'experimentos'}</span>
-                          <span className="font-semibold">{pct}%</span>
-                        </span>
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors enabled:hover:bg-gray-50">
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full" style={{ background: `${cor}14`, color: cor }}><Icone size={15} aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-[13px] font-bold text-gray-900">{nome}</span>
+                        <span className="flex-shrink-0 text-[14px] font-black tabular-nums" style={{ color: stats.valor ? cor : '#D1D5DB' }}>{stats.valor ? formatBRL(stats.valor) : '—'}</span>
                       </span>
-                      <ArrowUpRight size={14} className="flex-shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gray-100">
+                        <span className="block h-full rounded-full" style={{ width: `${Math.max(pct, stats.valor ? 3 : 0)}%`, background: cor }} />
+                      </span>
+                      <span className="mt-0.5 flex justify-between text-[10.5px] text-gray-500">
+                        <span>{stats.count} {stats.count === 1 ? 'experimento' : 'experimentos'}</span><span className="font-semibold">{pct}%</span>
+                      </span>
                     </span>
+                    <ArrowUpRight size={12} className="flex-shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
                   </button>
                 </li>
               )
@@ -132,20 +124,13 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl, classificac
           </ul>
           {resultados.semMeta.length > 0 && (
             <button type="button" onClick={() => setModal({ title: 'Experimentos ainda sem meta estratégica', epics: resultados.semMeta })}
-              className="mt-2 text-left text-[11.5px] text-gray-400 hover:text-gray-600"
+              className="mt-1 text-left text-[10.5px] text-gray-400 hover:text-gray-600"
               title="A classificação em meta estratégica é feita por IA; quem ainda não foi classificado não entra em nenhuma meta.">
               {resultados.semMeta.length} {resultados.semMeta.length === 1 ? 'experimento ainda sem meta' : 'experimentos ainda sem meta'} (classificação pendente)
+              {classificacao && !classificacao.iaConfigurada && ' · IA de classificação não configurada'}
             </button>
           )}
-          {resultados.semMeta.length > 0 && classificacao && !classificacao.iaConfigurada && (
-            <p className="mt-1.5 rounded-md bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800">
-              A IA de classificação não está configurada no servidor (LLM_API_KEY e LLM_API_BASE).
-            </p>
-          )}
-          {resultados.semMeta.length > 0 && classificacao?.iaConfigurada && classificacao.erro && (
-            <p className="mt-1.5 rounded-md bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800">A IA não classificou: {classificacao.erro}</p>
-          )}
-        </section>
+        </div>
       </div>
 
       {modal && <EpicModal title={modal.title} epics={modal.epics} onClose={() => setModal(null)} />}
