@@ -29,6 +29,7 @@ import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
 import type { MetaCategoria } from './portfolio-classifier'
 import { metaDoCampoJira } from './meta-estrategica'
 import { media, normalizarStatus, porMes, semOutliers } from './metricas/regras'
+import { marcarBeneficiosRepetidos } from './metricas/beneficio-repetido'
 // Simplified type for board configuration (shape varies by API); keep as any to avoid strict coupling here
 type JiraBoardConfiguration = any
 import type { SegmentoMercado } from './segmento-classifier'
@@ -316,6 +317,9 @@ export function buildDashboardData(
       return [e.key, { ...detail, metaCategoria: portfolioClassification[e.key] ?? null }]
     })
   )
+
+  // 1.0 Benefício repetido (ciclos e cópias do mesmo experimento): conta uma vez só, em todas as telas.
+  marcarBeneficiosRepetidos([...epicDetailMap.values()])
 
   // 1.1 Meta estratégica: o campo "Meta Estratégica" do Jira manda. Vale o do Epic; quando vazio, o da
   // Iniciativa-mãe; a classificação por IA fica só como último recurso (para quem não tem o campo preenchido).

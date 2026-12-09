@@ -101,6 +101,10 @@ export interface EpicDetail {
   complexidade: string | null
   timeResponsavel: string | null
   beneficioQuantitativo: number | null
+  /** Valor informado no Jira quando o benefício é repetido de outro épico (ciclo/cópia): fica fora das somas. */
+  beneficioInformado?: number | null
+  /** Épico cujo benefício conta no lugar deste (lib/metricas/beneficio-repetido.ts). */
+  beneficioRepetidoDe?: string | null
   beneficioQualitativo: string | null
   dominio: string | null
   custoEstimado: number | null

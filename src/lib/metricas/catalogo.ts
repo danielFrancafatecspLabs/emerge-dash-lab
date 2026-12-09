@@ -194,14 +194,14 @@ export const METRICAS: Metrica[] = [
     oQueE: 'Quanto do portfólio de experimentos já chegou a piloto ou escala.',
     composicao: [STATUS_INI, 'Total de experimentos no portfólio'],
     calculo: 'Iniciativas em Em piloto ou Em escala ÷ experimentos no portfólio, em %.',
-    ondeAparece: ['Weekly', 'Semanal'], melhor: 'maior',
+    ondeAparece: ['Weekly', 'Semanal', 'Estratégia'], melhor: 'maior',
   },
   {
     id: 'conversaoEscala', grupo: 'conversao', nome: 'Conversão para escala', curto: 'Conversão para escala',
     oQueE: 'Quanto do portfólio virou solução em escala na operação.',
     composicao: [STATUS_INI, 'Total de experimentos no portfólio'],
     calculo: 'Iniciativas Em escala ÷ experimentos no portfólio, em %.',
-    ondeAparece: ['Weekly', 'Semanal'], melhor: 'maior',
+    ondeAparece: ['Weekly', 'Semanal', 'Estratégia'], melhor: 'maior',
   },
   {
     id: 'taxaCancelamento', grupo: 'conversao', nome: 'Taxa de cancelamento', curto: 'Taxa de cancelamento',
@@ -246,14 +246,14 @@ export const METRICAS: Metrica[] = [
     id: 'beneficio', grupo: 'valor', nome: 'Benefício potencial', curto: 'Benefício potencial',
     oQueE: 'O valor que as áreas de negócio estimam para os experimentos em jogo.',
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
-    calculo: 'Soma do benefício dos experimentos em exploração, em andamento e com hipótese validada (cancelados e refutados ficam fora).',
+    calculo: 'Soma do benefício dos experimentos em exploração, em andamento e com hipótese validada (cancelados e refutados ficam fora). O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts).',
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
   },
   {
     id: 'potencialControle', grupo: 'valor', nome: 'Potencial no controle financeiro', curto: 'Potencial (Financeiro)',
     oQueE: 'O benefício potencial que o Financeiro acompanha: todo experimento com benefício informado, menos os cancelados.',
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
-    calculo: 'Soma do benefício dos experimentos não cancelados (refutados continuam na conta, como na Estratégia). Regra em lib/beneficios-resumo.ts.',
+    calculo: 'Soma do benefício dos experimentos não cancelados (refutados continuam na conta, como na Estratégia), contando uma vez só o mesmo experimento repetido em vários ciclos ou cópias. Regras em lib/beneficios-resumo.ts e beneficio-repetido.ts.',
     ondeAparece: ['Benefícios'], melhor: 'maior',
   },
   {

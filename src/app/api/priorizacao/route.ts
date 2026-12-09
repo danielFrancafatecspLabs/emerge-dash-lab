@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { repetidosDoJira } from '@/lib/metricas/beneficio-repetido'
 import { JiraIssue } from '@/lib/types'
 import { dashboardRawAtualizadoEm, fetchDashboardRaw } from '@/lib/jira'
 import { sinaisDeBloqueio } from '@/lib/bloqueio'
@@ -75,9 +76,12 @@ export const maxDuration = 60
 export async function GET() {
   try {
     const { epics } = await fetchDashboardRaw()
+    // Benefício repetido (ciclos/cópias do mesmo experimento) conta uma vez só: lib/metricas/beneficio-repetido.ts.
+    const repetidos = repetidosDoJira(epics as unknown as Parameters<typeof repetidosDoJira>[0])
     const experimentos = (epics as JiraIssue[])
       .filter(i => STATUS_PRIORIZACAO.has(i.fields.status.id))
       .map(mapToPriorizacao)
+      .map(x => (repetidos.has(x.key) ? { ...x, beneficioQuantitativo: null, beneficioRepetidoDe: repetidos.get(x.key)! } : x))
     return NextResponse.json({ experimentos, total: experimentos.length, lidoDoJiraEm: dashboardRawAtualizadoEm()?.toISOString() ?? null })
   } catch (err) {
     console.error('[priorizacao API]', err)

@@ -13,6 +13,8 @@ interface Props {
   title: string
   epics: EpicDetail[]
   onClose: () => void
+  /** Épicos com benefício repetido de outro (ciclos/cópias), que ficaram fora da soma: aparecem num aviso à parte. */
+  repetidos?: EpicDetail[]
 }
 
 type Ordem = 'beneficio' | 'nome'
@@ -33,7 +35,8 @@ export function corDoStatus(nome: string): { bg: string; fg: string } {
   return { bg: '#F3F4F6', fg: '#4B5563' }
 }
 
-export default function EpicModal({ title, epics, onClose }: Props) {
+export default function EpicModal({ title, epics, onClose, repetidos = [] }: Props) {
+  const [verRepetidos, setVerRepetidos] = useState(false)
   const [busca, setBusca] = useState('')
   const [ordem, setOrdem] = useState<Ordem>('beneficio')
   const [visivel, setVisivel] = useState(false)
@@ -96,6 +99,35 @@ export default function EpicModal({ title, epics, onClose }: Props) {
               </div>
             ))}
           </div>
+
+          {repetidos.length > 0 && (() => {
+            const nomeDe = new Map(epics.map(e => [e.key, e.nome]))
+            const valor = repetidos.reduce((s, e) => s + (e.beneficioInformado ?? 0), 0)
+            return (
+              <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5">
+                <button type="button" onClick={() => setVerRepetidos(v => !v)} className="flex w-full items-center justify-between gap-3 text-left">
+                  <span className="text-[12.5px] text-amber-900">
+                    <strong>{repetidos.length} experimento{repetidos.length === 1 ? ' repetido ficou' : 's repetidos ficaram'} fora da soma</strong> ({formatBRL(valor)}):
+                    o mesmo experimento em mais de um épico (ciclos ou cópias) conta uma vez só.
+                  </span>
+                  <span className="flex-shrink-0 text-[11.5px] font-semibold text-amber-800">{verRepetidos ? 'Ocultar' : 'Ver quais'}</span>
+                </button>
+                {verRepetidos && (
+                  <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto border-t border-amber-200 pt-2 text-[12px]">
+                    {repetidos.map(e => (
+                      <li key={e.key} className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0 text-amber-950">
+                          <span className="mr-1.5 font-mono text-[11px] font-semibold text-[#C0282D]">{e.key}</span>{e.nome}
+                          <span className="text-amber-800"> · repete {e.beneficioRepetidoDe}{e.beneficioRepetidoDe && nomeDe.get(e.beneficioRepetidoDe) ? ` (${nomeDe.get(e.beneficioRepetidoDe)})` : ''}</span>
+                        </span>
+                        <span className="flex-shrink-0 tabular-nums text-amber-700 line-through">{formatBRL(e.beneficioInformado ?? 0)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )
+          })()}
 
           <div className="mt-3 flex flex-wrap gap-2">
             <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-full bg-gray-100 px-4 focus-within:bg-white focus-within:ring-2 focus-within:ring-red-200">

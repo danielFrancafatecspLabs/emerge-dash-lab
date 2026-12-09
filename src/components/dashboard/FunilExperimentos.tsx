@@ -50,7 +50,6 @@ export default function FunilExperimentos({ data, resultados }: Props) {
   const aguardandoPiloto = h.porEtapa['AGUARDANDO PILOTO'].length
   const emPiloto = h.porEtapa['EM PILOTO'].length
   const emEscala = h.porEtapa['EM ESCALA'].length
-  const naEtapa = aguardandoPiloto + emPiloto + emEscala
   const iniciativasPorCamada: Record<string, Iniciativa[]> = {
     aguardando: h.porEtapa['AGUARDANDO PILOTO'], piloto: h.porEtapa['EM PILOTO'], escala: h.porEtapa['EM ESCALA'],
   }
@@ -89,23 +88,25 @@ export default function FunilExperimentos({ data, resultados }: Props) {
 
   const camadasSimplificadas = [
     { id: 'total',        label: 'Total de Experimentos', valor: totalExperimentos, pct: 100, cor: RED_600, grad: 'from-red-600 to-red-700', chave: null as string | null, isIniciativa: false, epicFilter: null as string | null },
-    { id: 'andamento',    label: 'Em Andamento',          valor: emAndamentoTotal,  pct: pct(emAndamentoTotal), cor: RED_500, grad: 'from-red-500 to-red-600', chave: 'emAndamentoCompletoList', isIniciativa: false, epicFilter: 'emAndamentoCompletoList' },
+    { id: 'andamento',    label: 'Em Andamento',          valor: emAndamentoTotal,  pct: pct(emAndamentoTotal), cor: RED_500, grad: 'from-red-500 to-red-600', chave: 'emAndamentoCompletoList', isIniciativa: false, epicFilter: 'emAndamentoCompletoList', nota: `${emAndamento} em andamento + ${emValidacao} em validação` },
     { id: 'concluidos',   label: 'Concluídos',            valor: concluidos,        pct: pct(concluidos), cor: RED_400, grad: 'from-red-400 to-red-500', chave: 'concluidosList', isIniciativa: false, epicFilter: 'concluidosList' },
     { id: 'validadas',    label: 'Hipóteses validadas',   valor: validadas,         pct: pctDe(validadas, decididas), cor: RED_700, grad: 'from-red-700 to-red-800', chave: 'validadasList', isIniciativa: false, epicFilter: 'validadasList' },
-    { id: 'aguardando',   label: 'Aguardando Piloto',     valor: aguardandoPiloto,  pct: pctDe(aguardandoPiloto, naEtapa), cor: RED_300, grad: 'from-red-300 to-red-400', chave: 'aguardando', isIniciativa: true, epicFilter: null, nota: 'iniciativas' },
-    { id: 'piloto',       label: 'Em Piloto',             valor: emPiloto,          pct: pctDe(emPiloto, naEtapa), cor: RED_700, grad: 'from-red-700 to-red-800', chave: 'piloto', isIniciativa: true, epicFilter: null, nota: 'iniciativas' },
-    { id: 'escala',       label: 'Em Escala',             valor: emEscala,          pct: pctDe(emEscala, naEtapa), cor: RED_800, grad: 'from-red-800 to-red-900', chave: 'escala', isIniciativa: true, epicFilter: null, nota: 'iniciativas' },
+    { id: 'aguardando',   label: 'Aguardando Piloto',     valor: aguardandoPiloto,  pct: pct(aguardandoPiloto), cor: RED_300, grad: 'from-red-300 to-red-400', chave: 'aguardando', isIniciativa: true, epicFilter: null },
+    { id: 'piloto',       label: 'Em Piloto',             valor: emPiloto,          pct: pct(emPiloto), cor: RED_700, grad: 'from-red-700 to-red-800', chave: 'piloto', isIniciativa: true, epicFilter: null },
+    { id: 'escala',       label: 'Em Escala',             valor: emEscala,          pct: pct(emEscala), cor: RED_800, grad: 'from-red-800 to-red-900', chave: 'escala', isIniciativa: true, epicFilter: null },
   ]
 
   const camadasDetalhadas = [
     { id: 'total',        label: 'Total de Experimentos', valor: totalExperimentos, pct: 100, cor: RED_600, grad: 'from-red-600 to-red-700', chave: null as string | null, isIniciativa: false, epicFilter: null as string | null },
     { id: 'cancelados',   label: 'Cancelados',            valor: cancelados,        pct: pct(cancelados), cor: RED_900, grad: 'from-red-900 to-red-950', chave: 'canceladosList', isIniciativa: false, epicFilter: 'canceladosList' },
-    { id: 'andamento',    label: 'Em Andamento',          valor: emAndamentoTotal,  pct: pct(emAndamentoTotal), cor: RED_500, grad: 'from-red-500 to-red-600', chave: 'emAndamentoCompletoList', isIniciativa: false, epicFilter: 'emAndamentoCompletoList' },
+    { id: 'andamento',    label: 'Em Andamento',          valor: emAndamento,       pct: pct(emAndamento), cor: RED_500, grad: 'from-red-500 to-red-600', chave: 'emAndamentoList', isIniciativa: false, epicFilter: 'emAndamentoList', nota: 'em refinamento ou em andamento' },
     { id: 'validacao',    label: 'Em Validação',          valor: emValidacao,       pct: pct(emValidacao), cor: RED_300, grad: 'from-red-300 to-red-400', chave: 'emValidacaoList', isIniciativa: false, epicFilter: 'emValidacaoList' },
     { id: 'concluidos',   label: 'Concluídos',            valor: concluidos,        pct: pct(concluidos), cor: RED_400, grad: 'from-red-400 to-red-500', chave: 'concluidosList', isIniciativa: false, epicFilter: 'concluidosList' },
     { id: 'validadas',    label: 'Hipóteses validadas',   valor: validadas,         pct: pctDe(validadas, decididas), cor: RED_700, grad: 'from-red-700 to-red-800', chave: 'validadasList', isIniciativa: false, epicFilter: 'validadasList' },
     { id: 'refutadas',    label: 'Hipóteses refutadas',   valor: refutadas,         pct: pctDe(refutadas, decididas), cor: RED_200, grad: 'from-red-200 to-red-300', chave: 'refutadasList', isIniciativa: false, epicFilter: 'refutadasList' },
-    { id: 'escala',       label: 'Em Escala',             valor: emEscala,          pct: pctDe(emEscala, naEtapa), cor: RED_800, grad: 'from-red-800 to-red-900', chave: 'escala', isIniciativa: true, epicFilter: null, nota: 'iniciativas' },
+    { id: 'aguardando',   label: 'Aguardando Piloto',     valor: aguardandoPiloto,  pct: pct(aguardandoPiloto), cor: RED_300, grad: 'from-red-300 to-red-400', chave: 'aguardando', isIniciativa: true, epicFilter: null },
+    { id: 'piloto',       label: 'Em Piloto',             valor: emPiloto,          pct: pct(emPiloto), cor: RED_700, grad: 'from-red-700 to-red-800', chave: 'piloto', isIniciativa: true, epicFilter: null },
+    { id: 'escala',       label: 'Em Escala',             valor: emEscala,          pct: pct(emEscala), cor: RED_800, grad: 'from-red-800 to-red-900', chave: 'escala', isIniciativa: true, epicFilter: null },
   ]
 
   const camadas = visaoSimplificada ? camadasSimplificadas : camadasDetalhadas
@@ -143,7 +144,7 @@ export default function FunilExperimentos({ data, resultados }: Props) {
     const temClick = temDetalhes(camada)
     const meta = CAMADA_META[camada.label]
     const base = camada.id === 'total' ? null
-      : camada.isIniciativa ? 'das validadas'
+      : camada.isIniciativa ? 'do total'
       : camada.id === 'validadas' || camada.id === 'refutadas' ? 'dos concluídos'
       : 'do total'
     return (
@@ -159,7 +160,10 @@ export default function FunilExperimentos({ data, resultados }: Props) {
       >
         <span className="flex min-w-0 items-center justify-end gap-1.5 text-right text-[11.5px] font-medium leading-tight text-gray-700">
           <span className="flex-shrink-0 text-gray-400">{meta?.icon}</span>
-          <span>{camada.label}</span>
+          <span>
+            {camada.label}
+            {'nota' in camada && camada.nota && <span className="block text-[9px] font-normal text-gray-400">{camada.nota}</span>}
+          </span>
         </span>
         <span className="relative flex h-full max-h-[38px] min-h-[28px] items-center">
           <span className="absolute inset-0 rounded-lg bg-gray-50" />
@@ -180,10 +184,11 @@ export default function FunilExperimentos({ data, resultados }: Props) {
     )
   }
 
+  // Conversão (catálogo de métricas): iniciativas que chegaram ao marco ÷ total de experimentos, como no Semanal.
   const conversoes = [
-    { rotulo: 'Concluídos', valor: pct(concluidos), base: 'dos experimentos', cor: RED_400 },
-    { rotulo: 'Validadas', valor: pctDe(validadas, decididas), base: `de ${decididas} concluídos`, cor: RED_700 },
-    { rotulo: 'Em escala', valor: pctDe(emEscala, naEtapa), base: 'das iniciativas validadas', cor: RED_800 },
+    { rotulo: 'Para piloto', valor: pct(emPiloto + emEscala), base: `${emPiloto + emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para piloto: iniciativas em piloto ou em escala ÷ total de experimentos', cor: RED_700 },
+    { rotulo: 'Para escala', valor: pct(emEscala), base: `${emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para escala: iniciativas em escala ÷ total de experimentos', cor: RED_800 },
+    { rotulo: 'Validação', valor: pctDe(validadas, decididas), base: `${validadas} de ${decididas} concluídos`, dica: 'Taxa de validação: hipóteses validadas ÷ experimentos concluídos', cor: RED_400 },
   ]
 
   return (
@@ -209,15 +214,16 @@ export default function FunilExperimentos({ data, resultados }: Props) {
         <p className="mb-1 pl-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Experimentos</p>
         <div className="flex flex-1 flex-col gap-1">{experimentosDaVisao.map((c, i) => linha(c, i))}</div>
         {iniciativasDaVisao.length > 0 && <>
-          <p className="mb-1 mt-2.5 border-t border-gray-100 pl-1 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Iniciativas validadas</p>
+          <p className="mb-1 mt-2.5 border-t border-gray-100 pl-1 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Iniciativas · % sobre o total de experimentos</p>
           <div className="flex flex-1 flex-col gap-1">{iniciativasDaVisao.map(c => linha(c, 1))}</div>
         </>}
       </div>
 
       {/* ── Taxas de conversão ── */}
-      <div className="grid flex-shrink-0 grid-cols-3 gap-2 border-t border-gray-100 pt-3">
+      <p className="-mb-1 flex-shrink-0 border-t border-gray-100 pl-1 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Taxas de conversão</p>
+      <div className="grid flex-shrink-0 grid-cols-3 gap-2">
         {conversoes.map(c => (
-          <div key={c.rotulo} className="rounded-xl bg-gray-50 px-2.5 py-2" title={`${c.rotulo}: ${c.valor}% ${c.base}`}>
+          <div key={c.rotulo} className="rounded-xl bg-gray-50 px-2.5 py-2" title={`${c.dica}: ${c.valor}% (${c.base})`}>
             <p className="flex items-center gap-1.5 text-[10.5px] font-medium text-gray-500">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: c.cor }} />{c.rotulo}
             </p>

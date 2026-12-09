@@ -1,4 +1,5 @@
 import type { ChangelogEntry } from '@/lib/jira'
+import { repetidosDoJira } from '@/lib/metricas/beneficio-repetido'
 import { dashboardRawAtualizadoEm, fetchDashboardRaw } from '@/lib/jira'
 
 // OKRs calculados sobre a leitura diária do Jira (fetchDashboardRaw): Epics, Iniciativas e o changelog das
@@ -176,7 +177,9 @@ export async function GET(): Promise<Response> {
     const experimentosIniciados = epics.length
     const taxaPiloto = calcTaxaEvolucaoPiloto(iniciativas)
     const aprovadosProducao = epics.filter(e => e.fields.status.id === '10019').length
-    const valorFinanceiro = epics.reduce((s, e) => s + (e.fields.customfield_30216 ?? 0), 0)
+    // Benefício repetido (ciclos/cópias do mesmo experimento) conta uma vez só: lib/metricas/beneficio-repetido.ts.
+    const repetidos = repetidosDoJira(raw.epics as unknown as Parameters<typeof repetidosDoJira>[0])
+    const valorFinanceiro = epics.reduce((s, e) => s + (repetidos.has(e.key) ? 0 : e.fields.customfield_30216 ?? 0), 0)
     const casosIA = calcPctCasosIA(epics)
 
     const objetivos: Objetivo[] = [
