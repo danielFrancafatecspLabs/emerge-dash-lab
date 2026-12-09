@@ -249,6 +249,43 @@ export async function getAllBoardIssues(boardId: number, fields: string): Promis
 }
 
 /**
+ * Iniciativas-mãe que os experimentos apontam mas que o board de Ideação não devolve.
+ *
+ * O board só lista issues cujo status está mapeado numa coluna. Quando o Jira ganha um status novo
+ * (ex.: "Concluido" 13766, "Em Prospecção" 14396, "Estruturação e Consolidação" 16512) e ninguém o
+ * coloca numa coluna, a iniciativa some do board — e o experimento dela fica "órfão" no app, perdendo
+ * etapa, domínio e meta herdados. Aqui buscamos essas chaves direto no Jira para completar o quadro.
+ */
+export async function buscarIniciativasForaDoBoard(chaves: string[], fields: string): Promise<JiraIssue[]> {
+  const base = process.env.JIRA_BASE_URL
+  if (!base) throw new Error('JIRA_BASE_URL é obrigatório')
+  const unicas = [...new Set(chaves.filter(Boolean))]
+  if (unicas.length === 0) return []
+
+  const all: JiraIssue[] = []
+  // A busca por JQL aceita listas longas, mas quebramos em lotes para não estourar a URL.
+  for (let i = 0; i < unicas.length; i += 40) {
+    const lote = unicas.slice(i, i + 40)
+    const jql = `key in (${lote.join(',')})`
+    let nextPageToken: string | undefined
+    do {
+      const params = new URLSearchParams({ jql, fields, maxResults: '50' })
+      if (nextPageToken) params.set('nextPageToken', nextPageToken)
+      const res = await jiraFetch(`${base}/rest/api/3/search/jql?${params.toString()}`, getHeaders())
+      if (!res.ok) {
+        // Falha aqui não derruba o dashboard: os experimentos seguem como "mãe fora do board".
+        console.warn(`[jira] busca das iniciativas-mãe fora do board falhou (${res.status})`)
+        break
+      }
+      const data = await res.json()
+      all.push(...((data.issues ?? []) as JiraIssue[]))
+      nextPageToken = data.nextPageToken
+    } while (nextPageToken)
+  }
+  return all
+}
+
+/**
  * Chaves que a busca do Jira (JQL) devolve para o filtro do board. Issue arquivada não aparece em busca nenhuma do Jira,
  * então quem está no board mas não está aqui foi arquivado. Devolve null se a busca falhar: aí nada é descartado.
  */
@@ -384,6 +421,20 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   const epicsRaw = exp.issues
   const arquivadas = [...ini.arquivadas, ...exp.arquivadas]
   if (arquivadas.length) console.info(`[jira] ${arquivadas.length} issue(s) arquivada(s) fora das contas: ${arquivadas.join(', ')}`)
+
+  // Iniciativas-mãe que o board não devolve (status sem coluna no board): busca direto no Jira para
+  // que o experimento não fique órfão e continue herdando etapa, domínio e meta estratégica.
+  const chavesDoBoard = new Set(iniciativas.map(i => i.key))
+  const maesAusentes = [...new Set(
+    epicsRaw.map(e => e.fields.parent?.key).filter((k): k is string => !!k && !chavesDoBoard.has(k)),
+  )]
+  if (maesAusentes.length) {
+    const extras = await buscarIniciativasForaDoBoard(maesAusentes, fieldsIniciativaComEntrada)
+    if (extras.length) {
+      console.info(`[jira] ${extras.length} iniciativa(s)-mãe fora do board recuperada(s): ${extras.map(i => i.key).join(', ')}`)
+      iniciativas.push(...extras)
+    }
+  }
 
   // Normaliza o valor do campo "Tecnologia" (customfield_ID resolvido acima)
   // para uma chave fixa `tecnologia` — assim o resto do código não precisa

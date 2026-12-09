@@ -171,7 +171,7 @@ export interface EntradaConsistencia {
   agora?: Date
 }
 
-const normal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
+const normal = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
 
 /** Coluna do board (nome normalizado) por id de status; vazio quando não há configuração. */
 function colunas(config?: JiraBoardConfiguration): Map<string, string> {
@@ -681,6 +681,8 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
   // ── Qualidade dos dados no Jira ──
   const chavesIni = new Set(e.data.iniciativas.map(i => i.key))
   const semMae = e.data.allEpics.filter(x => !x.parentKey)
+  // Mãe que o app não conhece. Desde que o carregamento busca as mães fora do board direto no Jira,
+  // o que sobra aqui é vínculo quebrado (issue excluída, outro projeto ou sem permissão de leitura).
   const maeInexistente = e.data.allEpics.filter(x => x.parentKey && !chavesIni.has(x.parentKey))
   const dominioDaMae = new Map(e.data.iniciativas.map(i => [i.key, i.dominio || i.dominios[0] || null]))
   const semDominio = e.data.allEpics.filter(x => !ehCancelado(x) && !x.dominio?.trim() && !(x.parentKey && dominioDaMae.get(x.parentKey)))
@@ -701,7 +703,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
   const epics = (xs: EpicDetail[]) => xs.map(x => refDoEpic(x))
   const alertas: Alerta[] = [
     alerta('sem-iniciativa', 'Experimentos sem iniciativa-mãe', epics(semMae)),
-    alerta('mae-inexistente', 'Experimentos com iniciativa-mãe fora do board de Ideação', maeInexistente.map(x => refDoEpic(x, `mãe: ${x.parentKey}`))),
+    alerta('mae-inexistente', 'Experimentos com iniciativa-mãe que o app não consegue ler (vínculo quebrado)', maeInexistente.map(x => refDoEpic(x, `mãe: ${x.parentKey}`))),
     alerta('sem-dominio', 'Experimentos sem domínio (nem no experimento nem na iniciativa)', epics(semDominio)),
     alerta('sem-meta', 'Experimentos sem meta estratégica (campo Meta Estratégica vazio no experimento e na iniciativa)', epics(est.semMeta)),
     alerta('etapa-sem-concluido', 'Iniciativas em aguardando piloto, piloto ou escala sem experimento concluído (contam nas etapas, não nas hipóteses)', etapaSemConcluido.map(refDaIniciativa)),

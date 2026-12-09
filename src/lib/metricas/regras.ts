@@ -62,12 +62,23 @@ export function porMes<T>(itens: T[], meses: { mes: string; ano: number; mesIdx:
     const noMes = itens.filter(i => {
       const d = data(i)
       if (!d) return false
-      const dt = new Date(d)
+      const dt = dataLocal(d)
       return dt.getFullYear() === m.ano && dt.getMonth() === m.mesIdx
     })
     acumulado += noMes.length
     return { ...m, noMes, acumulado }
   })
+}
+
+/**
+ * Data no fuso local. `new Date('2026-02-01')` é lido como UTC meia-noite e, em fusos negativos (Brasília, UTC-3),
+ * cai no dia anterior — o que jogaria o item para o mês errado. Datas só com dia (YYYY-MM-DD) são montadas como
+ * locais; as demais (com hora ou ISO completo) seguem o parser normal.
+ */
+function dataLocal(valor: string): Date {
+  const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor.trim())
+  if (soData) return new Date(Number(soData[1]), Number(soData[2]) - 1, Number(soData[3]))
+  return new Date(valor)
 }
 
 // ── Em andamento (experimentos do board de Experimentação) ─────────────────────────────────────────────────

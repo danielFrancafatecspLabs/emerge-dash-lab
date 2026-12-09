@@ -1909,5 +1909,197 @@
     "createdAt": "2026-12-08T18:40:54.667Z",
     "likes": [],
     "comments": []
+  },
+  {
+    "id": "radar:data-center-trade-group-standards-companies",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "A data center trade group set new standards for companies",
+    "content": "Direto do Vale do Silício no Radar de hoje: The Data Center Coalition released a set of six standards it will hold members accountable to, yet another move the industry is taking in response to the fury data centers have sparked in communities across the US. The coalition includes Amazon Web Services, Google, Microsoft, Meta, Anthropic, OpenAI, CoreWeave and other companies that have now […]\n\nProvocação: A conta de energia e de infraestrutura fecha? Que implicação isso traz para redes e data centers por aqui?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Verge. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theverge.com/news/1052007/data-center-coalition-standards",
+    "tags": [
+      "sustentabilidade"
+    ],
+    "meta": {
+      "imagem": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/STKS528_DATA_CENTERS2_B.jpg?quality=90&strip=all&crop=0,0,100,100"
+    },
+    "createdAt": "2026-12-09T00:24:47.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:strip-nvidia-struggling-tech-stocks-actually-looks-fine",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Strip out Nvidia and struggling tech stocks, and the S&P 500 actually looks fine this quarter",
+    "content": "Alerta de bolha no Radar de hoje: S&P 500’s tech sector has plunged this quarter as scrutiny of Nvidia, chip smuggling and the AI trade grows\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: MarketWatch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.marketwatch.com/story/aside-from-tech-u-s-stocks-are-actually-holding-up-this-quarter-a54b7bf5?mod=mw_rss_topstories",
+    "tags": [],
+    "meta": {
+      "imagem": "https://images.mktw.net/im-61603256"
+    },
+    "createdAt": "2026-12-09T00:24:46.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:links-megaspeed-alleged-nvidia-chip-smuggling",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "DOJ links Megaspeed to alleged Nvidia chip smuggling",
+    "content": "Tecnologia emergente no Radar de hoje: The US Department of Justice claims a Chinese tech executive worked on behalf of Megaspeed to divert Nvidia's powerful AI chips to China, as reported earlier by The Associated Press and The New York Times. The updated indictment, unsealed today, builds on a federal case against other individuals, including Super Micro cofounder Yih-Shyan \"Wally\" Liaw, […]\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: The Verge. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.theverge.com/tech/1052234/megaspeed-chip-diversion-indictment-us-doj",
+    "tags": [],
+    "meta": {
+      "imagem": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2303986855.jpg?quality=90&strip=all&crop=0,0,100,100"
+    },
+    "createdAt": "2026-12-09T00:24:45.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:prender-soltar-como-usar-agentes-empresas-seguranca",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Nem prender, nem soltar: como usar agentes de IA nas empresas com segurança?",
+    "content": "Tecnologia emergente no Radar de hoje: Marcelo Echeverria, líder de crescimento e operações do Replit no Brasil e na América Latina, durante palestra no Product Camp 2026 (Imagem: Giulia Frazão/Startups) No Product Camp 2026, evento da PM3, Marcelo Echeverria, do Replit, defendeu que agentes de IA devem ter acesso limitado aos dados da empresa O post Nem prender, nem soltar: como usar agentes de IA nas empresas com segurança? apareceu \n\nProvocação: Quem fica exposto se isso der errado? Que salvaguardas a gente precisaria antes de adotar algo parecido com nossos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Startups.com.br. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://startups.com.br/eventos/nem-prender-nem-soltar-como-usar-agentes-de-ia-nas-empresas-com-seguranca/",
+    "tags": [
+      "ciberseguranca"
+    ],
+    "meta": {
+      "imagem": "https://uploads.startups.com.br/2026/12/Marcelo-Echeverria-Replit-Product-Camp-.jpg"
+    },
+    "createdAt": "2026-12-09T00:24:44.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:charges-people-with-smuggling-nvidia-chips-into-china",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "DOJ charges 3 people with smuggling Nvidia chips into China. None of them work for the company.",
+    "content": "Movimento de mercado no Radar de hoje: The move comes as Silicon Valley, Wall Street and Washington, D.C., have been fixated for weeks on who may have violated U.S. export-control rules to provide China with access to restricted Nvidia chips.\n\nProvocação: Quem controla o hardware controla a IA? Que implicação isso tem para o custo e o acesso à computação que a gente usa?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: MarketWatch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.marketwatch.com/story/doj-charges-chinese-executive-working-on-megaspeeds-behalf-of-diverting-nvidia-chips-with-two-others-also-accused-1608f700?mod=mw_rss_topstories",
+    "tags": [],
+    "meta": {
+      "imagem": "https://images.mktw.net/im-82187961"
+    },
+    "createdAt": "2026-12-09T00:24:43.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:presidente-microsoft-esta-saindo-trilhos-pede-regulacao",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Presidente da Microsoft diz que IA está ‘saindo dos trilhos’ e pede regulação",
+    "content": "Impacto na sociedade no Radar de hoje: Para o presidente da Microsoft, Brad Smith, a inteligência artificial está “saindo dos trilhos”. Em um texto publicado nesta terça-feira (8), o executivo apontou que a tecnologia está escapando do controle humano, destacando falhas na contenção de modelos em laboratórios de pesquisa de fronteira, e pediu medidas de segurança mais rígidas. “A IA foi criada para ajudar a resolver problemas humanos e\n\nProvocação: Se uma regra assim chegasse ao Brasil, o que mudaria para uma operadora como a Claro? Ela protege as pessoas ou freia a inovação?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: TecMundo. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.estadao.com.br/tecmundo/big-techs/presidente-da-microsoft-diz-que-ia-esta-saindo-dos-trilhos-e-pede-regulacao/",
+    "tags": [],
+    "meta": {
+      "imagem": "https://www.estadao.com.br/resizer/v2/PQVE7S4LW5GTTIVBMO5D5RQKXE.jpg?quality=80&auth=a097b390381fae7a40bcf6f5bc3cd194ded8f26e328b5eb96749f4d9d8fa9a4c&width=710"
+    },
+    "createdAt": "2026-12-09T00:24:42.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:bezos-amazon-musk-starlink-amazon-just-booked-rocket",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Bezos’ Amazon Leo vs. Musk’s Starlink: Amazon Just Booked 120 Rocket Launches to Catch Up. Why Investors Are Still Underrating AMZN Stock’s Space Business. - Barchart.com",
+    "content": "Movimento de mercado no Radar de hoje: Bezos’ Amazon Leo vs. Musk’s Starlink: Amazon Just Booked 120 Rocket Launches to Catch Up. Why Investors Are Still Underrating AMZN Stock’s Space Business. Barchart.com\n\nProvocação: Ameaça ou oportunidade para as operadoras? Como isso mexe com a nossa rede e com o que oferecemos aos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Espaço e satélites (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMinAJBVV95cUxPRHNfSUdITklZMGpGbEpIc3ZBYmVtQU44aFlwTFdNUm1fdFB5MDlaOHNROUF5ckNvd1dsWDF2WnhIaVFMNmQ2Nm5uRjNDUUFQRmlWOW41X2I2Q0tXZEMyc1dNaW5Mb0hyejlwVXF3T1ltVjRmeWRNVGNtSi1iUEM5alN6anFuTVlhWlJsd3JLZjNGWjdjeUpIaXE5Zk84WFFOSjEwcUtKYjJ1ZEEySjltbG4tZDBNdTVCLTNtUG5vd1VxR21ERTIzYWNmSGpnUElyUUpqX3o4TjYzUFEwR1oxWDlNMGF0R1k5OGlWQV9RbmN0ZVhvalRhajRtYWRvcUFCQWpRVkRSd0RHckdxc3ZpcmdPY2NDR3hiSTZONQ?oc=5",
+    "tags": [
+      "future-network"
+    ],
+    "meta": {},
+    "createdAt": "2026-12-09T00:24:41.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:lanca-ferramentas-gestao-agentes-seguranca-globo",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "AWS lança ferramentas de gestão de agentes de IA e segurança - O GLOBO",
+    "content": "Impacto na sociedade no Radar de hoje: AWS lança ferramentas de gestão de agentes de IA e segurança O GLOBO\n\nProvocação: Quem fica exposto se isso der errado? Que salvaguardas a gente precisaria antes de adotar algo parecido com nossos clientes?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: O Globo (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxObHlYZXY1RWVmNGExdWcwU3BURnB0YndqX2t4dHRRYUZwTEpuUXFOZEllU3RxUnhUQ3pYSUF2Ukd2azhSTkg0YWpxYjZEVWptVmhtbUNzVjlNcmxfZGppb2J0S3FlNjRlcHQ4eU9IWUZjem9IWmlfYW1iY2xEdzZIcEszSWdlMmNiYk4tekZpMVVoSDFtVkkwLUMwdDdzTVVTRFFTdTNBSzFWMTR3Nm9LUjdJbUdlYUxraUdmV0pLTXlyRUJlUUtVctIB1wFBVV95cUxQOEw2cFJhZW9ySDdTQ0JjbERQdWgybnFCbDlJSFR6VUxMVTI3S0JOVU9hb2sxT0czUFpOa1FfVXAwSllfc2NHM0w2YUxwbnJtUzlMNkEzdTIxTjYxV2lCSmlkNUtjMFI0WEk3bXZMMVVsUjVXV2MwVEpFam9uVkFYQXpBdm5Kc0tFMGk4RWJVV2o3TDZSd2c5ZWFsNExEMUJWbmhhRnVSYzlHbEp4cjNMYXZUVnl6UDZFM2JFcllvZm5DeDRlMUFzTGprczMtbm9DUlY3SVM2dw?oc=5",
+    "tags": [
+      "ciberseguranca"
+    ],
+    "meta": {},
+    "createdAt": "2026-12-09T00:24:40.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:tesla-stock-could-fall-another-that-spacex-merger",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Tesla’s stock could fall another 26% now that a SpaceX merger is off the table, analyst says",
+    "content": "Movimento de mercado no Radar de hoje: Tesla has shed more than $180 billion in market cap since talks with SpaceX were called off.\n\nProvocação: O mercado está precificando certo? Se esse movimento se confirmar, quem ganha e quem perde no nosso setor?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: MarketWatch. Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://www.marketwatch.com/story/teslas-stock-could-fall-another-26-now-that-a-spacex-merger-is-off-the-table-analyst-says-537bf982?mod=mw_rss_topstories",
+    "tags": [],
+    "meta": {
+      "imagem": "https://images.mktw.net/im-79794880"
+    },
+    "createdAt": "2026-12-09T00:24:39.028Z",
+    "likes": [],
+    "comments": []
+  },
+  {
+    "id": "radar:beyond-humanoid-hype-five-ways-physical-will-reshape",
+    "authorId": "beon-radar",
+    "authorUsername": "beon-radar",
+    "authorName": "beOn Radar - Newsletter",
+    "authorLab": "Automação Newsletter",
+    "authorAvatar": "/jira/beon-radar.svg",
+    "kind": "discussao",
+    "title": "Beyond the humanoid hype: Five ways physical AI will reshape the factory floor in 2027 - Robotics & Automation News",
+    "content": "Alerta de bolha no Radar de hoje: Beyond the humanoid hype: Five ways physical AI will reshape the factory floor in 2027 Robotics & Automation News\n\nProvocação: Bolha ou fundamento? Se a correção vier, que apostas de tecnologia sobrevivem?\n\nE você? O que acha disso? Concorda com essa leitura? Que implicação ou cenário você enxerga para a Claro e para o nosso trabalho no Lab?\n\nFonte: Tópico Robótica e humanoides (via Google Notícias). Discussão aberta automaticamente pelo beOn Radar; a matéria completa está no link.",
+    "linkUrl": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPUXdpb0wwUVk1RHY2eUprUFM3VkVyODNDT01UUWNaSXVQRkZXdjM0V1ZnRnBrUTJwT0VPcU41aVZkU3JWMW9kQXAzb05OWWpMMlNUWThjdkUxNzJ4NTEyVmc0SjItRlpjZy13R3ZoNnczLVp5ck56bXZWN2M2OUV0ZC1nUVZpME1UUHl2NGZPU1BlMFoyVGxyX29fUHpMdVgycDFBOC1KWGVlTmJWZWQ1N0JiVG84NklqQ0laTWMxZXh3V2stMVl0WVJYdFdJdC1MVGIzQWdUd1NCQQ?oc=5",
+    "tags": [],
+    "meta": {},
+    "createdAt": "2026-12-09T00:24:38.028Z",
+    "likes": [],
+    "comments": []
   }
 ]

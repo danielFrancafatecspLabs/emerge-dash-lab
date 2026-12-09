@@ -86,5 +86,16 @@
     "avatar": "",
     "createdAt": "2026-10-17T00:00:00.000Z",
     "active": true
+  },
+  {
+    "id": "3385b9f4-c004-4f3b-a58b-f7f89d51da4c",
+    "username": "dev.temporario",
+    "passwordHash": "e0018ffcaeaf11eb47afd26240eb124d:e0871a1375420da072c6de63489bf16e46d5cbe700bf722752929f33c0b3f3fc37e45b56b49350c0cabea284ce48baa15afcaeb600d3598706949c0ef2cabcd0",
+    "role": "admin",
+    "nome": "Dev Temporário",
+    "laboratorio": "",
+    "avatar": "",
+    "createdAt": "2026-12-09T00:23:18.527Z",
+    "active": true
   }
 ]

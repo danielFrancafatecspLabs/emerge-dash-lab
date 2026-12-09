@@ -352,8 +352,8 @@ const FICHAS_DE_ALERTA: Record<string, FichaDeAlerta> = {
   },
   'mae-inexistente': {
     gravidade: 'corrigir',
-    porQueImporta: 'O experimento aponta para uma iniciativa que não está no board de Ideação (outro projeto, arquivada ou vínculo errado). O app não enxerga a etapa dela, então trata o experimento como sem iniciativa.',
-    oQueFazer: { onde: 'Jira', texto: 'Corrigir o campo Pai do experimento ou trazer a iniciativa para o board de Ideação.' },
+    porQueImporta: 'O experimento aponta para uma iniciativa que o app não consegue ler: issue excluída, de outro projeto ou sem permissão de leitura. O app não enxerga a etapa dela, então trata o experimento como sem iniciativa.',
+    oQueFazer: { onde: 'Jira', texto: 'Corrigir o campo Pai do experimento para uma iniciativa existente do projeto GL.' },
   },
   'sem-dominio': {
     gravidade: 'conferir',
