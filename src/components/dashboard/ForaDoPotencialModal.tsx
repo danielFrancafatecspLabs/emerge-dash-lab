@@ -1,31 +1,33 @@
 'use client'
 
 // "Fora da conta" do benefício potencial: todo experimento com benefício informado que não entra no potencial (regra do
-// Semanal), agrupado pelo motivo — cancelado, hipótese refutada, repetido ou fora das fases — com o porquê de cada um.
+// Semanal), agrupado pelo motivo — cancelado, hipótese refutada ou repetido — com o porquê de cada um. Mostra também o
+// que entra na conta por regra especial (ajuste de hipótese ou ciclo que continua), para conferir.
 // Serve para conferir se a regra está certa e corrigir o cadastro no Jira quando não estiver.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Ban, Copy, FlaskConicalOff, PauseCircle, X, type LucideIcon } from 'lucide-react'
+import { Ban, Copy, FlaskConicalOff, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { formatBRL } from '@/lib/mappers'
-import { MOTIVOS_FORA_DO_POTENCIAL, type ItemForaDoPotencial, type MotivoForaDoPotencial } from '@/lib/estrategia/resultados'
+import { GRUPOS_DO_POTENCIAL, MOTIVOS_FORA_DO_POTENCIAL, type ItemForaDoPotencial, type ItemPorRegraEspecial, type MotivoForaDoPotencial } from '@/lib/estrategia/resultados'
 
-const ORDEM: MotivoForaDoPotencial[] = ['refutado', 'cancelado', 'repetido', 'fora_do_funil']
+const ORDEM: MotivoForaDoPotencial[] = ['refutado', 'cancelado', 'repetido']
 const ESTILO: Record<MotivoForaDoPotencial, { icone: LucideIcon; cor: string; fundo: string }> = {
   refutado: { icone: FlaskConicalOff, cor: '#B45309', fundo: '#FEF3C7' },
   cancelado: { icone: Ban, cor: '#6B7280', fundo: '#F3F4F6' },
   repetido: { icone: Copy, cor: '#7C2D12', fundo: '#FFEDD5' },
-  fora_do_funil: { icone: PauseCircle, cor: '#1E40AF', fundo: '#DBEAFE' },
 }
 
 interface Props {
   itens: ItemForaDoPotencial[]
+  /** O que entra no potencial por ajuste de hipótese ou ciclo que continua. */
+  especiais?: ItemPorRegraEspecial[]
   potencial: number
   inicial?: MotivoForaDoPotencial | 'todos'
   onClose: () => void
 }
 
-export default function ForaDoPotencialModal({ itens, potencial, inicial = 'todos', onClose }: Props) {
+export default function ForaDoPotencialModal({ itens, especiais = [], potencial, inicial = 'todos', onClose }: Props) {
   const [filtro, setFiltro] = useState<MotivoForaDoPotencial | 'todos'>(inicial)
   const fechar = useRef(onClose)
   fechar.current = onClose
@@ -100,6 +102,32 @@ export default function ForaDoPotencialModal({ itens, potencial, inicial = 'todo
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-4">
           {grupos.length === 0 && <p className="py-10 text-center text-[13px] text-gray-400">Nada ficou fora da conta neste período.</p>}
+          {filtro === 'todos' && especiais.length > 0 && (
+            <section>
+              <div className="mb-2 flex items-end justify-between gap-3 border-b-2 border-emerald-100 pb-1.5">
+                <div className="flex items-start gap-2">
+                  <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Sparkles size={15} aria-hidden /></span>
+                  <div>
+                    <h3 className="text-[14px] font-bold text-gray-900">Entram na conta por regra especial <span className="font-semibold text-gray-400">· {especiais.length}</span></h3>
+                    <p className="text-[11.5px] text-gray-500">Concluídos que não seriam hipótese validada pelo status da iniciativa-mãe, mas contam: ajuste confirmado pelo time ou o experimento continua em outro ciclo.</p>
+                  </div>
+                </div>
+                <p className="flex-shrink-0 text-[14px] font-bold tabular-nums text-emerald-700">{formatBRL(especiais.reduce((s, i) => s + i.valor, 0))}</p>
+              </div>
+              <ul className="divide-y divide-gray-100">
+                {especiais.map(i => (
+                  <li key={i.epic.key} className="flex items-baseline justify-between gap-4 py-2 text-[12.5px]">
+                    <span className="min-w-0">
+                      <span className="mr-2 font-mono text-[11px] font-semibold text-[#C0282D]">{i.epic.key}</span>
+                      <span className="font-medium text-gray-900">{i.epic.nome}</span>
+                      <span className="mt-0.5 block text-[11px] text-gray-500">{GRUPOS_DO_POTENCIAL.find(g => g.id === i.grupo)?.titulo} · {i.detalhe}</span>
+                    </span>
+                    <span className="flex-shrink-0 font-semibold tabular-nums text-emerald-700">{formatBRL(i.valor)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {grupos.map(m => {
             const Icone = ESTILO[m].icone
             return (

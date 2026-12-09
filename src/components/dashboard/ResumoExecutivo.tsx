@@ -104,13 +104,20 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
                 <span className="text-[11px] text-gray-500"><b className="tabular-nums text-gray-800">{formatBRL(total)}</b> em {fora.length} exp. · <span className="text-[#C0282D] underline-offset-2 hover:underline">ver por quê</span></span>
               </button>
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {(['refutado', 'cancelado', 'repetido', 'fora_do_funil'] as const).filter(m => porMotivo(m).length).map(m => (
+                {(['refutado', 'cancelado', 'repetido'] as const).filter(m => porMotivo(m).length).map(m => (
                   <button key={m} type="button" onClick={() => setFora(m)}
                     className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600 transition-colors hover:bg-gray-200"
                     title={MOTIVOS_FORA_DO_POTENCIAL[m].regra}>
                     {MOTIVOS_FORA_DO_POTENCIAL[m].titulo}: <b className="tabular-nums">{formatBRL(porMotivo(m).reduce((s, i) => s + i.valor, 0))}</b>
                   </button>
                 ))}
+                {resultados.porRegraEspecial.length > 0 && (
+                  <button type="button" onClick={() => setFora('todos')}
+                    className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700 transition-colors hover:bg-emerald-100"
+                    title="Concluídos que contam por ajuste de hipótese ou porque o experimento continua em outro ciclo">
+                    Na conta por regra especial: <b className="tabular-nums">{formatBRL(resultados.porRegraEspecial.reduce((s, i) => s + i.valor, 0))}</b>
+                  </button>
+                )}
               </div>
             </div>
           )
@@ -159,7 +166,7 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
         </div>
       </div>
 
-      {fora && <ForaDoPotencialModal itens={resultados.foraDoPotencial} potencial={resultados.beneficio} inicial={fora} onClose={() => setFora(null)} />}
+      {fora && <ForaDoPotencialModal itens={resultados.foraDoPotencial} especiais={resultados.porRegraEspecial} potencial={resultados.beneficio} inicial={fora} onClose={() => setFora(null)} />}
       {modal && <EpicModal title={modal.title} epics={modal.epics} repetidos={modal.repetidos} onClose={() => setModal(null)} />}
     </>
   )

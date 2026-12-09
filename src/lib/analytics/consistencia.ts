@@ -524,7 +524,8 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
     }, catalogo),
     conferir('refutadas', 'Hipóteses refutadas', 'Experimentos concluídos com a iniciativa fora dessas colunas.', 'telas', {
       Semanal: fatia('refutadas'), 'Estratégia (Tudo)': k(est.hipoteses.refutadas), Portfólio: portExpDe(x => hipoteseDe(x, ctx) === HIPOTESES[1]),
-      'Comparativo / benefício do Semanal': e.weekly.foraDaConta.refutados,
+      // Fora do potencial, menos os concluídos que continuam em outro ciclo (contam no potencial, mas a hipótese é refutada).
+      'Comparativo / benefício do Semanal': e.weekly.foraDaConta.refutados + e.weekly.epicsConsiderados.filter(x => x.grupo === 'outro_ciclo').length,
     }, catalogo),
     conferir('aguardando', 'Aguardando piloto (iniciativas)', 'Iniciativas em Aguardando piloto.', 'telas', {
       Semanal: { n: etapa('aguardando'), chaves: fase('aguardando') }, 'Estratégia (Tudo)': k(est.hipoteses.porEtapa['AGUARDANDO PILOTO']),

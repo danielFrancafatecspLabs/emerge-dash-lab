@@ -6,12 +6,9 @@ import { Dialog } from '@/components/ui'
 import { formatarValor } from '@/lib/portfolio/filtros'
 import type { SemanalBeneficioDetalhe } from '@/lib/semanal'
 import type { EpicConsiderado } from '@/lib/weekly'
+import { GRUPOS_DO_POTENCIAL } from '@/lib/metricas/potencial'
 
-const GRUPOS: { id: EpicConsiderado['grupo']; titulo: string; descricao: string }[] = [
-  { id: 'exploracao', titulo: 'Em exploração', descricao: 'Backlog' },
-  { id: 'andamento', titulo: 'Em andamento', descricao: 'Em refinamento, Em andamento e Em validação' },
-  { id: 'validada', titulo: 'Hipóteses validadas', descricao: 'Concluídos com a iniciativa em Aguardando piloto, Piloto ou Escala' },
-]
+const GRUPOS = GRUPOS_DO_POTENCIAL
 
 const soma = (itens: EpicConsiderado[]) => itens.reduce((s, e) => s + (e.beneficio ?? 0), 0)
 
@@ -30,7 +27,7 @@ export default function DetalheBeneficio({ aberto, onFechar, total, detalhe }: {
   const comValor = itens.filter(e => e.beneficio).length
   return (
     <Dialog open={aberto} onClose={onFechar} size="lg" title="Benefício potencial total"
-      description="Experimentos em exploração, em andamento e com hipótese validada. Cancelados e refutados ficam de fora.">
+      description="Tudo o que está em aberto, as hipóteses validadas e o que continua em outro ciclo. Cancelados e refutados ficam de fora.">
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-beon-soft px-4 py-3">
           <div>
@@ -65,8 +62,9 @@ export default function DetalheBeneficio({ aberto, onFechar, total, detalhe }: {
                       <p className="truncate text-beon-ink">{e.nome}</p>
                       <p className="truncate text-[11px] text-beon-muted">
                         {e.key} · {e.status}
-                        {g.id === 'validada' && e.iniciativa && <> · Iniciativa {e.iniciativa.key} em {e.iniciativa.status}</>}
+                        {g.id === 'validada' && e.iniciativa && !e.nota && <> · Iniciativa {e.iniciativa.key} em {e.iniciativa.status}</>}
                       </p>
+                      {e.nota && <p className="text-[11px] text-beon-red">{e.nota}</p>}
                     </div>
                     <span className="shrink-0 text-right"><Valor e={e} /></span>
                   </li>

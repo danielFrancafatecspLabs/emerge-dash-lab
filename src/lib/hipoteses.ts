@@ -2,13 +2,15 @@
  * Hipóteses: a regra oficial do beOn Labs, a mesma em todas as telas (Semanal, Estratégia, Portfólio, Operacional,
  * Comparativo e o agente de analytics). Sempre contada em ÉPICOS (experimentos):
  *
- * - Hipótese validada: épico concluído cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala.
+ * - Hipótese validada: épico concluído cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala, ou
+ *   validado por ajuste manual (metricas/ajustes-hipoteses.ts).
  * - Hipótese refutada: épico concluído cuja iniciativa-mãe não está nessas colunas (ou que não tem iniciativa).
  *
  * "Finalizado" é o status antigo de Em escala e conta como Em escala enquanto ainda houver iniciativa com ele.
  */
 
 import { nomeDeCancelado } from './concluido'
+import { ajusteDeHipotese } from './metricas/ajustes-hipoteses'
 
 export type EtapaValidada = 'aguardando' | 'piloto' | 'escala'
 export const ETAPAS_VALIDADAS: EtapaValidada[] = ['aguardando', 'piloto', 'escala']
@@ -44,12 +46,12 @@ export interface ContagemHipoteses<E> {
 /**
  * Classifica os épicos concluídos. `statusDaMae` devolve o status da iniciativa-mãe do épico (ou null sem mãe).
  */
-export function contarHipoteses<E extends { status: Status }>(epics: E[], statusDaMae: (e: E) => Status | null | undefined): ContagemHipoteses<E> {
+export function contarHipoteses<E extends { status: Status; nome?: string | null }>(epics: E[], statusDaMae: (e: E) => Status | null | undefined): ContagemHipoteses<E> {
   const validadas: E[] = []
   const refutadas: E[] = []
   for (const e of epics) {
     if (!epicConcluido(e)) continue
-    if (etapaValidada(statusDaMae(e))) validadas.push(e)
+    if (etapaValidada(statusDaMae(e)) || ajusteDeHipotese(e.nome)) validadas.push(e)
     else refutadas.push(e)
   }
   return { validadas, refutadas }

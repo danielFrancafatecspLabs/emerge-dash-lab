@@ -37,7 +37,7 @@ describe('buildWeeklyData · benefício potencial e indicadores de cadastro', ()
     } as unknown as DashboardData
     const w = buildWeeklyData(data)
     expect(w.epicsConsiderados.map(e => [e.key, e.grupo])).toEqual([
-      ['GL-1', 'exploracao'], ['GL-2', 'andamento'], ['GL-7', 'andamento'], ['GL-3', 'andamento'], ['GL-4', 'validada'],
+      ['GL-1', 'exploracao'], ['GL-2', 'andamento'], ['GL-3', 'andamento'], ['GL-7', 'andamento'], ['GL-4', 'validada'],
     ])
     expect(w.beneficioConsiderado).toBe(8_000_000)
     expect(w.foraDaConta).toEqual({ cancelados: 1, refutados: 1 })
