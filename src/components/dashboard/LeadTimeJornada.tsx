@@ -7,7 +7,9 @@ import {
 /** Lead time de experimentação saudável para o beOn Labs (a linha pontilhada). */
 const CURVA_SAUDAVEL_DIAS = 45
 import { LeadTimeJornada, CycleTimeEstagio } from '@/lib/types'
-import { Clock, AlertTriangle, Zap, Lock, TrendingDown, TrendingUp } from 'lucide-react'
+import { Clock, AlertTriangle, Zap, Lock, TrendingDown, TrendingUp, Calculator } from 'lucide-react'
+import { useState } from 'react'
+import ContaExperimentacaoModal from './ContaExperimentacaoModal'
 
 interface Props {
   data?: LeadTimeJornada | null
@@ -55,6 +57,7 @@ export default function LeadTimeJornadaComponent({
   cycleTimeExperimentacao,
   cycleTimeExperimentacaoGeral,
 }: Props) {
+  const [verConta, setVerConta] = useState(false)
   const temDadosAuxiliares = (cycleTimeExperimentacao?.length ?? 0) > 0 || !!cycleTimeExperimentacaoGeral?.mediaDias
   const fallbackExperimentacaoDias = cycleTimeExperimentacaoGeral?.mediaDias ?? 1
   const safeData = data ?? {
@@ -114,6 +117,8 @@ export default function LeadTimeJornadaComponent({
   const experimentosNoTrimestre = serieMensal.reduce((s, m) => s + m.experimentos, 0)
   const topoDoEixo = Math.max(experimentacaoDias, CURVA_SAUDAVEL_DIAS, ...comDado.map(m => m.dias!)) * 1.3
 
+  const detalhe = safeData.experimentacaoDetalhe ?? []
+
   // Peso de cada fase na barra: os dias, com piso de 14% do total para o rótulo caber.
   const larguraDaFase = (dias: number) => Math.max(dias, (totalDias || 1) * 0.14)
 
@@ -128,7 +133,10 @@ export default function LeadTimeJornadaComponent({
             return (
               <div
                 key={fase.fase}
-                className="flex items-center justify-center relative"
+                role={fase.fase === 'Experimentação' && detalhe.length ? 'button' : undefined}
+                tabIndex={fase.fase === 'Experimentação' && detalhe.length ? 0 : undefined}
+                onClick={fase.fase === 'Experimentação' && detalhe.length ? () => setVerConta(true) : undefined}
+                className={`flex items-center justify-center relative ${fase.fase === 'Experimentação' && detalhe.length ? 'cursor-pointer hover:brightness-110' : ''}`}
                 style={{
                   // Largura proporcional aos dias, com um mínimo para os dias de toda fase aparecerem (ex.: Exploração curta).
                   flex: `${larguraDaFase(fase.dias)} 1 0%`,
@@ -137,7 +145,7 @@ export default function LeadTimeJornadaComponent({
                     : fase.cor,
                   borderRight: i < arr.length - 1 ? '2px solid white' : undefined,
                 }}
-                title={`${fase.fase}: ${fase.dias}d (${fase.pct}%)`}
+                title={fase.fase === 'Experimentação' && detalhe.length ? `Experimentação: ${fase.dias}d — clique para ver a conta` : `${fase.fase}: ${fase.dias}d (${fase.pct}%)`}
               >
                 <span className="font-semibold truncate px-1 text-white" style={{ fontSize: 10 }}>
                   {fase.dias}d
@@ -175,6 +183,11 @@ export default function LeadTimeJornadaComponent({
           <div className="flex items-center gap-1 mb-1.5">
             <Zap size={11} style={{ color: '#F59E0B' }} />
             <p className="font-semibold text-gray-700" style={{ fontSize: 10 }}>Cycle Time de Experimentação</p>
+            {detalhe.length > 0 && (
+              <button type="button" onClick={() => setVerConta(true)} className="ml-auto inline-flex items-center gap-0.5 rounded px-1 text-[9.5px] font-semibold text-amber-700 hover:bg-amber-100" title="Ver a conta experimento por experimento">
+                <Calculator size={10} aria-hidden /> Ver a conta
+              </button>
+            )}
           </div>
           <div className="space-y-1">
             {(cycleTimeExperimentacao ?? []).slice(0, 3).map((item) => {
@@ -294,9 +307,10 @@ export default function LeadTimeJornadaComponent({
       {/* Observacao */}
       <div className="mt-auto pt-2 border-t border-gray-100">
         <p className="text-gray-400 italic" style={{ fontSize: 9, lineHeight: 1.4 }}>
-          Experimentação: tempo em Em andamento e Em validação dos experimentos concluídos, sem os períodos bloqueados e sem outliers{cycleTimeExperimentacaoGeral?.outliersRemovidos ? ` (${cycleTimeExperimentacaoGeral.outliersRemovidos} fora da curva)` : ''}. Transição para piloto: tempo em Aguardando piloto. Piloto: tempo em Em piloto.
+          Experimentação: dias em Em andamento + Em validação − dias bloqueados, dos experimentos concluídos, sem os fora da curva{cycleTimeExperimentacaoGeral?.outliersRemovidos ? ` (${cycleTimeExperimentacaoGeral.outliersRemovidos} fora da curva)` : ''}. Transição para piloto: tempo em Aguardando piloto. Piloto: tempo em Em piloto.
         </p>
       </div>
+      {verConta && <ContaExperimentacaoModal detalhe={detalhe} mediaDaRegua={experimentacaoDias} onClose={() => setVerConta(false)} />}
     </div>
   )
 }
