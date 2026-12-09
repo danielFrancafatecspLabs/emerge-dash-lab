@@ -20,7 +20,7 @@ export function SlideDownloadButtons({ targetRef, filename, onMaximize }: { targ
     if (!targetRef.current || busy) return
     setBusy(format)
     try {
-      await exportarImagem(targetRef.current, filename, format, { ajustarTexto: false })
+      await exportarImagem(targetRef.current, filename, format)
     } catch (err) {
       console.error('Erro ao exportar slide:', err)
       alert('Erro ao gerar imagem. Tente novamente.')

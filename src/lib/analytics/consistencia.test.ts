@@ -6,6 +6,7 @@ import type { JiraBoardConfiguration, JiraIssue } from '@/lib/types'
 import { buildWeeklyData, statusIdsDeExploracao } from '@/lib/weekly'
 import { experimentosDoSemanal, montarComparativo } from '@/lib/comparativo/montar'
 import { verificarConsistencia, type EntradaConsistencia } from './consistencia'
+import { contagensDoFunil } from '@/lib/estrategia/resultados'
 
 const S = {
   BACKLOG: { id: '10004', name: 'BACKLOG' }, EXP: { id: '14460', name: 'Em experimentação' }, AG: { id: '14468', name: 'Aguardando Piloto' },
@@ -272,3 +273,23 @@ describe('agente de analytics', () => {
   })
 })
 
+
+describe('em andamento soma Em refinamento (regra única)', () => {
+  it('conta o experimento em refinamento como em andamento no Semanal, no Funil e no Comparativo', () => {
+    const REFIN = { id: '10139', name: 'Em refinamento' }
+    const cfgExpRefin = config([['BACKLOG', ['10004']], ['Em refinamento', ['10139']], ['Em andamento', ['3']], ['EM VALIDAÇÃO', ['10204']], ['Concluído', ['10019']], ['CANCELADO', ['10015']]])
+    const todos = [...epics, epic('GL-19', 'GL-4', REFIN)]
+    const data = buildDashboardData(iniciativas, todos, {}, {}, cfgIni, {}, {})
+    const weekly = buildWeeklyData(data, {}, cfgExpRefin)
+    const chaves = (id: string) => weekly.stages.find(s => s.id === id)!.experimentos.map(r => r.key)
+    expect(chaves('andamento')).toContain('GL-19')
+    expect(chaves('backlog')).not.toContain('GL-19')
+    const grupos = contagensDoFunil(data.allEpics)
+    expect(grupos.emAndamento + grupos.emValidacao).toBe(chaves('andamento').length)
+    expect(experimentosDoSemanal(data, weekly).find(e => e.key === 'GL-19')?.situacao).toBe('andamento')
+    expect(statusIdsDeExploracao(cfgExpRefin)).toEqual(['10004'])
+    // O agente de analytics confere as telas entre si e contra a coluna do Jira: tudo bate.
+    const r = verificarConsistencia({ ...entrada(), data, dataSemanal: data, weekly, semanal: buildSemanalData(data, weekly, {}), board2735Config: cfgExpRefin })
+    for (const id of ['andamento', 'coluna-andamento']) expect(r.verificacoes.find(v => v.id === id)).toMatchObject({ ok: true })
+  })
+})

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Star, Lock, Inbox, Search, Cog, CheckCircle2, FlaskConical, Rocket as StageRocket,
+  Star, Lock, Inbox, Cog, CheckCircle2, FlaskConical, Rocket as StageRocket,
 } from 'lucide-react'
 import type { GovernancaData, GovernancaDot } from '@/lib/governanca'
 import type { EpicDetail } from '@/lib/types'
@@ -19,13 +19,14 @@ export interface GovernancaTheme {
   ramp: string[]
 }
 
-const COLUMN_ICONS = [Inbox, Search, Cog, CheckCircle2, FlaskConical, StageRocket]
+const COLUMN_ICONS = [Inbox, Cog, CheckCircle2, FlaskConical, StageRocket]
 
 const CHIP_HEIGHT = 19
 // Preenche a largura útil do slide (1280 - padding lateral 24px*2 = 1232) com
-// as 6 colunas fixas + a coluna de Domínio + os gaps entre elas, sem sobrar
-// nem faltar espaço: 132 (domínio) + 6*178 + 6*5(gap) = 1230.
-const CELL_WIDTH = 178
+// as 5 colunas fixas + a coluna de Domínio + os gaps entre elas, sem sobrar
+// nem faltar espaço: 132 (domínio) + 5*214 + 5*5(gap) = 1227.
+// (Em refinamento conta como Em andamento: não há mais coluna de Prospecção.)
+const CELL_WIDTH = 214
 const DOMAIN_COL_WIDTH = 132
 const GRID_GAP = 5
 const HEADER_H = 44

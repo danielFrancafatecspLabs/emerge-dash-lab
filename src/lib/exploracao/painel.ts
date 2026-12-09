@@ -2,13 +2,14 @@
 // números nunca se contradizerem:
 // - Em estruturação: Iniciativas do board de Ideação ainda em análise (Backlog / Em refinamento, ou um status com o nome
 //   de uma das etapas abaixo) e sem experimento aberto. São as "novas iniciativas".
-// - Direcionadas para Experimentação: Epics do board de Experimentação nas colunas Backlog e Refinamento — as ideias já
+// - Direcionadas para Experimentação: Epics do board de Experimentação na coluna Backlog — as ideias já
 //   avaliadas como experimento (a mesma regra da seção "Exploração" do deck Semanal).
 // As etapas 1 a 5 do processo vêm do status da Iniciativa (pelo nome); as saídas, do que já deixou as etapas.
 
 import { limparDescricao } from '../report-utils'
 import { nomeDeCancelado } from '../concluido'
 import { statusIdsDeExploracao } from '../weekly'
+import { ehStatusEmAndamento } from '../metricas/regras'
 import type { DashboardData, EpicDetail, Iniciativa, JiraBoardConfiguration } from '../types'
 
 export const ETAPAS_EXPLORACAO = [
@@ -211,9 +212,10 @@ export function montarPainelExploracao(data: DashboardData, board2735Config?: Ji
     .filter((x): x is { i: Iniciativa; etapa: number } => x.etapa !== null)
     .map(x => itemDaIniciativa(x.i, x.etapa))
 
-  // Direcionadas para Experimentação: Epics nas colunas Backlog e Refinamento do board de Experimentação.
+  // Direcionadas para Experimentação: Epics na coluna Backlog do board de Experimentação (Em refinamento já conta
+  // como Em andamento, pela regra única de lib/metricas/regras.ts).
   const idsExploracao = new Set(statusIdsDeExploracao(board2735Config))
-  const direcionadas = data.allEpics.filter(e => idsExploracao.has(e.status?.id) && ativo(e)).map(e => itemDoEpic(e, labDaIniciativa))
+  const direcionadas = data.allEpics.filter(e => idsExploracao.has(e.status?.id) && !ehStatusEmAndamento(e.status) && ativo(e)).map(e => itemDoEpic(e, labDaIniciativa))
 
   const itens = [...estruturacao, ...direcionadas]
   const porLab = contar(direcionadas.map(i => i.lab))

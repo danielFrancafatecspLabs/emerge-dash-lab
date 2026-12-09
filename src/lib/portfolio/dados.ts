@@ -1,4 +1,5 @@
 import type { DashboardData, EpicDetail, Iniciativa, JiraBoardConfiguration, JiraStatus } from '../types'
+import { ehStatusEmAndamento } from '../metricas/regras'
 import { getPipelineStage } from '../mappers'
 import { epicBloqueado } from '../bloqueio'
 
@@ -101,7 +102,9 @@ export function textoLimpo(t: string | null | undefined, max = 700): string | nu
 const encerrado = (s: Situacao) => s === 'concluido' || s === 'cancelado'
 
 function experimentoItem(e: EpicDetail, colunaDe: (s: JiraStatus) => string): ExperimentoItem {
-  const situacao = situacaoDo(e.status)
+  // Em refinamento, em andamento e em validação contam como em execução (regra única em lib/metricas/regras.ts).
+  const base = situacaoDo(e.status)
+  const situacao: Situacao = base !== 'cancelado' && base !== 'concluido' && ehStatusEmAndamento(e.status) ? 'em-execucao' : base
   return {
     tipo: 'experimento',
     key: e.key,

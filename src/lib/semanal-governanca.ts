@@ -5,7 +5,7 @@ import type { EpicDetail, Iniciativa } from './types'
 // cada item como uma bolinha colorida pela tecnologia, com o nome embaixo.
 //
 // - Exploração: Epics do board de Experimentação em Backlog ou Em refinamento.
-// - Experimentos em andamento: Epics em "Em andamento" (Em desenvolvimento) e em "Em validação".
+// - Experimentos em andamento: Epics em "Em refinamento" e "Em andamento" (Em desenvolvimento) e em "Em validação".
 // - Experimentos concluídos: Epics concluídos.
 // - Piloto: Iniciativas do board de Ideação em Aguardando piloto e em Piloto (Em execução).
 // - Em escala: Iniciativas do board de Ideação em Escala.

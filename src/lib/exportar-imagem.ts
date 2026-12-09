@@ -12,7 +12,7 @@ export async function exportarImagem(
   alvo: HTMLElement,
   nomeArquivo: string,
   formato: 'png' | 'jpg' = 'png',
-  /** Ajuste do texto deslocado. Os slides do Weekly já foram montados contornando o html2canvas e ficam sem ele. */
+  /** Ajuste do texto deslocado (ligado por padrão em todas as telas; desligar só para comparar). */
   { ajustarTexto = true }: { ajustarTexto?: boolean } = {},
 ): Promise<void> {
   const html2canvas = (await import('html2canvas')).default

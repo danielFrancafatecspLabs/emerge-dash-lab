@@ -11,14 +11,14 @@ import { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import ExperimentoModal from './ExperimentoModal'
 import IniciativaModal from './IniciativaModal'
 import { ehExperimentoConcluido } from '@/lib/concluido'
-import { contagensDoFunil, ehCancelado, type ResultadosEstrategia } from '@/lib/estrategia/resultados'
+import { contagensDoFunil, ehCancelado, gruposDoFunil, type ResultadosEstrategia } from '@/lib/estrategia/resultados'
 
 interface Props { data: DashboardData; resultados: ResultadosEstrategia }
 
 // ── Ícones e metadados visuais para cada camada ──
 const CAMADA_META: Record<string, { icon: React.ReactNode; desc: string }> = {
   'Total de Experimentos':   { icon: <Layers size={11} />, desc: 'Todos os experimentos do período' },
-  'Em Andamento':            { icon: <FlaskConical size={11} />, desc: 'Experimentos em execução' },
+  'Em Andamento':            { icon: <FlaskConical size={11} />, desc: 'Experimentos em refinamento, em andamento ou em validação' },
   'Concluídos':              { icon: <CheckCircle2 size={11} />, desc: 'Experimentos finalizados' },
   'Cancelados':              { icon: <Ban size={11} />, desc: 'Experimentos cancelados' },
   'Em Validação':            { icon: <FileSearch size={11} />, desc: 'Experimentos em validação de resultados' },
@@ -60,15 +60,11 @@ export default function FunilExperimentos({ data, resultados }: Props) {
 
   // ── Epics filtrados por status (para camadas clicáveis de Epic) ──
   const epicsPorStatus = useMemo(() => {
-    const emAndamentoList = data.allEpics.filter(e =>
-      e.status?.id === '3' || e.status?.name === 'Em andamento'
-    )
+    // Em andamento (regra única em lib/metricas/regras.ts): Em refinamento + Em andamento; Em validação à parte.
+    const { emAndamento: emAndamentoList, emValidacao: emValidacaoList } = gruposDoFunil(data.allEpics)
     // Mesma regra do report Semanal e do burnup (lib/concluido.ts)
     const concluidosList = data.allEpics.filter(ehExperimentoConcluido)
     const canceladosList = data.allEpics.filter(ehCancelado)
-    const emValidacaoList = data.allEpics.filter(e =>
-      e.status?.id === '10204' || e.status?.name === 'EM VALIDAÇÃO' || e.status?.name === 'Em validação'
-    )
     const emAndamentoCompletoList = [...emAndamentoList, ...emValidacaoList]
     return {
       emAndamentoList, emAndamentoCompletoList, concluidosList, canceladosList, emValidacaoList,

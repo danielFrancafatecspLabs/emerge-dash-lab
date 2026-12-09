@@ -66,17 +66,17 @@ export const METRICAS: Metrica[] = [
   },
   {
     id: 'exploracao', grupo: 'funil', nome: 'Em exploração', curto: 'Em exploração',
-    oQueE: 'Experimentos já aprovados como experimento, mas que ainda não começaram a execução.',
-    composicao: [STATUS_EXP, 'Colunas Backlog e Refinamento do board de Experimentação'],
-    calculo: 'Contagem dos experimentos nas colunas Backlog e Refinamento.',
+    oQueE: 'Experimentos já aprovados como experimento, mas que ainda não começaram: estão no Backlog.',
+    composicao: [STATUS_EXP, 'Coluna Backlog do board de Experimentação'],
+    calculo: 'Contagem dos experimentos na coluna Backlog (Em refinamento já conta como Em andamento).',
     ondeAparece: ['Semanal', 'Exploração', 'Comparativo'], melhor: null,
   },
   {
     id: 'andamento', grupo: 'funil', nome: 'Em andamento', curto: 'Em andamento',
-    oQueE: 'Experimentos em execução: sendo construídos ou validados.',
+    oQueE: 'Experimentos em execução: sendo refinados com a área, construídos ou validados.',
     composicao: [STATUS_EXP],
-    calculo: 'Contagem dos experimentos em Em andamento e Em validação.',
-    ondeAparece: ['Semanal', 'Weekly', 'Estratégia', 'Comparativo'], melhor: null,
+    calculo: 'Contagem dos experimentos em Em refinamento, Em andamento e Em validação, sem os cancelados (regra única em regras.ts).',
+    ondeAparece: ['Semanal', 'Weekly', 'Estratégia', 'Comparativo', 'Operacional', 'Portfólio'], melhor: null,
   },
   {
     id: 'validadas', grupo: 'funil', nome: 'Hipóteses validadas', curto: 'Hipóteses validadas',
@@ -177,7 +177,7 @@ export const METRICAS: Metrica[] = [
     id: 'direcionadas', grupo: 'exploracao', nome: 'Direcionadas para Experimentação', curto: 'Direcionadas',
     oQueE: 'Ideias que passaram pelo Gate 1 e já viraram experimento, aguardando o início.',
     composicao: [STATUS_EXP],
-    calculo: 'Experimentos nas colunas Backlog e Refinamento do board de Experimentação.',
+    calculo: 'Experimentos na coluna Backlog do board de Experimentação (Em refinamento já conta como Em andamento).',
     ondeAparece: ['Exploração', 'Semanal'], melhor: null,
   },
 
@@ -300,8 +300,8 @@ export const metricasDo = (g: GrupoId) => METRICAS.filter(m => m.grupo === g)
 /** A conta de cada métrica como uma equação curta (a ficha mostra em destaque). */
 export const FORMULAS: Record<string, string> = {
   total: 'Σ experimentos no board de Experimentação',
-  exploracao: 'Σ experimentos em Backlog + Refinamento',
-  andamento: 'Σ experimentos em Em andamento + Em validação',
+  exploracao: 'Σ experimentos em Backlog',
+  andamento: 'Σ experimentos em Em refinamento + Em andamento + Em validação',
   validadas: 'Σ concluídos com iniciativa em Aguardando piloto, Piloto ou Escala',
   refutadas: 'Σ concluídos − hipóteses validadas',
   cancelados: 'Σ experimentos com status Cancelado',
@@ -315,7 +315,7 @@ export const FORMULAS: Record<string, string> = {
   leadJornada: 'Exploração + Experimentação + Transição + Piloto + Escala',
   oportunidades: 'em estruturação + direcionadas',
   emEstruturacao: 'Σ iniciativas em análise sem experimento',
-  direcionadas: 'Σ experimentos em Backlog + Refinamento',
+  direcionadas: 'Σ experimentos em Backlog',
   taxaValidacao: 'validadas ÷ ( validadas + refutadas )',
   conversaoPiloto: '( em piloto + em escala ) ÷ experimentos no portfólio',
   conversaoEscala: 'em escala ÷ experimentos no portfólio',

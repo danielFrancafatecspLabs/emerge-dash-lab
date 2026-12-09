@@ -100,12 +100,12 @@ const FICHAS: Record<string, Ficha> = {
   escala: etapa('Em escala', 'Em escala ou Finalizado'),
   andamento: {
     pergunta: 'Quantos experimentos estão em execução agora?',
-    porQueImporta: 'É a carga de trabalho do lab: experimentos em Em andamento ou Em validação.',
+    porQueImporta: 'É a carga de trabalho do lab: experimentos em Em refinamento, Em andamento ou Em validação.',
     afeta: 'Afeta "Em andamento" no Semanal e no funil da Estratégia, e a base dos bloqueados.',
     unidade: EXPERIMENTOS,
     como: {
-      Semanal: 'A fase "Em andamento" (Em andamento + Em validação), sem os cancelados.',
-      'Estratégia (Tudo)': 'As camadas "Em andamento" e "Em validação" do funil.',
+      Semanal: 'A fase "Em andamento" (Em refinamento + Em andamento + Em validação), sem os cancelados.',
+      'Estratégia (Tudo)': 'A camada "Em andamento" do funil (Em refinamento + Em andamento + Em validação).',
     },
   },
   cancelados: {
@@ -235,14 +235,14 @@ const FICHAS: Record<string, Ficha> = {
     },
   },
   'coluna-andamento': {
-    pergunta: 'Os experimentos em execução do app são os mesmos das colunas de andamento e validação do board?',
+    pergunta: 'Os experimentos em execução do app são os mesmos das colunas de refinamento, andamento e validação do board?',
     porQueImporta: 'É a carga atual do lab e a base dos bloqueados.',
     afeta: 'Afeta "Em andamento" e "Bloqueados".',
     unidade: EXPERIMENTOS,
-    regraNoApp: 'src/lib/estrategia/resultados.ts (emAndamento, emValidacao)',
+    regraNoApp: 'src/lib/metricas/regras.ts (ehStatusEmAndamento), usada em src/lib/estrategia/resultados.ts',
     como: {
-      'Regra do app': 'Experimentos em Em andamento (id 3) ou Em validação (id 10204), pelo id ou pelo nome.',
-      'Coluna no Jira': 'Experimentos cujo status está numa coluna de andamento ou de validação do board.',
+      'Regra do app': 'Experimentos em Em refinamento (id 10139), Em andamento (id 3) ou Em validação (id 10204), pelo id ou pelo nome.',
+      'Coluna no Jira': 'Experimentos cujo status está numa coluna de refinamento, de andamento ou de validação do board.',
     },
   },
   periodo: {

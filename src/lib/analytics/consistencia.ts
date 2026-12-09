@@ -1,4 +1,5 @@
 import { epicBloqueado } from '@/lib/bloqueio'
+import { ehColunaEmAndamento } from '@/lib/metricas/regras'
 import { buildMonitoramentoData } from '@/lib/mappers'
 import { janelaDe, resumir as resumirIndicador, type ComparativoDados } from '@/lib/comparativo/resumo'
 import { contagensDoFunil, ehCancelado, filtrarDashboardData, gruposDoFunil, resultadosDaEstrategia } from '@/lib/estrategia/resultados'
@@ -537,7 +538,7 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
       Semanal: { n: etapa('escala'), chaves: fase('escala') }, 'Estratégia (Tudo)': k(est.hipoteses.porEtapa['EM ESCALA']),
       Portfólio: portIniNa('escala'), Operacional: e.data.pipeline['EM ESCALA'],
     }, catalogo),
-    conferir('andamento', 'Em andamento', 'Epics em Em andamento ou Em validação.', 'telas', {
+    conferir('andamento', 'Em andamento', 'Epics em Em refinamento, Em andamento ou Em validação.', 'telas', {
       Semanal: { n: fatia('andamento'), chaves: fase('andamento') }, 'Estratégia (Tudo)': k([...grupos.emAndamento, ...grupos.emValidacao]),
     }, catalogo),
     conferir('cancelados', 'Cancelados', 'Epics cancelados (inclui Descontinuado).', 'telas', {
@@ -613,8 +614,8 @@ export function verificarConsistencia(e: EntradaConsistencia): RelatorioConsiste
     verificacoes.push(conferir('coluna-cancelados', 'Cancelados: regra do app × coluna no Jira', 'Regra de cancelado do app contra a coluna Cancelado do board de Experimentação.', 'jira', {
       'Regra do app': k(e.data.allEpics.filter(ehCancelado)), 'Coluna no Jira': naColuna(c => c.includes('CANCEL') || c.includes('DESCONTINU')),
     }, catalogo))
-    verificacoes.push(conferir('coluna-andamento', 'Em andamento: regra do app × coluna no Jira', 'Em andamento + Em validação contra as colunas de andamento e validação do board.', 'jira', {
-      'Regra do app': k([...grupos.emAndamento, ...grupos.emValidacao]), 'Coluna no Jira': naColuna(c => c.includes('ANDAMENTO') || c.includes('VALIDA')),
+    verificacoes.push(conferir('coluna-andamento', 'Em andamento: regra do app × coluna no Jira', 'Em refinamento + Em andamento + Em validação contra as colunas de refinamento, andamento e validação do board.', 'jira', {
+      'Regra do app': k([...grupos.emAndamento, ...grupos.emValidacao]), 'Coluna no Jira': naColuna(ehColunaEmAndamento),
     }, catalogo))
   }
 

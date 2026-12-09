@@ -43,7 +43,7 @@ export interface GovernancaData {
 
 const COLUMN_DEFS: { id: string; label: string }[] = [
   { id: 'pre-analise', label: 'Pré-análise' },
-  { id: 'prospeccao', label: 'Prospecção' },
+  // Em refinamento conta como Em andamento (regra única em lib/metricas/regras.ts): não há mais coluna de Prospecção.
   { id: 'em-andamento', label: 'Em andamento' },
   { id: 'aguardando-piloto', label: 'Aguardando Piloto' },
   { id: 'piloto-andamento', label: 'Piloto' },
@@ -79,10 +79,10 @@ function statusIs(status: JiraStatus | undefined, ids: string[], names: string[]
   return ids.includes(status.id) || names.includes(status.name)
 }
 
-function columnForFallback(status: JiraStatus | undefined): 'pre-analise' | 'prospeccao' | 'em-andamento' | 'concluido' | 'cancelado' | null {
+function columnForFallback(status: JiraStatus | undefined): 'pre-analise' | 'em-andamento' | 'concluido' | 'cancelado' | null {
   if (status && (status.id === '10015' || nomeDeCancelado(status.name))) return 'cancelado'
   if (statusIs(status, ['10004'], ['BACKLOG'])) return 'pre-analise'
-  if (statusIs(status, ['10139'], ['Em refinamento', 'EM REFINAMENTO'])) return 'prospeccao'
+  if (statusIs(status, ['10139'], ['Em refinamento', 'EM REFINAMENTO'])) return 'em-andamento'
   if (statusIs(status, ['3'], ['Em andamento'])) return 'em-andamento'
   if (statusIs(status, ['10204'], ['EM VALIDAÇÃO', 'Em validação'])) return 'em-andamento'
   if (statusIs(status, ['10019'], [])) return 'concluido'
@@ -113,10 +113,10 @@ function buildColunaPorStatusId(boardConfig?: JiraBoardConfiguration): Map<strin
 // Classifica pelo NOME real da coluna (substring, robusto a variações de
 // grafia) em vez de comparar o nome inteiro — mesmo padrão já usado em
 // mappers.ts (colunaParaPipelineKey) para o board 2734.
-function classifyColumnName(nome: string): 'pre-analise' | 'prospeccao' | 'em-andamento' | 'concluido' | 'cancelado' | null {
+function classifyColumnName(nome: string): 'pre-analise' | 'em-andamento' | 'concluido' | 'cancelado' | null {
   if (nome.includes('CANCEL')) return 'cancelado'
   if (nome.includes('BACKLOG')) return 'pre-analise'
-  if (nome.includes('REFINAMENTO')) return 'prospeccao'
+  if (nome.includes('REFINAMENTO')) return 'em-andamento'
   if (nome.includes('CONCLU')) return 'concluido'
   if (nome.includes('VALID') || nome.includes('ANDAMENTO')) return 'em-andamento'
   return null
@@ -199,7 +199,6 @@ export function buildGovernancaData(data: DashboardData, board2735Config?: JiraB
     if (status && (status.id === '10015' || nomeDeCancelado(status.name))) return null
 
     if (efetivo === 'pre-analise') return 'pre-analise'
-    if (efetivo === 'prospeccao') return 'prospeccao'
     if (efetivo === 'em-andamento') return 'em-andamento'
     if (efetivo === 'cancelado' || efetivo === null) return null   // cancelados e status não mapeados não fazem parte desta visão
 
@@ -334,18 +333,18 @@ function sampleEpic(nome: string, dominio: string, tecnologia: string, opts: Par
 // precisa se comportar igual nos dois casos (ver SummaryTile em
 // GovernancaSlide.tsx).
 const SAMPLE_SHAPE: [string, number[]][] = [
-  ['RH', [0, 0, 0, 0, 0, 1]],
-  ['Jurídico', [2, 1, 3, 1, 0, 2]],
-  ['DAC', [3, 2, 4, 1, 0, 1]],
-  ['Canais Remotos', [1, 3, 5, 0, 0, 0]],
-  ['Técnica', [2, 4, 6, 1, 0, 0]],
-  ['BeOn Labs', [0, 0, 1, 2, 0, 0]],
-  ['Digital', [4, 5, 9, 3, 1, 2]],
-  ['HITSS', [1, 1, 3, 0, 1, 0]],
-  ['Outras Frentes', [8, 6, 15, 4, 0, 3]],
-  ['Segurança', [1, 0, 1, 0, 0, 0]],
-  ['Vendas', [0, 1, 0, 0, 0, 0]],
-  ['TV', [1, 0, 2, 0, 0, 0]],
+  ['RH', [0, 0, 0, 0, 1]],
+  ['Jurídico', [2, 4, 1, 0, 2]],
+  ['DAC', [3, 6, 1, 0, 1]],
+  ['Canais Remotos', [1, 8, 0, 0, 0]],
+  ['Técnica', [2, 10, 1, 0, 0]],
+  ['BeOn Labs', [0, 1, 2, 0, 0]],
+  ['Digital', [4, 14, 3, 1, 2]],
+  ['HITSS', [1, 4, 0, 1, 0]],
+  ['Outras Frentes', [8, 21, 4, 0, 3]],
+  ['Segurança', [1, 1, 0, 0, 0]],
+  ['Vendas', [0, 1, 0, 0, 0]],
+  ['TV', [1, 2, 0, 0, 0]],
 ]
 const TECNOLOGIAS = ['Web 3', 'A.I e Analytics', 'Future Network', 'Outras Tecnologias']
 const NOMES_EXEMPLO = [

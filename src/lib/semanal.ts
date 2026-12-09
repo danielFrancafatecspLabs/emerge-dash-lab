@@ -14,13 +14,13 @@ import { entradaDeEpic, entradaDeIniciativa, montarGovernanca, type EntradaGov, 
  * ricos que o deck mostra (benefício numérico, diretor, ponto focal etc.).
  *
  * Mapeamento das 5 fatias do total de experimentos (slide "beOn Labs"):
- * - Em Exploração: Epics em Backlog/Refinamento do board de Experimentação.
- * - Em andamento: Epics em andamento + em validação.
+ * - Em Exploração: Epics no Backlog do board de Experimentação.
+ * - Em andamento: Epics em refinamento + em andamento + em validação (regra única em lib/metricas/regras.ts).
  * - Hipóteses validadas: Epics concluídos com a Iniciativa em Aguardando piloto,
  *   Em piloto ou Em escala (lib/hipoteses.ts).
  * - Hipóteses refutadas: os demais Epics concluídos.
  * - Cancelados: Epics cancelados.
- * - Em Exploração: o restante (backlog, refinamento, pronto) — as 5 fatias somam o total.
+ * - Em Exploração: o restante (backlog, pronto) — as 5 fatias somam o total.
  */
 
 export type SemanalSecaoId = 'escala' | 'aguardando' | 'piloto' | 'andamento' | 'backlog'
