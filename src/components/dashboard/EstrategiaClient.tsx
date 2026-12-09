@@ -13,6 +13,7 @@ import LeadTimeJornada from '@/components/dashboard/LeadTimeJornada'
 import FunilExperimentos from '@/components/dashboard/FunilExperimentos'
 import GraficoComInsight from '@/components/dashboard/GraficoComInsight'
 import { PeriodoFiltro, getPeriodoLabel } from '@/lib/periodo-filter'
+import { exportarImagem } from '@/lib/exportar-imagem'
 import { DashboardData, EpicDetail, MonitoramentoData, InsightExecutivo } from '@/lib/types'
 import { buildMonitoramentoData } from '@/lib/mappers'
 import { ehCancelado, filtrarDashboardData, resultadosDaEstrategia } from '@/lib/estrategia/resultados'
@@ -193,18 +194,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
     if (!mainContentRef.current || exportingImage) return
     setExportingImage(true)
     try {
-      const html2canvas = (await import('html2canvas')).default
-      const canvas = await html2canvas(mainContentRef.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      })
-      const dataUrl = canvas.toDataURL('image/png')
-      const a = document.createElement('a')
-      a.href = dataUrl
-      a.download = `estrategia-beon-${new Date().toISOString().slice(0, 10)}.png`
-      a.click()
+      await exportarImagem(mainContentRef.current, `estrategia-beon-${new Date().toISOString().slice(0, 10)}`)
     } catch (err) {
       console.error('Erro ao exportar imagem:', err)
       alert('Erro ao gerar imagem. Tente novamente.')
@@ -256,6 +246,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
             <button
               onClick={exportarComoImagem}
               disabled={exportingImage}
+              data-html2canvas-ignore
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white disabled:opacity-60 transition-colors"
               style={{ background: '#8B0000' }}
               title="Baixar dashboard como imagem PNG"

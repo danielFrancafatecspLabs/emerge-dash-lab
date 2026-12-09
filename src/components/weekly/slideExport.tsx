@@ -2,6 +2,7 @@
 
 import React, { useState, type RefObject } from 'react'
 import { Download, Loader2, Maximize2 } from 'lucide-react'
+import { exportarImagem } from '@/lib/exportar-imagem'
 
 export const SLIDE_PAGE_SIZE = 10
 
@@ -19,19 +20,7 @@ export function SlideDownloadButtons({ targetRef, filename, onMaximize }: { targ
     if (!targetRef.current || busy) return
     setBusy(format)
     try {
-      const html2canvas = (await import('html2canvas')).default
-      const canvas = await html2canvas(targetRef.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      })
-      const mime = format === 'png' ? 'image/png' : 'image/jpeg'
-      const dataUrl = canvas.toDataURL(mime, 0.95)
-      const a = document.createElement('a')
-      a.href = dataUrl
-      a.download = `${filename}.${format}`
-      a.click()
+      await exportarImagem(targetRef.current, filename, format, { ajustarTexto: false })
     } catch (err) {
       console.error('Erro ao exportar slide:', err)
       alert('Erro ao gerar imagem. Tente novamente.')
@@ -41,7 +30,7 @@ export function SlideDownloadButtons({ targetRef, filename, onMaximize }: { targ
   }
 
   return (
-    <div className="no-print flex items-center gap-2">
+    <div className="no-print flex items-center gap-2" data-html2canvas-ignore>
       {onMaximize && (
         <button
           onClick={onMaximize}
