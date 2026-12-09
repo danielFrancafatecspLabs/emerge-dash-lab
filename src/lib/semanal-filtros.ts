@@ -4,12 +4,15 @@
 // - Período: a regra da Estratégia (lib/estrategia/resultados.ts, epicNoPeriodo). O experimento conta no período em
 //   que foi concluído ou cancelado; em aberto, no período em que foi criado. As iniciativas são as dos experimentos do
 //   período (sem experimento, pela data de criação).
+// - Portfólio atual (o meio do Painel: Exploração, Experimentação, Piloto e Em escala, e as listas do DETALHES): é a
+//   foto de hoje, então não muda com o período; segue só o laboratório (comPortfolioAtual).
 // - Laboratório: o Lab Responsável do experimento (épico) ou, vazio, o da iniciativa-mãe (já propagado na montagem
 //   dos dados, lib/mappers.ts). A iniciativa é do laboratório pelo próprio campo ou pelos experimentos dela.
 
 import type { DashboardData, Iniciativa } from './types'
 import type { PeriodoFiltro } from './periodo-filter'
 import { filtrarDashboardData } from './estrategia/resultados'
+import type { SemanalData } from './semanal'
 
 export type PeriodoSemanal = 'tudo' | '2025-1' | '2025-2' | '2026-1' | '2026-2' | '2025' | '2026'
 export type LabSemanal = 'todos' | 'beon' | 'outros'
@@ -76,9 +79,22 @@ export function aplicarFiltrosSemanal(data: DashboardData, f: FiltrosSemanal, id
   return filtrarDashboardData(filtrarPorLab(data, f.lab), periodo, idsExploracao)
 }
 
+/** Aviso no Painel quando há filtro de período: o meio é o portfólio de hoje. */
+export const AVISO_PORTFOLIO_ATUAL = 'Portfólio atual (Exploração a Em escala): a foto de hoje, não muda com o período'
+
 /** Legenda do total no Painel de experimentos, conforme o laboratório. */
 export function legendaDoTotal(f?: FiltrosSemanal): string {
   if (f?.lab === 'beon') return 'experimentos do beOn Labs'
   if (f?.lab === 'outros') return 'experimentos dos demais labs'
   return 'experimentos no beOn Labs'
+}
+
+/**
+ * O deck filtrado com o portfólio atual no lugar: as quatro etapas do meio do Painel e as listas que o DETALHES abre
+ * vêm do deck só com o filtro de laboratório (sem período). O resto (total, composição, benefício potencial, métricas,
+ * Governança e cancelamentos) segue os dois filtros.
+ */
+export function comPortfolioAtual(filtrada: SemanalData, atual: SemanalData): SemanalData {
+  const { exploracao, experimentacao, piloto, escala } = atual.resumo
+  return { ...filtrada, resumo: { ...filtrada.resumo, exploracao, experimentacao, piloto, escala }, secoes: atual.secoes }
 }

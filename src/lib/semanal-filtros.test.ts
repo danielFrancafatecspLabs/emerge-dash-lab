@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import { buildWeeklyData } from '@/lib/weekly'
-import { aplicarFiltrosSemanal, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
+import { SAMPLE_SEMANAL_DATA } from '@/lib/semanal'
+import { aplicarFiltrosSemanal, comPortfolioAtual, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
 
 const CONCLUIDO = { id: '10019', name: 'Concluído' }
 const ANDAMENTO = { id: '3', name: 'Em andamento' }
@@ -66,5 +67,25 @@ describe('filtros da Semanal', () => {
     expect(lerFiltrosSemanal(new URLSearchParams('periodo=xyz'))).toEqual({ periodo: 'tudo', lab: 'todos' })
     expect(filtrosNaUrl({ periodo: 'tudo', lab: 'todos' })).toBe('')
     expect(filtrosNaUrl({ periodo: '2025', lab: 'beon' })).toBe('?periodo=2025&lab=beon')
+  })
+
+  it('o benefício potencial segue o período e o laboratório', () => {
+    expect(buildWeeklyData(aplicarFiltrosSemanal(data, { periodo: '2025-1', lab: 'todos' })).beneficioConsiderado).toBe(10)
+    expect(buildWeeklyData(aplicarFiltrosSemanal(data, { periodo: '2026', lab: 'outros' })).beneficioConsiderado).toBe(1)
+  })
+
+  it('o portfólio atual (meio do painel e listas) vem do deck sem período; o resto segue o filtro', () => {
+    const atual = SAMPLE_SEMANAL_DATA
+    const filtrada = {
+      ...atual, secoes: [],
+      resumo: { ...atual.resumo, totalExperimentos: 7, beneficioTotal: 1, exploracao: { oportunidades: 1, ideiasNaoAvaliadas: 0, beneficio: 0 } },
+    }
+    const r = comPortfolioAtual(filtrada, atual)
+    expect(r.resumo.totalExperimentos).toBe(7)
+    expect(r.resumo.beneficioTotal).toBe(1)
+    expect(r.resumo.metricas).toBe(filtrada.resumo.metricas)
+    expect(r.resumo.exploracao).toBe(atual.resumo.exploracao)
+    expect(r.resumo.piloto).toBe(atual.resumo.piloto)
+    expect(r.secoes).toBe(atual.secoes)
   })
 })
