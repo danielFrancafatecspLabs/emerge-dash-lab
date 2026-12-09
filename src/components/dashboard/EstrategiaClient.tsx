@@ -287,7 +287,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
               <GraficoComInsight
                 step={2}
                 titulo="Crescimento da Experimentação"
-                subtitulo="Avaliados ou concluídos no período, acumulado mês a mês (mesma base do Semanal)"
+                subtitulo="Avaliados e concluídos no período, acumulado mês a mês (mesma base do Semanal)"
                 insight={insightsMap['burnup']}
                 loading={insightsLoading}
                 ocultarInsight
