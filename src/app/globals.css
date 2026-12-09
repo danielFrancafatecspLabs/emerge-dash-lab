@@ -135,3 +135,7 @@ body.modo-apresentacao .app-header {
 @media (prefers-reduced-motion: reduce) {
   .sino-tocando, .sino-chegou, .sino-halo, .sino-selo, .sino-item { animation: none; }
 }
+
+/* Painel do grupo no menu lateral recolhido */
+@keyframes menu-painel { from { opacity: 0; transform: translateX(-6px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[menu-painel"] { animation: none !important } }

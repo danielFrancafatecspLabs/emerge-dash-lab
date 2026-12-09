@@ -249,6 +249,9 @@ export interface CycleTimeDiagnostico {
 export interface DashboardData {
   iniciativas: Iniciativa[]
   allEpics: EpicDetail[]
+  /** Classe de cada experimento no benefício potencial, calculada com todos os experimentos antes do filtro de período
+   * (lib/metricas/potencial.ts). Sem o campo, a tela calcula na hora. */
+  classesNoPotencial?: Record<string, import('./metricas/potencial').ClasseNoPotencial>
   totalEpicsAtivos: number
   beneficioTotal: number
   beneficioMedio: number

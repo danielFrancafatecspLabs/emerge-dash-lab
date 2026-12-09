@@ -2,6 +2,7 @@ import {
   SITUACAO_LABEL, SITUACOES,
   type ColunaBoard, type Entidade, type ExperimentoItem, type IniciativaItem, type ItemPortfolio, type PortfolioDados, type Situacao,
 } from './tipos'
+import { ajusteDeHipotese } from '../metricas/ajustes-hipoteses'
 import { categoriaDoSinal } from '../bloqueio'
 import { etapaValidada } from '../hipoteses'
 
@@ -147,7 +148,7 @@ export function hipoteseDaIniciativa(i: IniciativaItem, ctx: Contexto): Hipotese
 export function hipoteseDe(e: ExperimentoItem, ctx: Contexto): Hipotese | typeof NAO_CONCLUIDO {
   if (e.situacao !== 'concluido') return NAO_CONCLUIDO
   const mae = maeDe(e, ctx)
-  return mae && iniciativaValidada(mae) ? HIPOTESES[0] : HIPOTESES[1]
+  return (mae && iniciativaValidada(mae)) || ajusteDeHipotese(e.nome) ? HIPOTESES[0] : HIPOTESES[1]
 }
 
 // ── Campos ────────────────────────────────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import { getPeriodoIntervalo, isDataNoPeriodo, type PeriodoFiltro } from '@/lib/
 import { epicBloqueado } from '@/lib/bloqueio'
 import { ehExperimentoConcluido } from '@/lib/concluido'
 import { contarHipoteses, ESTAGIO_DA_ETAPA, etapaValidada } from '@/lib/hipoteses'
+import { classificarNoPotencial, IDS_EXPLORACAO_PADRAO, type ClasseNoPotencial, type GrupoNoPotencial } from '../metricas/potencial'
 import type {
   DashboardData, EpicDetail, Iniciativa, MercadoAgregado, MetaCategoria, PipelineCount,
 } from '@/lib/types'
@@ -108,39 +109,30 @@ export function contagensDoFunil(epics: EpicDetail[]): ContagensDoFunil {
 
 // ── Benefício potencial: a regra do Semanal ──────────────────────────────────────────────────────
 
-/** Status do Backlog do board de Experimentação, quando a configuração do board não vem junto (o id conhecido). */
-export const IDS_EXPLORACAO_PADRAO = ['10004']
-
-export type GrupoNoPotencial = 'exploracao' | 'andamento' | 'validada'
+export { IDS_EXPLORACAO_PADRAO, GRUPOS_DO_POTENCIAL, type GrupoNoPotencial, type ClasseNoPotencial } from '../metricas/potencial'
 
 /**
- * Em que parte do benefício potencial o experimento entra — a mesma regra do Semanal (lib/weekly.ts,
- * epicsConsiderados): em exploração (coluna Backlog), em andamento (refinamento, andamento, validação) ou concluído
- * com hipótese validada (iniciativa em aguardando piloto, piloto ou escala). Cancelados e refutados ficam fora (null).
+ * A classe de cada experimento no benefício potencial (regra única em lib/metricas/potencial.ts, a mesma do Semanal).
+ * Calculada sobre TODOS os experimentos, antes do filtro de período: um ciclo de outro período ainda conta para saber
+ * se o experimento continua, e os períodos seguem somando.
  */
-export function grupoNoPotencial(e: EpicDetail, statusDaMae: Iniciativa['status'] | null | undefined, idsExploracao: Set<string>): GrupoNoPotencial | null {
-  if (ehCancelado(e)) return null
-  if (ehExperimentoConcluido(e)) return etapaValidada(statusDaMae) ? 'validada' : null
-  if (ehStatusEmRefinamento(e.status) || ehStatusEmExecucao(e.status) || ehStatusEmValidacao(e.status)) return 'andamento'
-  return idsExploracao.has(e.status?.id) ? 'exploracao' : null
+export function classesDoPotencial(data: DashboardData, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): Record<string, ClasseNoPotencial> {
+  return data.classesNoPotencial ?? Object.fromEntries(classificarNoPotencial(data.allEpics, data.iniciativas, idsExploracao))
 }
 
-/** Os experimentos que entram no benefício potencial (regra do Semanal). */
-export function epicsDoPotencial(epics: EpicDetail[], iniciativas: Iniciativa[], idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): EpicDetail[] {
-  const statusDaMae = new Map(iniciativas.map(i => [i.key, i.status]))
-  const ids = new Set(idsExploracao)
-  return epics.filter(e => grupoNoPotencial(e, e.parentKey ? statusDaMae.get(e.parentKey) : null, ids) !== null)
+/** Os experimentos que entram no benefício potencial. */
+export function epicsDoPotencial(epics: EpicDetail[], classes: Record<string, ClasseNoPotencial>): EpicDetail[] {
+  return epics.filter(e => classes[e.key]?.grupo)
 }
 
 // ── O que fica fora do benefício potencial, e por quê ────────────────────────────────────────────
 
-export type MotivoForaDoPotencial = 'cancelado' | 'refutado' | 'repetido' | 'fora_do_funil'
+export type MotivoForaDoPotencial = 'cancelado' | 'refutado' | 'repetido'
 
 export const MOTIVOS_FORA_DO_POTENCIAL: Record<MotivoForaDoPotencial, { titulo: string; regra: string }> = {
   cancelado: { titulo: 'Cancelados', regra: 'O experimento foi cancelado no Jira.' },
-  refutado: { titulo: 'Hipóteses refutadas', regra: 'Concluído, mas a iniciativa-mãe não seguiu para Aguardando piloto, Em piloto ou Em escala.' },
+  refutado: { titulo: 'Hipóteses refutadas', regra: 'Concluído, a iniciativa-mãe não seguiu para Aguardando piloto, Em piloto ou Em escala e nenhum outro ciclo do experimento continua.' },
   repetido: { titulo: 'Repetidos', regra: 'O mesmo experimento em outro épico (ciclo ou cópia): o benefício conta uma vez só, no épico de maior valor.' },
-  fora_do_funil: { titulo: 'Fora das fases do potencial', regra: 'O status não é de exploração (coluna Backlog), de andamento nem de concluído: por exemplo, Pronto para execução.' },
 }
 
 export interface ItemForaDoPotencial {
@@ -152,24 +144,29 @@ export interface ItemForaDoPotencial {
   detalhe: string
 }
 
+/** Experimento que entra no potencial por uma regra especial (ajuste de hipótese ou ciclo que continua). */
+export interface ItemPorRegraEspecial {
+  epic: EpicDetail
+  grupo: GrupoNoPotencial
+  valor: number
+  detalhe: string
+}
+
 /**
- * Todo experimento do período com benefício informado que NÃO entra no benefício potencial (regra do Semanal), com o
- * motivo. Somado ao potencial, dá todo o benefício cadastrado no Jira para o período.
+ * Todo experimento do período com benefício informado que NÃO entra no benefício potencial, com o motivo. Somado ao
+ * potencial, dá todo o benefício cadastrado no Jira para o período.
  */
-export function foraDoPotencial(data: DashboardData, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): ItemForaDoPotencial[] {
-  const maes = new Map(data.iniciativas.map(i => [i.key, i]))
-  const ids = new Set(idsExploracao)
+export function foraDoPotencial(data: DashboardData, classes: Record<string, ClasseNoPotencial>): ItemForaDoPotencial[] {
   const nomeDe = new Map(data.allEpics.map(e => [e.key, e.nome]))
   const itens: ItemForaDoPotencial[] = []
   for (const e of data.allEpics) {
     const valor = beneficioDe(e) || (e.beneficioInformado ?? 0)
     if (valor <= 0) continue
-    const mae = e.parentKey ? maes.get(e.parentKey) : undefined
-    if (beneficioDe(e) > 0 && grupoNoPotencial(e, mae?.status, ids) !== null) continue
+    const c = classes[e.key]
+    if (beneficioDe(e) > 0 && c?.grupo) continue
     if (ehCancelado(e)) itens.push({ epic: e, motivo: 'cancelado', valor, detalhe: `Status no Jira: ${e.status?.name}` })
     else if (e.beneficioRepetidoDe) itens.push({ epic: e, motivo: 'repetido', valor, detalhe: `Repete ${e.beneficioRepetidoDe}${nomeDe.get(e.beneficioRepetidoDe) ? ` (${nomeDe.get(e.beneficioRepetidoDe)})` : ''}, que fica na conta` })
-    else if (ehExperimentoConcluido(e)) itens.push({ epic: e, motivo: 'refutado', valor, detalhe: mae ? `Iniciativa-mãe ${mae.key} em ${mae.status?.name}` : 'Concluído sem iniciativa-mãe' })
-    else itens.push({ epic: e, motivo: 'fora_do_funil', valor, detalhe: `Status no Jira: ${e.status?.name}` })
+    else itens.push({ epic: e, motivo: 'refutado', valor, detalhe: c?.detalhe ?? 'Concluído com hipótese refutada' })
   }
   return itens.sort((a, b) => b.valor - a.valor)
 }
@@ -183,6 +180,8 @@ export interface ResultadosEstrategia {
   beneficioSemCancelados: number
   /** O que tem benefício informado e ficou fora do potencial, com o motivo. */
   foraDoPotencial: ItemForaDoPotencial[]
+  /** O que entra no potencial por ajuste de hipótese ou porque continua em outro ciclo. */
+  porRegraEspecial: ItemPorRegraEspecial[]
   cancelados: { valor: number; epics: EpicDetail[] }
   hipoteses: Hipoteses
   /** Experimentos não cancelados sem meta estratégica (campo "Meta Estratégica" vazio no Epic e na Iniciativa-mãe). */
@@ -192,12 +191,17 @@ export interface ResultadosEstrategia {
 export function resultadosDaEstrategia(data: DashboardData, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): ResultadosEstrategia {
   const ativos = data.allEpics.filter(e => !ehCancelado(e))
   const canceladosComBeneficio = data.allEpics.filter(e => ehCancelado(e) && beneficioDe(e) > 0)
-  const doPotencial = epicsDoPotencial(data.allEpics, data.iniciativas, idsExploracao)
+  const classes = classesDoPotencial(data, idsExploracao)
+  const doPotencial = epicsDoPotencial(data.allEpics, classes)
   return {
     beneficio: doPotencial.reduce((s, e) => s + beneficioDe(e), 0),
     comBeneficio: doPotencial.filter(e => beneficioDe(e) > 0),
     beneficioSemCancelados: beneficioPotencial(data.allEpics),
-    foraDoPotencial: foraDoPotencial(data, idsExploracao),
+    foraDoPotencial: foraDoPotencial(data, classes),
+    porRegraEspecial: doPotencial
+      .filter(e => beneficioDe(e) > 0 && classes[e.key]?.detalhe)
+      .map(e => ({ epic: e, grupo: classes[e.key].grupo!, valor: beneficioDe(e), detalhe: classes[e.key].detalhe! }))
+      .sort((a, b) => b.valor - a.valor),
     cancelados: { valor: canceladosComBeneficio.reduce((s, e) => s + beneficioDe(e), 0), epics: canceladosComBeneficio },
     hipoteses: hipoteses(data.iniciativas, data.allEpics),
     semMeta: ativos.filter(e => !e.metaCategoria),
@@ -241,6 +245,7 @@ function agregarMercado<T extends { epics: EpicDetail[] }>(base: T, epics: EpicD
  * e todos os agregados recalculados, com o benefício potencial sempre sem os cancelados.
  */
 export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro, idsExploracao: string[] = IDS_EXPLORACAO_PADRAO): DashboardData {
+  const classesNoPotencial = classesDoPotencial(data, idsExploracao)
   const allEpics = data.allEpics.filter(e => epicNoPeriodo(e, periodo))
   const doPeriodo = new Set(allEpics.map(e => e.key))
 
@@ -314,7 +319,7 @@ export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro
     mercados,
     mercadosSegmento: (data.mercadosSegmento ?? []).map(ms => agregarMercado(ms, ms.epics.filter(e => doPeriodo.has(e.key)))),
     // Top 5 do benefício potencial: o mesmo universo do Impacto Entregue (regra do Semanal).
-    top5Epics: epicsDoPotencial(allEpics, data.iniciativas, idsExploracao).filter(e => beneficioDe(e) > 0).sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
+    top5Epics: epicsDoPotencial(allEpics, classesNoPotencial).filter(e => beneficioDe(e) > 0).sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
     topSponsors: [...sponsorCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nome, count]) => ({ nome, count })),
     statusDistribuicao: STATUS_DONUT_ORDER
       .map(key => ({
@@ -325,5 +330,6 @@ export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro
       .filter(d => d.value > 0),
     metasAgregadas,
     epicsPorMeta,
+    classesNoPotencial,
   }
 }
