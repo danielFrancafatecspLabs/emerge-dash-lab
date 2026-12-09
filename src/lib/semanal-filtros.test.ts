@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import { buildWeeklyData } from '@/lib/weekly'
-import { SAMPLE_SEMANAL_DATA } from '@/lib/semanal'
+import { buildSemanalData, SAMPLE_SEMANAL_DATA } from '@/lib/semanal'
 import { aplicarFiltrosSemanal, comPortfolioAtual, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
 
 const CONCLUIDO = { id: '10019', name: 'Concluído' }
@@ -87,5 +87,22 @@ describe('filtros da Semanal', () => {
     expect(r.resumo.exploracao).toBe(atual.resumo.exploracao)
     expect(r.resumo.piloto).toBe(atual.resumo.piloto)
     expect(r.secoes).toBe(atual.secoes)
+  })
+
+  it('cada número do painel é o tamanho da lista que abre ao clicar', () => {
+    const sem = buildSemanalData(data, buildWeeklyData(data))
+    const { listas, itens } = sem.detalhes!
+    const r = sem.resumo
+    expect(listas.total.length).toBe(r.totalExperimentos)
+    for (const f of r.fatias) expect(listas[f.id].length).toBe(f.quantidade)
+    expect(listas['meio-exploracao'].length).toBe(r.exploracao.oportunidades)
+    expect(listas['meio-experimentacao'].length).toBe(r.experimentacao.experimentos)
+    expect(listas['meio-piloto'].length).toBe(r.piloto.total)
+    expect(listas['meio-aguardando'].length).toBe(r.piloto.aguardando.quantidade)
+    expect(listas['meio-escala'].length).toBe(r.escala.experimentos)
+    expect(listas['meio-execucao'].length + listas['meio-outlier'].length).toBe(r.piloto.execucao.quantidade)
+    expect(listas.potencial.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioTotal)
+    expect(listas.validado.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioValidado)
+    for (const ks of Object.values(listas)) for (const k of ks) expect(itens[k]).toBeDefined()
   })
 })

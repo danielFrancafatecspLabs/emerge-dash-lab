@@ -1,11 +1,12 @@
 'use client'
 
 // Lista de experimentos aberta pelos painéis (benefício, metas, top 5, pipeline…): resumo no topo, busca, ordenação
-// e uma linha limpa por experimento, com o benefício em destaque. Esc ou clique fora fecham.
+// e uma linha limpa por experimento, com o benefício em destaque. Clicar na linha abre o detalhe do Jira (descrição,
+// diretoria, sponsor, BO, laboratório…). Esc ou clique fora fecham.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowDownWideNarrow, FlaskConical, Search, X } from 'lucide-react'
+import { ArrowDownWideNarrow, ChevronDown, FlaskConical, Search, X } from 'lucide-react'
 import { EpicDetail } from '@/lib/types'
 import { formatBRL } from '@/lib/mappers'
 
@@ -15,6 +16,46 @@ interface Props {
   onClose: () => void
   /** Épicos com benefício repetido de outro (ciclos/cópias), que ficaram fora da soma: aparecem num aviso à parte. */
   repetidos?: EpicDetail[]
+  /** Como a lista é contada (aparece embaixo do título). */
+  regra?: string
+  /** Nome dos itens: ['experimento', 'experimentos'] (padrão) ou ['iniciativa', 'iniciativas']. */
+  unidade?: [string, string]
+  /** Camada (z-index), para abrir por cima do modo apresentação. */
+  camada?: number
+}
+
+/** Os campos do Jira no detalhe de um item. */
+function Detalhe({ e }: { e: EpicDetail }) {
+  const campos: [string, string | null | undefined][] = [
+    ['Iniciativa-mãe', e.parentKey],
+    ['Diretoria', e.diretoria],
+    ['Domínio / área', e.dominio],
+    ['Sponsor (diretor)', e.sponsor],
+    ['BO (ponto focal)', e.bo],
+    ['Laboratório', e.timeResponsavel],
+    ['Segmento', e.segmento],
+    ['Complexidade', e.complexidade],
+    ['Tecnologia', e.tecnologia],
+    ['Custo estimado', e.custoEstimado ? formatBRL(e.custoEstimado) : null],
+    ['Previsão', e.duedate ? e.duedate.slice(0, 10).split('-').reverse().join('/') : null],
+    ['Benefício qualitativo', e.beneficioQualitativo],
+  ]
+  const preenchidos = campos.filter(([, v]) => v)
+  return (
+    <div className="mx-4 mb-3 mt-1 rounded-2xl bg-gray-50 px-4 py-3">
+      {e.descricao && <p className="mb-3 whitespace-pre-line text-[12.5px] leading-relaxed text-gray-700">{e.descricao}</p>}
+      {preenchidos.length > 0 ? (
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3">
+          {preenchidos.map(([rotulo, v]) => (
+            <div key={rotulo} className="min-w-0">
+              <dt className="text-[10.5px] font-semibold uppercase tracking-wide text-gray-400">{rotulo}</dt>
+              <dd className="break-words text-[12.5px] font-medium text-gray-800">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : !e.descricao && <p className="text-[12px] text-gray-400">Sem mais informações no Jira.</p>}
+    </div>
+  )
 }
 
 type Ordem = 'beneficio' | 'nome'
@@ -35,8 +76,9 @@ export function corDoStatus(nome: string): { bg: string; fg: string } {
   return { bg: '#F3F4F6', fg: '#4B5563' }
 }
 
-export default function EpicModal({ title, epics, onClose, repetidos = [] }: Props) {
+export default function EpicModal({ title, epics, onClose, repetidos = [], regra, unidade = ['experimento', 'experimentos'], camada }: Props) {
   const [verRepetidos, setVerRepetidos] = useState(false)
+  const [aberto, setAberto] = useState<string | null>(null)
   const [busca, setBusca] = useState('')
   const [ordem, setOrdem] = useState<Ordem>('beneficio')
   const [visivel, setVisivel] = useState(false)
@@ -69,7 +111,7 @@ export default function EpicModal({ title, epics, onClose, repetidos = [] }: Pro
   if (typeof document === 'undefined') return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="t-epic-modal">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={camada ? { zIndex: camada } : undefined} role="dialog" aria-modal="true" aria-labelledby="t-epic-modal">
       <button type="button" aria-label="Fechar" onClick={onClose}
         className={`absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] transition-opacity duration-200 ${visivel ? 'opacity-100' : 'opacity-0'}`} />
       <div className={`relative flex max-h-[86vh] w-full max-w-[980px] flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl transition-all duration-200 ${visivel ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
@@ -80,7 +122,7 @@ export default function EpicModal({ title, epics, onClose, repetidos = [] }: Pro
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-[#C0282D]"><FlaskConical size={18} aria-hidden /></span>
               <div className="min-w-0">
                 <h2 id="t-epic-modal" className="text-[18px] font-extrabold leading-tight tracking-tight text-gray-900">{title}</h2>
-                <p className="mt-0.5 text-[12.5px] text-gray-500">Clique fora ou pressione Esc para fechar</p>
+                <p className="mt-0.5 text-[12.5px] text-gray-500">{regra ?? 'Clique num item para ver o detalhe. Clique fora ou pressione Esc para fechar.'}</p>
               </div>
             </div>
             <button type="button" onClick={onClose} aria-label="Fechar"
@@ -89,7 +131,7 @@ export default function EpicModal({ title, epics, onClose, repetidos = [] }: Pro
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             {[
-              { v: String(epics.length), l: epics.length === 1 ? 'experimento' : 'experimentos' },
+              { v: String(epics.length), l: epics.length === 1 ? unidade[0] : unidade[1] },
               { v: total ? formatBRL(total) : '—', l: 'benefício somado', destaque: true },
               { v: String(comBeneficio), l: 'com benefício informado' },
             ].map(k => (
@@ -165,8 +207,11 @@ export default function EpicModal({ title, epics, onClose, repetidos = [] }: Pro
                 const meta = e.metaCategoria ? META_NOME[e.metaCategoria] : null
                 const valor = e.beneficioQuantitativo ?? 0
                 const detalhes = [e.dominio || e.diretoria, e.timeResponsavel].filter(Boolean) as string[]
+                const expandido = aberto === e.key
                 return (
-                  <li key={e.key} className="group flex items-center gap-4 rounded-2xl px-4 py-3 ring-1 ring-inset ring-gray-100 transition-colors hover:bg-gray-50 hover:ring-gray-200">
+                  <li key={e.key} className={`rounded-2xl ring-1 ring-inset transition-colors ${expandido ? 'bg-white ring-red-200' : 'ring-gray-100 hover:bg-gray-50 hover:ring-gray-200'}`}>
+                  <button type="button" onClick={() => setAberto(expandido ? null : e.key)} aria-expanded={expandido}
+                    className="group flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left">
                     <span className="w-6 flex-shrink-0 text-right text-[12px] font-bold tabular-nums text-gray-300">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -190,6 +235,9 @@ export default function EpicModal({ title, epics, onClose, repetidos = [] }: Pro
                         <div className="ml-auto h-full rounded-full bg-gradient-to-l from-[#C0282D] to-[#E86B5F]" style={{ width: `${valor ? Math.max(4, (valor / maior) * 100) : 0}%` }} />
                       </div>
                     </div>
+                    <ChevronDown size={16} className={`flex-shrink-0 text-gray-300 transition-transform ${expandido ? 'rotate-180 text-[#C0282D]' : 'group-hover:text-gray-500'}`} aria-hidden />
+                  </button>
+                  {expandido && <Detalhe e={e} />}
                   </li>
                 )
               })}

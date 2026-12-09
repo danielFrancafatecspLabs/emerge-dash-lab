@@ -96,5 +96,13 @@ export function legendaDoTotal(f?: FiltrosSemanal): string {
  */
 export function comPortfolioAtual(filtrada: SemanalData, atual: SemanalData): SemanalData {
   const { exploracao, experimentacao, piloto, escala } = atual.resumo
-  return { ...filtrada, resumo: { ...filtrada.resumo, exploracao, experimentacao, piloto, escala }, secoes: atual.secoes }
+  // As listas do meio (as que abrem ao clicar nos números das etapas) também vêm do portfólio atual.
+  const detalhes = filtrada.detalhes && atual.detalhes ? {
+    itens: { ...filtrada.detalhes.itens, ...atual.detalhes.itens },
+    listas: {
+      ...filtrada.detalhes.listas,
+      ...Object.fromEntries(Object.entries(atual.detalhes.listas).filter(([k]) => k.startsWith('meio-'))),
+    } as typeof filtrada.detalhes.listas,
+  } : filtrada.detalhes
+  return { ...filtrada, resumo: { ...filtrada.resumo, exploracao, experimentacao, piloto, escala }, secoes: atual.secoes, detalhes }
 }
