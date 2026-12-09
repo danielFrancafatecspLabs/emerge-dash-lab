@@ -85,16 +85,40 @@ function dataLocal(valor: string): Date {
 // Regra única, usada por Semanal, Weekly, Estratégia, Comparativo, Operacional, Exploração e agente de analytics:
 // Em andamento = Em refinamento + Em andamento + Em validação (sem cancelados). Exploração fica só com o Backlog.
 
-type StatusJira = { id?: string | null; name?: string | null } | null | undefined
+// A COLUNA do board é a fonte da verdade: a leitura do Jira anota em cada status a coluna onde ele está no board de
+// Experimentação (status.coluna, ver anotarColunasDoBoard em lib/jira.ts). Assim, qualquer status que o time colocar
+// na coluna Em andamento (Em experimentação, Bloqueado, Em desenvolvimento…) conta. Sem a coluna (dados de exemplo,
+// configuração do board indisponível), valem o id e o nome conhecidos.
 
-/** Experimento em Em refinamento (id 10139 ou o nome, inclusive "Em refinamento (migrated)"). */
-export const ehStatusEmRefinamento = (s: StatusJira) => s?.id === '10139' || normalizarStatus(s?.name).includes('REFINAMENTO')
+type StatusJira = { id?: string | null; name?: string | null; coluna?: string | null } | null | undefined
 
-/** Experimento em Em andamento propriamente dito (id 3 ou o nome). */
-export const ehStatusEmExecucao = (s: StatusJira) => s?.id === '3' || normalizarStatus(s?.name) === 'EM ANDAMENTO'
+/** A fase pela coluna do board; null quando a leitura não trouxe a coluna. */
+function faseDaColuna(s: StatusJira): 'refinamento' | 'execucao' | 'validacao' | 'outra' | null {
+  const c = normalizarStatus(s?.coluna)
+  if (!c) return null
+  if (c.includes('REFINAMENTO')) return 'refinamento'
+  if (c.includes('VALIDA')) return 'validacao'
+  if (c.includes('ANDAMENTO')) return 'execucao'
+  return 'outra'
+}
 
-/** Experimento em Em validação (id 10204 ou o nome). */
-export const ehStatusEmValidacao = (s: StatusJira) => s?.id === '10204' || normalizarStatus(s?.name) === 'EM VALIDACAO'
+/** Experimento em Em refinamento (pela coluna; sem ela, id 10139 ou o nome, inclusive "Em refinamento (migrated)"). */
+export const ehStatusEmRefinamento = (s: StatusJira) => {
+  const f = faseDaColuna(s)
+  return f ? f === 'refinamento' : s?.id === '10139' || normalizarStatus(s?.name).includes('REFINAMENTO')
+}
+
+/** Experimento em Em andamento propriamente dito (pela coluna; sem ela, id 3 ou o nome). */
+export const ehStatusEmExecucao = (s: StatusJira) => {
+  const f = faseDaColuna(s)
+  return f ? f === 'execucao' : s?.id === '3' || normalizarStatus(s?.name) === 'EM ANDAMENTO'
+}
+
+/** Experimento em Em validação (pela coluna; sem ela, id 10204 ou o nome). */
+export const ehStatusEmValidacao = (s: StatusJira) => {
+  const f = faseDaColuna(s)
+  return f ? f === 'validacao' : s?.id === '10204' || normalizarStatus(s?.name) === 'EM VALIDACAO'
+}
 
 /** A fase "Em andamento" de todos os reportes: Em refinamento + Em andamento + Em validação. */
 export const ehStatusEmAndamento = (s: StatusJira) => ehStatusEmRefinamento(s) || ehStatusEmExecucao(s) || ehStatusEmValidacao(s)

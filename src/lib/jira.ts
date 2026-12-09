@@ -360,7 +360,26 @@ export const POLITICA_DO_JIRA = {
  * issues que mudaram desde a leitura anterior.
  */
 export function fetchDashboardRaw(): Promise<DashboardRaw> {
-  return comCache(CHAVE_CACHE_DASHBOARD, buscarDashboardRaw, POLITICA_DO_JIRA)
+  return comCache(CHAVE_CACHE_DASHBOARD, buscarDashboardRaw, POLITICA_DO_JIRA).then(anotarColunasDoBoard)
+}
+
+/**
+ * Anota em cada épico a coluna do board de Experimentação onde o status dele está (status.coluna), pela configuração
+ * live do board. As regras de fase (lib/metricas/regras.ts) usam a coluna como fonte da verdade: um status que o time
+ * coloca na coluna Em andamento conta como Em andamento, mesmo com outro nome ou id.
+ */
+export function anotarColunasDoBoard(raw: DashboardRaw): DashboardRaw {
+  const coluna = new Map<string, string>()
+  for (const col of raw.board2735Config?.columnConfig?.columns ?? []) {
+    for (const st of col?.statuses ?? []) if (st?.id && col?.name) coluna.set(st.id, String(col.name).trim())
+  }
+  if (!coluna.size) return raw
+  for (const e of raw.epics) {
+    const st = e.fields?.status
+    const c = st?.id ? coluna.get(st.id) : undefined
+    if (st && c) st.coluna = c
+  }
+  return raw
 }
 
 /** "Atualizar do Jira agora" (admins): o próximo pedido lê o Jira, mesmo que a leitura de hoje já tenha acontecido. */

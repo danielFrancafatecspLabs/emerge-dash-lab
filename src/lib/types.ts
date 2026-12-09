@@ -4,6 +4,8 @@ export type { MetaCategoria }
 export interface JiraStatus {
   id: string
   name: string
+  /** Coluna do board de Experimentação onde o status está (só nos épicos; anotada na leitura do Jira). */
+  coluna?: string
 }
 
 export interface JiraIssueFields {
