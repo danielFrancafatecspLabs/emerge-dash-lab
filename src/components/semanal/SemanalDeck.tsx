@@ -3,7 +3,8 @@
 import { JiraIndisponivel } from '@/components/jira/JiraIndisponivel'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Download, Maximize2, Presentation } from 'lucide-react'
-import type { SemanalData, SemanalSecaoId } from '@/lib/semanal'
+import { LISTAS_DO_PAINEL, type ListaDoPainel, type SemanalData, type SemanalSecaoId } from '@/lib/semanal'
+import EpicModal from '@/components/dashboard/EpicModal'
 import { FILTROS_PADRAO, filtroAtivo, filtrosNaUrl, lerFiltrosSemanal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from '@/lib/semanal-filtros'
 import { montarPaginas } from '@/lib/semanal-deck'
 import PresentationOverlay from '@/components/weekly/PresentationOverlay'
@@ -30,6 +31,8 @@ interface Navegacao {
   beneficio: () => void
   /** Troca os filtros de período e laboratório do deck. */
   filtrar: (f: FiltrosSemanal) => void
+  /** Abre por cima do painel a lista do que o número conta. */
+  lista: (id: ListaDoPainel) => void
 }
 
 function montarSlides(data: SemanalData): SlideDef[] {
@@ -38,7 +41,7 @@ function montarSlides(data: SemanalData): SlideDef[] {
     switch (pg.tipo) {
       case 'capa': return { ...base, render: () => <CapaSlide periodo={pg.periodo} /> }
       case 'objetivo': return { ...base, render: () => <ObjetivoSlide /> }
-      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} /> }
+      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} onLista={data.detalhes ? nav.lista : undefined} /> }
       case 'governanca': return { ...base, render: () => <GovernancaSemanalSlide governanca={data.governanca} geradoEm={data.geradoEm} /> }
       case 'cancelamento': return { ...base, render: () => <CancelamentoSlide cancelamento={pg.cancelamento} dataLabel={pg.dataLabel} filtros={data.filtros} /> }
       case 'divisor': return { ...base, render: () => <DivisorSlide linhas={pg.linhas} icone={pg.icone} /> }
@@ -56,6 +59,7 @@ export default function SemanalDeck() {
   const [error, setError] = useState<string | null>(null)
   const [presentIndex, setPresentIndex] = useState<number | null>(null)
   const [verBeneficio, setVerBeneficio] = useState(false)
+  const [lista, setLista] = useState<ListaDoPainel | null>(null)
   // Filtros de período e laboratório: ficam na URL (?periodo=2025-1&lab=beon), para o link abrir na mesma visão.
   const [filtros, setFiltros] = useState<FiltrosSemanal | null>(null)
   const [carregando, setCarregando] = useState(false)
@@ -95,6 +99,7 @@ export default function SemanalDeck() {
     irPara: (anchor: string) => document.getElementById(`semanal-${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
     beneficio: () => setVerBeneficio(true),
     filtrar,
+    lista: setLista,
   }), [filtrar])
   const navApresentacao = useCallback((anchor: string) => {
     const idx = slides.findIndex(s => s.anchor === anchor)
@@ -102,7 +107,7 @@ export default function SemanalDeck() {
   }, [slides])
 
   const slidesApresentacao = useMemo(() => slides.map(s => ({
-    key: s.key, label: s.label, node: s.render({ irPara: navApresentacao, beneficio: () => setVerBeneficio(true), filtrar }),
+    key: s.key, label: s.label, node: s.render({ irPara: navApresentacao, beneficio: () => setVerBeneficio(true), filtrar, lista: setLista }),
   })), [slides, navApresentacao, filtrar])
 
   if (error) return <div className="flex justify-center p-6 sm:pt-12"><JiraIndisponivel detalhe={error} /></div>
@@ -163,6 +168,17 @@ export default function SemanalDeck() {
           <FitSlide>{s.render(navPagina)}</FitSlide>
         </section>
       ))}
+
+      {lista && data.detalhes && (
+        <EpicModal
+          title={`${LISTAS_DO_PAINEL[lista].titulo} · ${data.detalhes.listas[lista].length}`}
+          regra={LISTAS_DO_PAINEL[lista].regra}
+          unidade={LISTAS_DO_PAINEL[lista].iniciativas ? ['iniciativa', 'iniciativas'] : ['experimento', 'experimentos']}
+          epics={data.detalhes.listas[lista].map(k => data.detalhes!.itens[k]).filter(Boolean)}
+          camada={presentIndex !== null ? 120 : undefined}
+          onClose={() => setLista(null)}
+        />
+      )}
 
       <DetalheBeneficio aberto={verBeneficio} onFechar={() => setVerBeneficio(false)} total={data.resumo.beneficioTotal} detalhe={data.resumo.beneficioDetalhe} />
 

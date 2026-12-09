@@ -364,22 +364,28 @@ export function fetchDashboardRaw(): Promise<DashboardRaw> {
 }
 
 /**
- * Anota em cada épico a coluna do board de Experimentação onde o status dele está (status.coluna), pela configuração
- * live do board. As regras de fase (lib/metricas/regras.ts) usam a coluna como fonte da verdade: um status que o time
- * coloca na coluna Em andamento conta como Em andamento, mesmo com outro nome ou id.
+ * Anota em cada issue a coluna do board onde o status dela está (status.coluna), pela configuração live do board:
+ * épicos no board de Experimentação, iniciativas no de Ideação. As regras de fase (lib/metricas/regras.ts e
+ * lib/hipoteses.ts) usam a coluna como fonte da verdade: um status que o time coloca numa coluna conta nela, mesmo com
+ * outro nome ou id.
  */
 export function anotarColunasDoBoard(raw: DashboardRaw): DashboardRaw {
+  anotar(raw.epics, raw.board2735Config)        // experimentos: board de Experimentação
+  anotar(raw.iniciativas, raw.board2734Config)  // iniciativas: board de Ideação (Aguardando piloto, Em piloto, Em escala)
+  return raw
+}
+
+function anotar(issues: JiraIssue[], config: JiraBoardConfiguration | undefined) {
   const coluna = new Map<string, string>()
-  for (const col of raw.board2735Config?.columnConfig?.columns ?? []) {
+  for (const col of config?.columnConfig?.columns ?? []) {
     for (const st of col?.statuses ?? []) if (st?.id && col?.name) coluna.set(st.id, String(col.name).trim())
   }
-  if (!coluna.size) return raw
-  for (const e of raw.epics) {
-    const st = e.fields?.status
+  if (!coluna.size) return
+  for (const i of issues) {
+    const st = i.fields?.status
     const c = st?.id ? coluna.get(st.id) : undefined
     if (st && c) st.coluna = c
   }
-  return raw
 }
 
 /** "Atualizar do Jira agora" (admins): o próximo pedido lê o Jira, mesmo que a leitura de hoje já tenha acontecido. */

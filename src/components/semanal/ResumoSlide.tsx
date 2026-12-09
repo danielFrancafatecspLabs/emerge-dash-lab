@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowRight, CalendarDays, ChevronDown, Crosshair, FlaskConical, FlaskRound, Rocket, Target, type LucideIcon } from 'lucide-react'
-import type { SemanalResumo, SemanalSecaoId } from '@/lib/semanal'
+import type { ListaDoPainel, SemanalResumo, SemanalSecaoId } from '@/lib/semanal'
 import { formatMilhoes, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, reaisMi, segmentosDaBarra, setaDoPainel } from '@/lib/semanal-deck'
 import { SLIDE_H, SLIDE_W } from './SlideArt'
 import { AVISO_PORTFOLIO_ATUAL, filtroAtivo, LABS_SEMANAL, legendaDoTotal, PERIODOS_SEMANAL, rotuloLab, rotuloPeriodo, type FiltrosSemanal, type LabSemanal, type PeriodoSemanal } from '@/lib/semanal-filtros'
@@ -17,8 +17,14 @@ const FONTE = '"Segoe UI", Calibri, Arial, sans-serif'
 
 const ICONE_RODAPE = [Target, FlaskConical, Crosshair, Rocket]
 
-function Caixa({ x, y, w, h, style, children }: { x: number; y: number; w: number; h: number; style?: CSSProperties; children?: ReactNode }) {
-  return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, ...style }}>{children}</div>
+function Caixa({ x, y, w, h, style, children, onClick, title }: {
+  x: number; y: number; w: number; h: number; style?: CSSProperties; children?: ReactNode; onClick?: () => void; title?: string
+}) {
+  const clicavel = onClick ? {
+    role: 'button', tabIndex: 0, title, className: 'semanal-clicavel', onClick,
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() } },
+  } : {}
+  return <div {...clicavel} style={{ position: 'absolute', left: x, top: y, width: w, height: h, ...style }}>{children}</div>
 }
 
 /** Filtro no cabeçalho: na tela é um seletor com cara de etiqueta; sem `onChange` (PPTX, impressão), só o texto. */
@@ -109,7 +115,10 @@ function LinhaPiloto({ n, rotulo, nome, valor, destaque, onClick, y, h }: {
   n: number; rotulo: string; nome?: string; valor: number; destaque?: boolean; onClick?: () => void; y: number; h: number
 }) {
   return (
-    <div onClick={onClick} style={{ position: 'absolute', left: 17, right: 17, top: y, height: h, borderRadius: 8, cursor: onClick ? 'pointer' : 'default',
+    <div onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} title={onClick ? 'Ver quais são' : undefined}
+      onKeyDown={onClick ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() } } : undefined}
+      className={onClick ? 'semanal-clicavel' : undefined}
+      style={{ position: 'absolute', left: 17, right: 17, top: y, height: h, borderRadius: 8, cursor: onClick ? 'pointer' : 'default',
       background: destaque ? C.amarelo : C.linhaRosa, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px' }}>
       <b style={{ fontSize: 20, color: destaque ? C.tinta : C.vermelho, minWidth: 24 }}>{n}</b>
       <div style={{ minWidth: 0, flex: 1 }}>
@@ -124,8 +133,10 @@ function LinhaPiloto({ n, rotulo, nome, valor, destaque, onClick, y, h }: {
   )
 }
 
-export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina, filtros, onFiltros }: {
+export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina, filtros, onFiltros, onLista }: {
   resumo: SemanalResumo
+  /** Abre, por cima do painel, a lista do que o número conta (na tela). Sem ele, os números não são clicáveis. */
+  onLista?: (lista: ListaDoPainel) => void
   filtros?: FiltrosSemanal
   onFiltros?: (f: FiltrosSemanal) => void
   /** Data da leitura do Jira ("16/11/2026"). */
@@ -135,7 +146,10 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
   onDetalhesBeneficio?: () => void
   pagina?: number
 }) {
-  const det = (id: SemanalSecaoId) => (onDetalhes ? () => onDetalhes(id) : undefined)
+  // Com a lista (na tela), os DETALHES e os números abrem a lista por cima do painel; sem ela, o DETALHES leva ao slide.
+  const MEIO: Record<SemanalSecaoId, ListaDoPainel> = { backlog: 'meio-exploracao', andamento: 'meio-experimentacao', aguardando: 'meio-piloto', piloto: 'meio-execucao', escala: 'meio-escala' }
+  const lista = (id: ListaDoPainel) => (onLista ? () => onLista(id) : undefined)
+  const det = (id: SemanalSecaoId) => (onLista ? () => onLista(MEIO[id]) : onDetalhes ? () => onDetalhes(id) : undefined)
   const P = PAINEL
   const segs = segmentosDaBarra(r.fatias.map(f => f.quantidade))
   const { destaque, demais } = r.piloto.execucao
@@ -154,11 +168,11 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
     { numero: r.experimentacao.experimentos, rotulo: 'experimentos', detalhes: 'andamento', conteudo: <Beneficio texto={reaisMi(r.experimentacao.beneficio)} /> },
     { numero: r.piloto.total, rotulo: 'experimentos', detalhes: 'aguardando', conteudo: (
       <>
-        <LinhaPiloto y={73} h={42} n={r.piloto.aguardando.quantidade} rotulo="AGUARDANDO" valor={r.piloto.aguardando.beneficio} onClick={det('aguardando')} />
+        <LinhaPiloto y={73} h={42} n={r.piloto.aguardando.quantidade} rotulo="AGUARDANDO" valor={r.piloto.aguardando.beneficio} onClick={onLista ? lista('meio-aguardando') : det('aguardando')} />
         {destaque && demais ? (
           <>
             <LinhaPiloto y={121} h={42} n={demais.quantidade} rotulo="EM EXECUÇÃO" valor={demais.beneficio} onClick={det('piloto')} />
-            <LinhaPiloto y={169} h={54} n={1} rotulo="OUTLIER" nome={destaque.nome} valor={destaque.beneficio} destaque onClick={det('piloto')} />
+            <LinhaPiloto y={169} h={54} n={1} rotulo="OUTLIER" nome={destaque.nome} valor={destaque.beneficio} destaque onClick={onLista ? lista('meio-outlier') : det('piloto')} />
           </>
         ) : (
           <LinhaPiloto y={121} h={42} n={r.piloto.execucao.quantidade} rotulo="EM EXECUÇÃO" valor={r.piloto.execucao.beneficio} onClick={det('piloto')} />
@@ -177,14 +191,14 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
       <Caixa x={82} y={125} w={56} h={56} style={{ background: C.rosa, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <FlaskConical size={28} color={C.vermelhoForte} />
       </Caixa>
-      <Caixa x={152} y={112} w={200} h={60} style={{ fontSize: 54, fontWeight: 800, lineHeight: '60px', letterSpacing: -1 }}>{r.totalExperimentos}</Caixa>
+      <Caixa x={146} y={112} w={130} h={60} onClick={lista('total')} title="Ver quais são" style={{ fontSize: 54, fontWeight: 800, lineHeight: '60px', letterSpacing: -1, paddingLeft: 6 }}>{r.totalExperimentos}</Caixa>
       <Caixa x={152} y={171} w={200} h={20} style={{ fontSize: 13.5, color: C.apagado, whiteSpace: 'nowrap' }}>{legendaDoTotal(filtros)}</Caixa>
       <Caixa x={358} y={110} w={1} h={86} style={{ background: C.linha }} />
       {segs.map(s => (
         <Caixa key={s.i} x={s.x} y={P.barra.y} w={s.w} h={P.barra.h} style={{ background: c(PAINEL_FATIA[r.fatias[s.i].id]) }} />
       ))}
       {r.fatias.map((f, i) => (
-        <Caixa key={f.id} x={P.barra.x + i * P.barra.passoLegenda} y={142} w={96} h={60}>
+        <Caixa key={f.id} x={P.barra.x + i * P.barra.passoLegenda} y={142} w={96} h={60} onClick={lista(f.id)} title="Ver quais são">
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: c(PAINEL_FATIA[f.id]) }} />
             <b style={{ fontSize: 21 }}>{f.quantidade}</b>
@@ -202,19 +216,29 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
         </Caixa>
       )}
 
-      {/* Benefício potencial total */}
+      {/* Benefício: potencial (ainda não validado) à esquerda e validado pelo Financeiro à direita */}
       <Caixa x={P.beneficio.x} y={P.topoCartoes} w={P.beneficio.w} h={P.alturaTopo}
-        style={{ background: C.escuro, borderRadius: 14, color: '#fff', textAlign: 'center', cursor: onDetalhesBeneficio ? 'pointer' : 'default' }}>
-        <div onClick={onDetalhesBeneficio} title="Ver os experimentos que compõem o benefício" style={{ position: 'absolute', inset: 0 }}>
-          <div style={{ marginTop: 26, fontSize: 10.5, fontWeight: 800, letterSpacing: 2.6 }}>BENEFÍCIO POTENCIAL TOTAL</div>
-          <div style={{ marginTop: 10, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8 }}>
-            <span style={{ fontSize: 17 }}>R$</span>
-            <span style={{ fontSize: 28, fontWeight: 800 }}>{formatMilhoes(r.beneficioTotal, '', true).trim()}</span>
-            <span style={{ fontSize: 20, fontWeight: 800 }}>milhões</span>
-          </div>
-          <div style={{ margin: '6px auto 0', width: 250, fontSize: 10.5, lineHeight: 1.35, color: '#E6E1E0' }}>
-            Concedido pelas áreas de negócio para os experimentos (sem cancelados e refutados)
-          </div>
+        style={{ background: C.escuro, borderRadius: 14, color: '#fff', cursor: onDetalhesBeneficio ? 'pointer' : 'default' }}>
+        <div onClick={onLista ? undefined : onDetalhesBeneficio} title={onLista ? undefined : 'Ver os experimentos que compõem o benefício'} style={{ position: 'absolute', inset: 0 }}>
+          <div style={{ marginTop: 16, textAlign: 'center', fontSize: 10.5, fontWeight: 800, letterSpacing: 2.6 }}>BENEFÍCIO</div>
+          <div style={{ position: 'absolute', left: P.beneficio.w / 2, top: 42, width: 1, height: 70, background: 'rgba(255,255,255,0.18)' }} />
+          {([
+            ['POTENCIAL', r.beneficioTotal, 'ainda não validado', '#fff'],
+            ['VALIDADO', r.beneficioValidado, 'pelo Financeiro', '#FF8C82'],
+          ] as const).map(([rot, valor, sub, cor], k) => (
+            <div key={rot} onClick={lista(k ? 'validado' : 'potencial')} role={onLista ? 'button' : undefined} tabIndex={onLista ? 0 : undefined}
+              title={onLista ? 'Ver quais são' : undefined} className={onLista ? 'semanal-clicavel-escuro' : undefined}
+              onKeyDown={onLista ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLista(k ? 'validado' : 'potencial') } } : undefined}
+              style={{ position: 'absolute', left: k * (P.beneficio.w / 2) + 6, top: 36, width: P.beneficio.w / 2 - 12, padding: '4px 0', borderRadius: 10, textAlign: 'center' }}>
+              <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: '#CFC8C7' }}>{rot}</div>
+              <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, color: cor }}>
+                <span style={{ fontSize: 13 }}>R$</span>
+                <span style={{ fontSize: 27, fontWeight: 800, lineHeight: 1 }}>{formatMilhoes(valor, '', true).trim()}</span>
+                <span style={{ fontSize: 15, fontWeight: 800 }}>mi</span>
+              </div>
+              <div style={{ marginTop: 6, fontSize: 10.5, color: '#E6E1E0' }}>{sub}</div>
+            </div>
+          ))}
         </div>
       </Caixa>
 
@@ -247,7 +271,9 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
           <Caixa key={i} x={P.colunas[i]} y={P.cartaoTopo} w={P.larguraColuna} h={P.cartaoAltura}
             style={{ background: '#fff', borderRadius: '0 0 14px 14px', boxShadow: '0 1px 3px rgba(60,20,20,0.06)' }}>
             <div style={{ position: 'absolute', left: 22, top: 14, display: 'flex', alignItems: 'center', gap: 16 }}>
-              <span style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1 }}>{k.numero}</span>
+              <span onClick={det(k.detalhes)} role={onLista ? 'button' : undefined} tabIndex={onLista ? 0 : undefined} title={onLista ? 'Ver quais são' : undefined}
+                onKeyDown={onLista ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); det(k.detalhes)?.() } } : undefined}
+                className={onLista ? 'semanal-clicavel' : undefined} style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1, padding: '0 4px', margin: '0 -4px' }}>{k.numero}</span>
               <span style={{ fontSize: 13.5, color: C.apagado }}>{k.rotulo}</span>
             </div>
             {k.conteudo}

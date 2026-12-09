@@ -139,3 +139,9 @@ body.modo-apresentacao .app-header {
 /* Painel do grupo no menu lateral recolhido */
 @keyframes menu-painel { from { opacity: 0; transform: translateX(-6px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { [class*="animate-[menu-painel"] { animation: none !important } }
+
+/* Números clicáveis do Painel da Semanal: abrem a lista do que contam */
+.semanal-clicavel { cursor: pointer; border-radius: 8px; transition: background-color .15s, box-shadow .15s }
+.semanal-clicavel:hover, .semanal-clicavel:focus-visible { background-color: rgba(192, 40, 45, 0.07); box-shadow: 0 0 0 4px rgba(192, 40, 45, 0.07); outline: none }
+.semanal-clicavel-escuro { cursor: pointer; transition: background-color .15s }
+.semanal-clicavel-escuro:hover, .semanal-clicavel-escuro:focus-visible { background-color: rgba(255, 255, 255, 0.08); outline: none }

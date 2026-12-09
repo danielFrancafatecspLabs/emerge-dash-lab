@@ -15,13 +15,29 @@ import { ajusteDeHipotese } from './metricas/ajustes-hipoteses'
 export type EtapaValidada = 'aguardando' | 'piloto' | 'escala'
 export const ETAPAS_VALIDADAS: EtapaValidada[] = ['aguardando', 'piloto', 'escala']
 
-type Status = { id: string; name: string }
+type Status = { id: string; name: string; coluna?: string | null }
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim()
 
-/** Etapa da iniciativa que valida a hipótese: Aguardando piloto, Em piloto ou Em escala (Finalizado incluído). */
+/**
+ * Etapa pela COLUNA do board de Ideação (a fonte da verdade, anotada na leitura do Jira, lib/jira.ts): Aguardando
+ * piloto; Em piloto / Em execução; Em escala ou Finalizado. Outras colunas (Pronto para execução, Concluído…): nenhuma.
+ */
+function etapaDaColuna(coluna: string): EtapaValidada | null {
+  const c = normal(coluna)
+  if (c.includes('AGUARDANDO') && c.includes('PILOTO')) return 'aguardando'
+  if (c.includes('ESCALA') || c === 'FINALIZADO') return 'escala'
+  if ((c.includes('PILOTO') || c.includes('EXECUC')) && !c.includes('PRONTO')) return 'piloto'
+  return null
+}
+
+/**
+ * Etapa da iniciativa que valida a hipótese: Aguardando piloto, Em piloto ou Em escala (Finalizado incluído). Com a
+ * coluna do board, vale a coluna; sem ela (dados de exemplo), o id e o nome conhecidos.
+ */
 export function etapaValidada(status: Status | null | undefined): EtapaValidada | null {
   if (!status) return null
+  if (status.coluna) return etapaDaColuna(status.coluna)
   const nome = normal(status.name ?? '')
   if (status.id === '13045' || status.id === '14468' || nome === 'AGUARDANDO PILOTO') return 'aguardando'
   if (status.id === '12847' || status.id === '14459' || nome === 'EM PILOTO') return 'piloto'

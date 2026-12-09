@@ -217,16 +217,21 @@ function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id:
     texto(slide, f.label, x, 172, 92, 32, { fontSize: P(11.5), color: PC.apagado, lineSpacingMultiple: 0.95 })
   })
 
-  // Benefício potencial total
+  // Benefício: potencial (ainda não validado) à esquerda e validado pelo Financeiro à direita
   cartaoPainel(slide, L.beneficio.x, L.topoCartoes, L.beneficio.w, L.alturaTopo, PC.escuro)
-  texto(slide, 'BENEFÍCIO POTENCIAL TOTAL', L.beneficio.x, 110, L.beneficio.w, 18, { fontSize: P(10.5), bold: true, color: 'FFFFFF', align: 'center', charSpacing: P(2.6) })
-  texto(slide, [
-    { text: 'R$  ', options: { fontSize: P(17), color: 'FFFFFF' } },
-    { text: formatMilhoes(r.beneficioTotal, '', true).trim(), options: { fontSize: P(28), bold: true, color: 'FFFFFF' } },
-    { text: '  milhões', options: { fontSize: P(20), bold: true, color: 'FFFFFF' } },
-  ], L.beneficio.x, 132, L.beneficio.w, 40, { align: 'center', valign: 'middle' })
-  texto(slide, 'Concedido pelas áreas de negócio para os experimentos (sem cancelados e refutados)', L.beneficio.x + 32, 174, L.beneficio.w - 64, 32,
-    { fontSize: P(10.5), color: 'E6E1E0', align: 'center' })
+  texto(slide, 'BENEFÍCIO', L.beneficio.x, 100, L.beneficio.w, 18, { fontSize: P(10.5), bold: true, color: 'FFFFFF', align: 'center', charSpacing: P(2.6) })
+  const meia = L.beneficio.w / 2
+  slide.addShape('line', { x: I(L.beneficio.x + meia), y: I(130), w: 0, h: I(70), line: { color: '5A5556', width: 0.75 } })
+  ;([['POTENCIAL', r.beneficioTotal, 'ainda não validado', 'FFFFFF'], ['VALIDADO', r.beneficioValidado, 'pelo Financeiro', 'FF8C82']] as const).forEach(([rot, valor, sub, cor], k) => {
+    const x = L.beneficio.x + k * meia
+    texto(slide, rot, x, 128, meia, 14, { fontSize: P(10), bold: true, color: 'CFC8C7', align: 'center', charSpacing: P(1.6) })
+    texto(slide, [
+      { text: 'R$ ', options: { fontSize: P(13), color: cor } },
+      { text: formatMilhoes(valor, '', true).trim(), options: { fontSize: P(27), bold: true, color: cor } },
+      { text: ' mi', options: { fontSize: P(15), bold: true, color: cor } },
+    ], x, 146, meia, 34, { align: 'center', valign: 'middle' })
+    texto(slide, sub, x, 182, meia, 16, { fontSize: P(10.5), color: 'E6E1E0', align: 'center' })
+  })
 
   // Setas das etapas
   PAINEL_ETAPAS.forEach((e, i) => {

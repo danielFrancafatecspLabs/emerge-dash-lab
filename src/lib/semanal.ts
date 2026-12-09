@@ -111,13 +111,17 @@ export interface SemanalMetrica {
 export interface SemanalBeneficioDetalhe {
   itens: EpicConsiderado[]
   fora: { cancelados: number; refutados: number }
+  /** Benefícios validados pelo Financeiro no período (contam no Validado, não no potencial). */
+  validados?: import('./estrategia/validados').BeneficioValidado[]
 }
 
 export interface SemanalResumo {
   totalExperimentos: number
   fatias: SemanalFatia[]
-  /** Benefício potencial dos Epics em exploração, em andamento e com hipótese validada (sem cancelados e refutados). */
+  /** Benefício potencial: o que ainda não foi validado (sem cancelados, refutados e o já validado). */
   beneficioTotal: number
+  /** Benefício validado pelo Financeiro até o fim do período (lib/estrategia/validados.ts), o mesmo da Estratégia. */
+  beneficioValidado: number
   beneficioDetalhe: SemanalBeneficioDetalhe
   exploracao: { oportunidades: number; ideiasNaoAvaliadas: number; beneficio: number }
   experimentacao: { experimentos: number; beneficio: number }
@@ -129,7 +133,7 @@ export interface SemanalResumo {
       beneficio: number
       // Quando um único piloto concentra a maior parte do benefício, o deck o
       // destaca à parte para não distorcer a leitura dos demais.
-      destaque: { nome: string; beneficio: number } | null
+      destaque: { key?: string; nome: string; beneficio: number } | null
       demais: { quantidade: number; beneficio: number } | null
     }
   }
@@ -155,6 +159,36 @@ export interface SemanalCancelamento {
   destaque: { pct: number; motivos: string[] } | null
 }
 
+/** Os números clicáveis do Painel de experimentos: cada um abre a lista do que ele conta. */
+export type ListaDoPainel =
+  | 'total' | 'exploracao' | 'andamento' | 'validadas' | 'refutadas' | 'cancelados' | 'potencial' | 'validado'
+  | 'meio-exploracao' | 'meio-experimentacao' | 'meio-piloto' | 'meio-aguardando' | 'meio-execucao' | 'meio-outlier' | 'meio-escala'
+
+/** Título e regra de cada lista (aparecem no topo da lista, para conferir com o Jira). */
+export const LISTAS_DO_PAINEL: Record<ListaDoPainel, { titulo: string; regra: string; iniciativas?: boolean }> = {
+  total: { titulo: 'Experimentos', regra: 'Todos os experimentos (épicos) do board de Experimentação, com os filtros do painel.' },
+  exploracao: { titulo: 'Em exploração', regra: 'Experimentos que não estão em andamento, concluídos nem cancelados: a coluna Backlog e as outras fases em aberto, como Pronto para execução.' },
+  andamento: { titulo: 'Em andamento', regra: 'Experimentos nas colunas Em refinamento, Em andamento e Em validação do board de Experimentação.' },
+  validadas: { titulo: 'Hipóteses validadas', regra: 'Experimentos concluídos cuja iniciativa está em Aguardando piloto, Em piloto ou Em escala (ou validados por ajuste). Conta experimentos, não iniciativas: uma iniciativa em piloto com o experimento ainda em aberto não entra aqui.' },
+  refutadas: { titulo: 'Hipóteses refutadas', regra: 'Experimentos concluídos cuja iniciativa não seguiu para Aguardando piloto, Em piloto ou Em escala.' },
+  cancelados: { titulo: 'Cancelados', regra: 'Experimentos cancelados no board de Experimentação.' },
+  potencial: { titulo: 'Benefício potencial', regra: 'O que ainda não foi validado: experimentos em aberto, hipóteses validadas e os que continuam em outro ciclo, sem cancelados, refutados e o já validado. O mesmo experimento repetido em ciclos conta uma vez só.' },
+  validado: { titulo: 'Benefício validado', regra: 'Validado pelo Financeiro (a mesma lista da Estratégia), a partir do ano da validação. Sponsor = diretor; BO = ponto focal.', iniciativas: true },
+  'meio-exploracao': { titulo: 'Exploração: oportunidades', regra: 'Portfólio atual: experimentos na coluna Backlog do board de Experimentação.' },
+  'meio-experimentacao': { titulo: 'Experimentação', regra: 'Portfólio atual: experimentos nas colunas Em refinamento, Em andamento e Em validação.' },
+  'meio-piloto': { titulo: 'Piloto', regra: 'Portfólio atual: iniciativas nas colunas Aguardando piloto e Em piloto (Em execução) do board de Ideação.', iniciativas: true },
+  'meio-aguardando': { titulo: 'Piloto: aguardando', regra: 'Portfólio atual: iniciativas na coluna Aguardando piloto do board de Ideação.', iniciativas: true },
+  'meio-execucao': { titulo: 'Piloto: em execução', regra: 'Portfólio atual: iniciativas na coluna Em piloto (Em execução) do board de Ideação, sem o outlier, que aparece à parte.', iniciativas: true },
+  'meio-outlier': { titulo: 'Piloto: outlier', regra: 'O piloto em execução que concentra mais da metade do benefício dos pilotos: faz parte do Em execução e aparece à parte para não distorcer a leitura.', iniciativas: true },
+  'meio-escala': { titulo: 'Em escala', regra: 'Portfólio atual: iniciativas nas colunas Em escala e Finalizado do board de Ideação.', iniciativas: true },
+}
+
+/** O que cada número clicável do painel conta: os itens (épicos e iniciativas, já com os campos da tela) e as listas. */
+export interface DetalhesDoPainel {
+  itens: Record<string, EpicDetail>
+  listas: Record<ListaDoPainel, string[]>
+}
+
 export interface SemanalData {
   geradoEm: string
   resumo: SemanalResumo
@@ -163,6 +197,8 @@ export interface SemanalData {
   cancelamento: SemanalCancelamento
   secoes: SemanalSecao[]
   isSample: boolean
+  /** Quem compõe cada número do Painel de experimentos (para a lista que abre ao clicar). */
+  detalhes?: DetalhesDoPainel
   /** Filtros de período e laboratório aplicados (lib/semanal-filtros.ts); sem o campo, sem filtro. */
   filtros?: import('./semanal-filtros').FiltrosSemanal
 }
@@ -384,7 +420,11 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const hipoteses = contarHipoteses(data.allEpics, e => (e.parentKey ? statusDaIniciativa.get(e.parentKey) : null))
   const validadas = hipoteses.validadas.length
   const refutadas = hipoteses.refutadas.length
-  const exploracao = Math.max(0, total - andamento.length - validadas - refutadas - cancelados)
+  // Em exploração: o que não está em andamento, concluído nem cancelado (a mesma lista que abre ao clicar no número).
+  const naoExploracao = new Set([
+    ...(stage('andamento')?.experimentos ?? []), ...(stage('cancelados')?.experimentos ?? []),
+  ].map(r => r.key).concat(hipoteses.validadas.map(e => e.key), hipoteses.refutadas.map(e => e.key)))
+  const exploracao = data.allEpics.filter(e => !naoExploracao.has(e.key)).length
 
   // Quadro de Governança: as mesmas fases da Weekly, com Em andamento separado de Em validação.
   const epicsDe = (id: string) => (stage(id)?.experimentos ?? []).map(r => epicByKey.get(r.key)).filter((e): e is EpicDetail => !!e)
@@ -396,15 +436,52 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
-    beneficioDetalhe: { itens: weekly.epicsConsiderados, fora: weekly.foraDaConta },
+    beneficioValidado: weekly.beneficioValidado ?? 0,
+    beneficioDetalhe: { itens: weekly.epicsConsiderados, fora: weekly.foraDaConta, validados: weekly.validados },
     semBeneficio: weekly.semBeneficio.count,
     semSponsor: weekly.semSponsor.count,
     epicsAtivos: weekly.semBeneficio.base,
   })
 
+  // Quem compõe cada número do painel (a lista que abre ao clicar)
+  const itens: Record<string, EpicDetail> = {}
+  const chavesDeEpics = (es: EpicDetail[]) => es.map(e => { itens[e.key] = itemDoPainel(e); return e.key })
+  const chavesDeInis = (is: Iniciativa[]) => is.map(i => { itens[i.key] = itemDeIniciativa(i); return i.key })
+  const keysDe = (rows: SemanalRow[]) => rows.map(r => r.key)
+  const chavesAndamento = chavesDeEpics(andamentoEpics)
+  const chavesCancelados = chavesDeEpics(epicsDe('cancelados'))
+  const chavesValidadas = chavesDeEpics(hipoteses.validadas)
+  const chavesRefutadas = chavesDeEpics(hipoteses.refutadas)
+  const fora = new Set([...chavesAndamento, ...chavesCancelados, ...chavesValidadas, ...chavesRefutadas])
+  const potencialEpics = weekly.epicsConsiderados.filter(c => !c.validado).map(c => epicByKey.get(c.key)).filter((e): e is EpicDetail => !!e)
+  const destaqueKey = resumo.piloto.execucao.destaque?.key
+  const validadosItens = (weekly.validados ?? []).map(itemDeValidado)
+  for (const v of validadosItens) itens[`validado:${v.key}`] = v
+  const detalhes: DetalhesDoPainel = {
+    itens,
+    listas: {
+      total: chavesDeEpics(data.allEpics),
+      exploracao: data.allEpics.filter(e => !fora.has(e.key)).map(e => e.key),
+      andamento: chavesAndamento,
+      validadas: chavesValidadas,
+      refutadas: chavesRefutadas,
+      cancelados: chavesCancelados,
+      potencial: chavesDeEpics(potencialEpics),
+      validado: validadosItens.map(v => `validado:${v.key}`),
+      'meio-exploracao': chavesDeEpics(epicsDe('backlog')),
+      'meio-experimentacao': chavesAndamento,
+      'meio-piloto': chavesDeInis([...inisDe('aguardando'), ...inisDe('piloto')]),
+      'meio-aguardando': keysDe(aguardando),
+      'meio-execucao': keysDe(piloto).filter(k => k !== destaqueKey),
+      'meio-outlier': destaqueKey ? [destaqueKey] : [],
+      'meio-escala': chavesDeInis(inisDe('escala')),
+    },
+  }
+
   return {
     geradoEm: weekly.geradoEm,
     isSample: weekly.isSample,
+    detalhes,
     resumo,
     governanca: montarGovernanca(resumo.totalExperimentos, {
       exploracao: epicsDe('backlog').map(e => entradaDeEpic(e, false)),
@@ -435,6 +512,7 @@ interface ResumoInput {
   exploracao: number
   ideiasNaoAvaliadas: number
   beneficioTotal: number
+  beneficioValidado: number
   beneficioDetalhe: SemanalBeneficioDetalhe
   semBeneficio: number
   semSponsor: number
@@ -460,6 +538,7 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     totalExperimentos: totalFatias,
     fatias: labels.map(([id, label], k) => ({ id, label, quantidade: qtds[k], pct: pcts[k], pctDecimal: pct1(qtds[k], totalFatias) })),
     beneficioTotal: i.beneficioTotal,
+    beneficioValidado: i.beneficioValidado,
     beneficioDetalhe: i.beneficioDetalhe,
     exploracao: { oportunidades: i.backlog.length, ideiasNaoAvaliadas: i.ideiasNaoAvaliadas, beneficio: soma(i.backlog) },
     experimentacao: { experimentos: i.andamento.length, beneficio: soma(i.andamento) },
@@ -469,7 +548,7 @@ function montarResumo(i: ResumoInput): SemanalResumo {
       execucao: {
         quantidade: i.piloto.length,
         beneficio: execBeneficio,
-        destaque: temDestaque ? { nome: topo.nome, beneficio: topo.beneficio ?? 0 } : null,
+        destaque: temDestaque ? { key: topo.key, nome: topo.nome, beneficio: topo.beneficio ?? 0 } : null,
         demais: temDestaque ? { quantidade: i.piloto.length - 1, beneficio: execBeneficio - (topo.beneficio ?? 0) } : null,
       },
     },
@@ -599,7 +678,7 @@ export const SAMPLE_SEMANAL_DATA: SemanalData = (() => {
     total: 210, backlog: sec('backlog'), andamento: sec('andamento'), aguardando: sec('aguardando'),
     piloto: sec('piloto'), escala: sec('escala'), cancelados: 88, refutadas: 60, ideiasNaoAvaliadas: 45,
     validadas: sec('aguardando').length + sec('piloto').length + sec('escala').length, exploracao: sec('backlog').length,
-    beneficioTotal: 416_000_000, beneficioDetalhe: { itens: [], fora: { cancelados: 88, refutados: 60 } },
+    beneficioTotal: 153_000_000, beneficioValidado: 263_000_000, beneficioDetalhe: { itens: [], fora: { cancelados: 88, refutados: 60 } },
     semBeneficio: ativos.filter(r => !r.beneficio).length, semSponsor: ativos.filter(r => !r.diretor).length, epicsAtivos: ativos.length,
   })
   // Sem Jira não há tecnologia, prioridade nem bloqueio: o exemplo mostra só a distribuição por área.
@@ -627,3 +706,28 @@ export const SAMPLE_SEMANAL_DATA: SemanalData = (() => {
     resumo,
   }
 })()
+
+/** O épico com os campos que a lista do painel mostra (descrição limpa e curta). */
+function itemDoPainel(e: EpicDetail): EpicDetail {
+  return { ...e, descricao: limparDescricao(e.descricao).slice(0, 700) || null }
+}
+
+/** A iniciativa no formato da lista do painel (benefício somado dos experimentos dela). */
+function itemDeIniciativa(i: Iniciativa): EpicDetail {
+  return {
+    key: i.key, nome: i.nome, status: i.status, parentKey: null, tecnologia: null, sponsor: i.sponsor, bo: i.bo,
+    complexidade: null, timeResponsavel: i.timeResponsavel, beneficioQuantitativo: i.beneficioQuantitativoTotal || i.beneficioQuantitativo || null,
+    beneficioQualitativo: null, dominio: i.dominio ?? i.dominios[0] ?? null, custoEstimado: null, custoRealizado: null, segmento: i.segmentos[0] ?? null,
+    portfolio: null, diretoria: null, metaCategoria: i.metaCategoria, tipo: 'Iniciativa', mercado: null, descricao: limparDescricao(i.descricao).slice(0, 700) || null,
+    motivoBloqueio: null, criadoEm: i.criadoEm,
+  } as unknown as EpicDetail
+}
+
+/** O benefício validado no formato da lista do painel: sponsor = diretor, BO = ponto focal. */
+function itemDeValidado(v: import('./estrategia/validados').BeneficioValidado): EpicDetail {
+  return {
+    key: v.chave ?? v.nome, nome: v.nome, status: { id: '', name: `Validado (${v.anoDaValidacao})` }, parentKey: null, sponsor: v.diretor, bo: v.pontoFocal,
+    dominio: v.area, timeResponsavel: null, beneficioQuantitativo: v.valor, descricao: v.periodo ? `${v.descricao} Valor ${v.periodo}.` : v.descricao,
+    diretoria: null, metaCategoria: null, tipo: 'Validado',
+  } as unknown as EpicDetail
+}
