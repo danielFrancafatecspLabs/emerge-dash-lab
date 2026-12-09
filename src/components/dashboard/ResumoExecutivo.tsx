@@ -8,7 +8,8 @@ import { ArrowUpRight, Ban, BadgeCheck, Cog, ExternalLink, Heart, List, Trending
 import { DashboardData, EpicDetail } from '@/lib/types'
 import { formatBRL } from '@/lib/mappers'
 import EpicModal from './EpicModal'
-import type { ResultadosEstrategia } from '@/lib/estrategia/resultados'
+import { MOTIVOS_FORA_DO_POTENCIAL, type MotivoForaDoPotencial, type ResultadosEstrategia } from '@/lib/estrategia/resultados'
+import ForaDoPotencialModal from './ForaDoPotencialModal'
 import { BENEFICIOS_VALIDADOS, totalValidado } from '@/lib/estrategia/validados'
 import type { EstadoDaClassificacao } from '@/lib/portfolio-classifier'
 
@@ -24,6 +25,7 @@ const METAS = ['Receita', 'NPS', 'EBITDA'] as const
 const rotulo = 'text-[10px] font-bold uppercase tracking-[0.14em]'
 
 export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
+  const [fora, setFora] = useState<MotivoForaDoPotencial | 'todos' | null>(null)
   const [modal, setModal] = useState<{ title: string; epics: EpicDetail[]; repetidos?: EpicDetail[] } | null>(null)
   // Benefício repetido (ciclos/cópias): fora da soma do potencial, mostrado à parte (lib/metricas/beneficio-repetido.ts).
   const repetidos = (data.allEpics ?? []).filter(e => e.beneficioRepetidoDe && !/cancel|descontinu/i.test(e.status?.name ?? ''))
@@ -90,18 +92,29 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
           </ul>
         </div>
 
-        {/* ── Experimentos contemplados no potencial ── */}
-        <div className="flex items-center gap-2">
-          {resultados.cancelados.epics.length > 0 && (
-            <button type="button"
-              onClick={() => setModal({ title: 'Experimentos cancelados com benefício potencial (fora da conta)', epics: resultados.cancelados.epics })}
-              className="flex min-w-0 items-center gap-1 text-left text-[10.5px] text-gray-400 hover:text-gray-600"
-              title="Benefício dos experimentos cancelados no período. Não entra no potencial.">
-              <Ban size={11} className="flex-shrink-0" aria-hidden />
-              <span className="truncate">Fora da conta: <b className="font-semibold text-gray-600">{formatBRL(resultados.cancelados.valor)}</b> ({resultados.cancelados.epics.length} cancelados)</span>
-            </button>
-          )}
-        </div>
+        {/* ── O que ficou fora do potencial, por motivo (clique abre a lista com o porquê de cada um) ── */}
+        {resultados.foraDoPotencial.length > 0 && (() => {
+          const fora = resultados.foraDoPotencial
+          const total = fora.reduce((s, i) => s + i.valor, 0)
+          const porMotivo = (m: MotivoForaDoPotencial) => fora.filter(i => i.motivo === m)
+          return (
+            <div className="rounded-xl border border-dashed border-gray-200 px-3 py-2">
+              <button type="button" onClick={() => setFora('todos')} className="flex w-full items-baseline justify-between gap-2 text-left">
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-600"><Ban size={11} aria-hidden /> Fora do potencial</span>
+                <span className="text-[11px] text-gray-500"><b className="tabular-nums text-gray-800">{formatBRL(total)}</b> em {fora.length} exp. · <span className="text-[#C0282D] underline-offset-2 hover:underline">ver por quê</span></span>
+              </button>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {(['refutado', 'cancelado', 'repetido', 'fora_do_funil'] as const).filter(m => porMotivo(m).length).map(m => (
+                  <button key={m} type="button" onClick={() => setFora(m)}
+                    className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600 transition-colors hover:bg-gray-200"
+                    title={MOTIVOS_FORA_DO_POTENCIAL[m].regra}>
+                    {MOTIVOS_FORA_DO_POTENCIAL[m].titulo}: <b className="tabular-nums">{formatBRL(porMotivo(m).reduce((s, i) => s + i.valor, 0))}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        })()}
 
         {/* ── Metas estratégicas ── */}
         <div className="flex flex-1 flex-col">
@@ -146,6 +159,7 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
         </div>
       </div>
 
+      {fora && <ForaDoPotencialModal itens={resultados.foraDoPotencial} potencial={resultados.beneficio} inicial={fora} onClose={() => setFora(null)} />}
       {modal && <EpicModal title={modal.title} epics={modal.epics} repetidos={modal.repetidos} onClose={() => setModal(null)} />}
     </>
   )

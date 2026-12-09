@@ -155,3 +155,32 @@ describe('cancelado pelo nome do status (o Jira reaproveita ids entre boards)', 
     expect(epicCancelado({ status: { id: '10019', name: 'Concluído' } })).toBe(false)
   })
 })
+
+describe('o que fica fora do benefício potencial', () => {
+  const PRONTO = { id: '10067', name: 'PRONTO PARA EXECUÇÃO' }
+  const BACKLOG = { id: '10004', name: 'BACKLOG' }
+  const epics = [
+    epic('GL-1', 'GL-100', { status: CONCLUIDO, beneficioQuantitativo: 10 }),     // validada (mãe aguardando piloto): conta
+    epic('GL-2', 'GL-200', { status: CONCLUIDO, beneficioQuantitativo: 4 }),      // refutada (mãe em experimentação)
+    epic('GL-3', null, { status: CANCELADO, beneficioQuantitativo: 7 }),          // cancelado
+    epic('GL-4', null, { status: PRONTO, beneficioQuantitativo: 3 }),             // fora das fases do potencial
+    epic('GL-5', null, { status: BACKLOG, beneficioQuantitativo: 2 }),            // exploração: conta
+    epic('GL-6', null, { beneficioQuantitativo: null, beneficioInformado: 5, beneficioRepetidoDe: 'GL-7' }), // repetido
+    epic('GL-7', null, { beneficioQuantitativo: 5 }),                             // em andamento: conta
+  ]
+  const data = { allEpics: epics, iniciativas: [ini('GL-100', AGUARDANDO, []), ini('GL-200', EXPERIMENTACAO, [])] } as unknown as DashboardData
+  const r = resultadosDaEstrategia(data)
+
+  it('lista cada experimento com benefício que ficou fora, com o motivo', () => {
+    expect(r.beneficio).toBe(17)
+    expect(r.foraDoPotencial.map(i => [i.epic.key, i.motivo])).toEqual([
+      ['GL-3', 'cancelado'], ['GL-6', 'repetido'], ['GL-2', 'refutado'], ['GL-4', 'fora_do_funil'],
+    ])
+    expect(r.foraDoPotencial.find(i => i.motivo === 'refutado')?.detalhe).toBe('Iniciativa-mãe GL-200 em Em experimentação')
+  })
+
+  it('potencial + fora da conta = todo o benefício informado no Jira', () => {
+    const cadastrado = epics.reduce((s, e) => s + (e.beneficioQuantitativo ?? e.beneficioInformado ?? 0), 0)
+    expect(r.beneficio + r.foraDoPotencial.reduce((s, i) => s + i.valor, 0)).toBe(cadastrado)
+  })
+})
