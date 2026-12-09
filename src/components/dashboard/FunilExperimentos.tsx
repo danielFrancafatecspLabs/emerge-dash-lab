@@ -184,10 +184,12 @@ export default function FunilExperimentos({ data, resultados }: Props) {
     )
   }
 
-  // Conversão (catálogo de métricas): iniciativas que chegaram ao marco ÷ total de experimentos, como no Semanal.
+  // Conversão (catálogo de métricas): iniciativas que chegaram ao marco ÷ total de experimentos, com uma casa decimal,
+  // exatamente como no slide do Semanal (lib/semanal.ts, montarResumo).
+  const pct1 = (n: number) => (totalExperimentos > 0 ? Math.round((n / totalExperimentos) * 1000) / 10 : 0)
   const conversoes = [
-    { rotulo: 'Para piloto', valor: pct(emPiloto + emEscala), base: `${emPiloto + emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para piloto: iniciativas em piloto ou em escala ÷ total de experimentos', cor: RED_700 },
-    { rotulo: 'Para escala', valor: pct(emEscala), base: `${emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para escala: iniciativas em escala ÷ total de experimentos', cor: RED_800 },
+    { rotulo: 'Para piloto', valor: pct1(emPiloto + emEscala), base: `${emPiloto + emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para piloto: iniciativas em piloto ou em escala ÷ total de experimentos', cor: RED_700 },
+    { rotulo: 'Para escala', valor: pct1(emEscala), base: `${emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para escala: iniciativas em escala ÷ total de experimentos', cor: RED_800 },
     { rotulo: 'Validação', valor: pctDe(validadas, decididas), base: `${validadas} de ${decididas} concluídos`, dica: 'Taxa de validação: hipóteses validadas ÷ experimentos concluídos', cor: RED_400 },
   ]
 
@@ -227,7 +229,7 @@ export default function FunilExperimentos({ data, resultados }: Props) {
             <p className="flex items-center gap-1.5 text-[10.5px] font-medium text-gray-500">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: c.cor }} />{c.rotulo}
             </p>
-            <p className="text-[18px] font-bold tabular-nums leading-tight text-gray-900">{c.valor}%</p>
+            <p className="text-[18px] font-bold tabular-nums leading-tight text-gray-900">{c.valor.toLocaleString('pt-BR')}%</p>
             <p className="truncate text-[9.5px] text-gray-400">{c.base}</p>
           </div>
         ))}

@@ -28,9 +28,11 @@ interface EstrategiaClientProps {
   jiraUrl: string | null
   /** Situação da classificação das metas pela IA (por que há experimentos sem meta). */
   classificacao: EstadoDaClassificacao
+  /** Status da coluna Backlog do board de Experimentação (os mesmos do Semanal), para o benefício potencial. */
+  idsExploracao?: string[]
 }
 
-export default function EstrategiaClient({ data, jiraUrl, classificacao }: EstrategiaClientProps) {
+export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExploracao }: EstrategiaClientProps) {
   const [periodoFiltro, setPeriodoFiltro] = useState<PeriodoFiltro>({ tipo: 'ultimos12' })
   const [modoSlide, setModoSlide] = useState(() =>
     typeof document !== 'undefined' && document.body.classList.contains('modo-apresentacao')
@@ -51,12 +53,12 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
   }, [modoSlide])
 
   const dadosFiltrados = useMemo(
-    () => filtrarDashboardData(data, periodoFiltro),
-    [data, periodoFiltro]
+    () => filtrarDashboardData(data, periodoFiltro, idsExploracao),
+    [data, periodoFiltro, idsExploracao]
   )
 
   // Benefício, cancelados e hipóteses do período (regras em lib/estrategia/resultados.ts).
-  const resultados = useMemo(() => resultadosDaEstrategia(dadosFiltrados), [dadosFiltrados])
+  const resultados = useMemo(() => resultadosDaEstrategia(dadosFiltrados, idsExploracao), [dadosFiltrados, idsExploracao])
 
   // Diretorias: a contagem é por experimento; sem domínio no experimento, vale o da iniciativa-mãe.
   const dominioDaIniciativa = useMemo(() => {
@@ -330,7 +332,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
                 loading={insightsLoading}
                 ocultarInsight
               >
-                <Top5Experimentos data={dadosFiltrados} />
+                <Top5Experimentos data={dadosFiltrados} potencialDoPeriodo={resultados.beneficio} />
               </GraficoComInsight>
 
               <GraficoComInsight
@@ -341,7 +343,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao }: Estra
                 loading={insightsLoading}
                 ocultarInsight
               >
-                <MapaDiretorias epics={dadosFiltrados.allEpics.filter(e => !ehCancelado(e))} dominioReserva={dominioDaIniciativa} />
+                <MapaDiretorias epics={dadosFiltrados.allEpics.filter(e => !ehCancelado(e))} dominioReserva={dominioDaIniciativa} noPotencial={new Set(resultados.comBeneficio.map(e => e.key))} />
               </GraficoComInsight>
             </div>
           </section>

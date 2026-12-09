@@ -61,8 +61,8 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
             title="Perspectiva de ganho da área de negócio, caso o problema se confirme na experimentação. Soma do portfólio, sem os cancelados.">
             <p className={`${rotulo} flex items-center gap-1 text-gray-500`}><TrendingUp size={12} aria-hidden />Potencial</p>
             <p className="mt-1 text-[26px] font-black leading-none tracking-tight text-gray-900">{formatBRL(potencial)}</p>
-            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas, sem cancelados{repetidos.length ? ' e sem repetidos' : ''}</p>
-            {botao(() => setModal({ title: 'Experimentos contemplados no benefício potencial (sem cancelados)', epics: resultados.comBeneficio, repetidos }))}
+            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas · exploração, andamento e hipóteses validadas{repetidos.length ? ' · sem repetidos' : ''}</p>
+            {botao(() => setModal({ title: 'Experimentos contemplados no benefício potencial (regra do Semanal)', epics: resultados.comBeneficio, repetidos }))}
           </div>
         </div>
 

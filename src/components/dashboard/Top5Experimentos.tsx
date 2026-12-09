@@ -7,12 +7,16 @@ import { useState } from 'react'
 import { ChevronRight, Trophy } from 'lucide-react'
 import type { DashboardData, EpicDetail } from '@/lib/types'
 import { formatBRL } from '@/lib/mappers'
-import { beneficioDe, beneficioPotencial } from '@/lib/estrategia/resultados'
+import { beneficioDe, resultadosDaEstrategia } from '@/lib/estrategia/resultados'
 import EpicModal, { corDoStatus } from './EpicModal'
 
-interface Props { data: DashboardData }
+interface Props {
+  data: DashboardData
+  /** Benefício potencial do período (regra do Semanal), para a participação dos cinco. */
+  potencialDoPeriodo?: number
+}
 
-export default function Top5Experimentos({ data }: Props) {
+export default function Top5Experimentos({ data, potencialDoPeriodo: potencialInformado }: Props) {
   const [selected, setSelected] = useState<EpicDetail | null>(null)
   const top5 = data.top5Epics ?? []
 
@@ -26,7 +30,7 @@ export default function Top5Experimentos({ data }: Props) {
   }
 
   const somaTop5 = top5.reduce((s, e) => s + beneficioDe(e), 0)
-  const potencialDoPeriodo = beneficioPotencial(data.allEpics ?? [])
+  const potencialDoPeriodo = potencialInformado ?? resultadosDaEstrategia(data).beneficio
   const participacao = potencialDoPeriodo > 0 ? Math.round((somaTop5 / potencialDoPeriodo) * 100) : null
   const maior = Math.max(...top5.map(beneficioDe), 1)
 

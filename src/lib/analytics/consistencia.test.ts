@@ -180,8 +180,8 @@ describe('agente de analytics', () => {
     const r = verificarConsistencia(entrada())
     expect(r.resumo).toEqual([`${r.verificacoes.length} conferências, todas batem: as telas contam a mesma história, item por item.`])
     const alerta = (id: string) => r.alertas.find(a => a.id === id)
-    // GL-10 tem R$ 10 mi dos R$ 33 mi (30%); GL-12, R$ 8 mi (24%).
-    expect(alerta('beneficio-concentrado')).toMatchObject({ quantidade: 2, exemplos: ['GL-10 (30%)', 'GL-12 (24%)'] })
+    // Potencial pela regra do Semanal (sem o refutado GL-18): GL-10 tem R$ 10 mi dos R$ 29 mi (34%); GL-12, R$ 8 mi (28%).
+    expect(alerta('beneficio-concentrado')).toMatchObject({ quantidade: 2, exemplos: ['GL-10 (34%)', 'GL-12 (28%)'] })
     // Sem histórico no exemplo, nenhum concluído tem a data de conclusão.
     expect(alerta('concluido-sem-data')!.quantidade).toBe(5)
   })
