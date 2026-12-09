@@ -67,6 +67,7 @@ const FIELDS_INICIATIVA = [
   'customfield_21499', // Diretoria (was customfield_10904)
   'customfield_32432', // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
   'archiveddate',      // Preenchido quando a issue foi arquivada (fica fora de todas as contas)
+  'issuelinks',        // Iniciativas conectadas (vínculos entre iniciativas, no deck Semanal)
 ].join(',')
 
 const FIELDS_EPIC = [
@@ -145,6 +146,8 @@ async function getBoardConfiguration(boardId: number): Promise<JiraBoardConfigur
 interface CamposDinamicos {
   tecnologia: string | null
   entrada: string | null
+  /** Campo "Saída" do épico: o motivo da saída (cancelamento) do experimento. */
+  saida: string | null
   bloqueio: { id: string; nome: string }[]
   /** De onde vieram os campos de bloqueio (para o diagnóstico). */
   origem: 'jira' | 'padrao'
@@ -153,7 +156,7 @@ let cachedCampos: CamposDinamicos | undefined
 
 export async function resolverCamposDinamicos(): Promise<CamposDinamicos> {
   if (cachedCampos) return cachedCampos
-  const padrao: CamposDinamicos = { tecnologia: null, entrada: null, bloqueio: CAMPOS_BLOQUEIO_PADRAO, origem: 'padrao' }
+  const padrao: CamposDinamicos = { tecnologia: null, entrada: null, saida: null, bloqueio: CAMPOS_BLOQUEIO_PADRAO, origem: 'padrao' }
   const base = process.env.JIRA_BASE_URL
   if (!base) return padrao
   try {
@@ -167,15 +170,25 @@ export async function resolverCamposDinamicos(): Promise<CamposDinamicos> {
     if (!tecnologia) console.warn('[jira] Campo "Tecnologia" não encontrado via /rest/api/3/field — cor por tecnologia ficará vazia.')
     const entrada = fields.find(f => f.name?.trim().toLowerCase() === 'entrada')?.id ?? null
     if (!entrada) console.warn('[jira] Campo "Entrada" não encontrado via /rest/api/3/field — a coluna de entrada ficará vazia.')
+    const saida = campoSaida(fields)
+    if (!saida) console.warn('[jira] Campo "Saída" não encontrado via /rest/api/3/field: os motivos de cancelamento usam o Motivo de Bloqueio.')
     const porNome = fields.filter(f => f.id && f.name && ehCampoDeBloqueio(f.name)).map(f => ({ id: f.id, nome: f.name.trim() }))
     const ids = new Set(porNome.map(f => f.id))
     const bloqueio = [...porNome, ...CAMPOS_BLOQUEIO_PADRAO.filter(c => !ids.has(c.id))]
-    cachedCampos = { tecnologia, entrada, bloqueio, origem: 'jira' }
+    cachedCampos = { tecnologia, entrada, saida, bloqueio, origem: 'jira' }
   } catch (err) {
     console.warn('[jira] Falha ao listar os campos do Jira:', err)
     return padrao
   }
   return cachedCampos
+}
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+/** O campo "Saída" (motivo de saída do experimento): o de nome exato, ou o primeiro que começa com "Saída". */
+export function campoSaida(fields: Array<{ id: string; name: string }>): string | null {
+  const nomes = fields.filter(f => f.id && f.name).map(f => ({ id: f.id, n: semAcento(f.name) }))
+  return (nomes.find(f => f.n === 'saida') ?? nomes.find(f => /^saida\b/.test(f.n)))?.id ?? null
 }
 
 /** Campos pedidos à API para detectar bloqueio: os de bloqueio resolvidos, etiquetas e vínculos. */
@@ -349,6 +362,7 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     ...FIELDS_EPIC.split(','),
     ...(tecnologiaFieldId ? [tecnologiaFieldId] : []),
     ...(entradaFieldId ? [entradaFieldId] : []),
+    ...(campos.saida ? [campos.saida] : []),
     ...camposParaBloqueio(campos),
   ])].join(',')
 
@@ -374,9 +388,18 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   // Normaliza o valor do campo "Tecnologia" (customfield_ID resolvido acima)
   // para uma chave fixa `tecnologia` — assim o resto do código não precisa
   // conhecer o ID dinâmico do campo.
-  const epics: JiraIssue[] = anexarCamposDeBloqueio(tecnologiaFieldId
-    ? epicsRaw.map(e => ({ ...e, fields: { ...e.fields, tecnologia: (e.fields as any)[tecnologiaFieldId] ?? null } }))
-    : epicsRaw, campos)
+  // O campo "Saída" vira `saida` (texto), como a Tecnologia.
+  const epics: JiraIssue[] = anexarCamposDeBloqueio(epicsRaw.map(e => {
+    const f = e.fields as unknown as Record<string, unknown>
+    return {
+      ...e,
+      fields: {
+        ...e.fields,
+        ...(tecnologiaFieldId ? { tecnologia: (f[tecnologiaFieldId] as JiraIssue['fields']['tecnologia']) ?? null } : {}),
+        ...(campos.saida ? { saida: textoDoValor(f[campos.saida]) || null } : {}),
+      },
+    }
+  }), campos)
 
   // Normaliza o campo Entrada das Iniciativas e Epics para uma propriedade fixa antes do mapper.
   const iniciativasNormalizadas = entradaFieldId
@@ -420,32 +443,37 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     return String(body).trim()
   }
 
-  // Status IDs de Epic para os quais buscamos o último comentário (usado como "status
-  // detalhado" no Report): Em refinamento, Em andamento e Em validação — inclui aliases
-  // legados/migrados vistos no board 2735 (ver STATUS_PIPELINE em mappers.ts).
-  const EPIC_STATUS_NEEDS_COMMENT = new Set(['10139', '14538', '3', '10204', '11201'])
+  // Status IDs de Epic para os quais buscamos o último comentário (a situação atual no deck Semanal): Backlog,
+  // Em refinamento, Em andamento e Em validação — inclui aliases legados/migrados vistos no board 2735.
+  const EPIC_STATUS_NEEDS_COMMENT = new Set(['10004', '10139', '14538', '3', '10204', '11201'])
+  // Iniciativas em Aguardando piloto, Em piloto e Em escala: o comentário é a situação atual / observação do deck.
+  const INICIATIVA_STATUS_NEEDS_COMMENT = new Set(['13045', '14468', '12847', '14459', '13562'])
+  const iniciativaPrecisaDeComentario = (s?: { id?: string; name?: string }) =>
+    INICIATIVA_STATUS_NEEDS_COMMENT.has(s?.id ?? '') || /aguard|piloto|escala|finaliz/i.test(s?.name ?? '')
 
-  const epicsComEntrada = epicsNormalizados
-  const iniciativasComEntrada = iniciativasNormalizadas
-
-  const epicsAnteriores = new Map((anterior?.epics ?? []).map(e => [e.key, e]))
-  const epicsWithComments: JiraIssue[] = await Promise.all(
-    epicsComEntrada.map(async e => {
-      const copy = { ...e }
-      if (!EPIC_STATUS_NEEDS_COMMENT.has(copy.fields?.status?.id ?? '')) return copy
-      const antes = semMudanca(copy, epicsAnteriores)
+  /** Último comentário de cada issue que precisa dele; reaproveita o da leitura anterior quando a issue não mudou. */
+  async function comComentarios(issues: JiraIssue[], anteriores: JiraIssue[], precisa: (i: JiraIssue) => boolean): Promise<JiraIssue[]> {
+    const porChave = new Map(anteriores.map(i => [i.key, i]))
+    const saida = issues.map(i => ({ ...i }))
+    await emParalelo(saida.filter(precisa), 8, async copy => {
+      const antes = semMudanca(copy, porChave)
       if (antes && antes.fields && 'lastComment' in antes.fields) {
         copy.fields = { ...copy.fields, lastComment: antes.fields.lastComment }
-        return copy
+        return
       }
       try {
         copy.fields = { ...copy.fields, lastComment: await getIssueLastComment(copy.key) }
       } catch {
-        // Silencioso: o epic segue sem comentário nesta leitura, sem `lastComment`, para ser buscado de novo na próxima.
+        // Silencioso: a issue segue sem comentário nesta leitura, sem `lastComment`, para ser buscada de novo na próxima.
       }
-      return copy
     })
-  )
+    return saida
+  }
+
+  const [epicsWithComments, iniciativasWithComments] = await Promise.all([
+    comComentarios(epicsNormalizados, anterior?.epics ?? [], e => EPIC_STATUS_NEEDS_COMMENT.has(e.fields?.status?.id ?? '')),
+    comComentarios(iniciativasNormalizadas, anterior?.iniciativas ?? [], i => iniciativaPrecisaDeComentario(i.fields?.status)),
+  ])
 
   // Changelogs de TODOS os Epics (cycle time de experimentação, data de conclusão) e de TODAS as Iniciativas (cycle
   // time por etapa). Só busca os de issues novas ou alteradas desde a leitura anterior; os demais são reaproveitados.
@@ -468,14 +496,14 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
   }
 
   const [epicLogs, iniciativaLogs] = await Promise.all([
-    fetchChangelogs(epicsComEntrada, (anterior?.epics ?? []).map(e => e), anterior?.epicChangelogs ?? {}),
-    fetchChangelogs(iniciativasComEntrada, anterior?.iniciativas ?? [], anterior?.iniciativaChangelogs ?? {}),
+    fetchChangelogs(epicsNormalizados, (anterior?.epics ?? []).map(e => e), anterior?.epicChangelogs ?? {}),
+    fetchChangelogs(iniciativasNormalizadas, anterior?.iniciativas ?? [], anterior?.iniciativaChangelogs ?? {}),
   ])
   const epicChangelogs = epicLogs.result
   const iniciativaChangelogs = iniciativaLogs.result
   console.log(`[jira] changelogs buscados: ${epicLogs.buscados}/${epics.length} epics, ${iniciativaLogs.buscados}/${iniciativas.length} iniciativas`)
 
-  return { iniciativas: iniciativasComEntrada, epics: epicsWithComments, board2734Config, board2735Config, epicChangelogs, iniciativaChangelogs, arquivadas }
+  return { iniciativas: iniciativasWithComments, epics: epicsWithComments, board2734Config, board2735Config, epicChangelogs, iniciativaChangelogs, arquivadas }
 }
 
 export interface ChangelogEntry {

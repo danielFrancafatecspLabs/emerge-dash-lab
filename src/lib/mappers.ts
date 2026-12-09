@@ -128,6 +128,11 @@ const LAB_ALIASES: Record<string, string> = {
   'Cx Lab': 'CX Lab',
 }
 
+/** Chaves das issues vinculadas (qualquer tipo de vínculo, nos dois sentidos). */
+function chavesVinculadas(f: JiraIssue['fields']): string[] {
+  return [...new Set((f.issuelinks ?? []).map(l => l.inwardIssue?.key ?? l.outwardIssue?.key).filter((k): k is string => !!k))]
+}
+
 function normalizeLab(raw: string | null | undefined): string | null {
   if (!raw) return null
   const trimmed = raw.trim()
@@ -212,6 +217,8 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     tipoImpedimento: bloqueio.tipo,
     sinaisBloqueio: bloqueio.sinais,
     statusDetalhado: f.lastComment ?? null,
+    saida: f.saida ?? null,
+    conectadas: chavesVinculadas(f),
     prioridade: f.priority?.name ?? null,
     duedate: f.duedate ?? null,
     criadoEm: f.created ?? null,
@@ -277,8 +284,9 @@ export function getPipelineStage(status: JiraStatus): keyof PipelineCount | unde
   if (byName) return byName
   // Fallback: busca parcial por palavras-chave
   if (normalized.includes('ESCALA') && !normalized.includes('AGUARDANDO')) return 'EM ESCALA'
-  if (normalized.includes('PILOTO')) return 'EM PILOTO'
+  // "Aguardando" antes de "piloto": um status como "Aguardando validação do piloto" é aguardando, não em piloto.
   if (normalized.includes('AGUARDANDO')) return 'AGUARDANDO PILOTO'
+  if (normalized.includes('PILOTO')) return 'EM PILOTO'
   if (normalized.includes('EXPERIMENTA') || normalized.includes('ANDAMENTO') || normalized.includes('VALIDAÇÃO') || normalized.includes('VALIDACAO')) return 'EM EXPERIMENTAÇÃO'
   if (normalized.includes('CONCLUÍ') || normalized.includes('CONCLUI') || normalized === 'DONE') return 'FINALIZADO'
   if (normalized.includes('CANCEL') || normalized.includes('DESCONTINU')) return 'CANCELADO'
@@ -406,6 +414,8 @@ export function buildDashboardData(
       bo: ini.fields.customfield_30340 ?? null,
       dominio: ini.fields.customfield_30021?.value ?? ini.fields.customfield_11987?.value ?? ini.fields.customfield_11991?.value ?? null,
       entrada: typeof (ini.fields as any).entrada === 'object' ? ((ini.fields as any).entrada?.value ?? null) : ((ini.fields as any).entrada ?? null),
+      statusDetalhado: ini.fields.lastComment ?? null,
+      conectadas: chavesVinculadas(ini.fields),
     }
   })
 

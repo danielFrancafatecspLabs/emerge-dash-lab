@@ -8,13 +8,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
+import { Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
 import { ROLE_LABEL, logout } from '@/lib/auth/client'
 import { topicLabel } from '@/lib/community/topics'
 import { useCommunity } from '@/components/comunidade/CommunityProvider'
 import { Composer } from '@/components/comunidade/Composer'
 import { NotificationsDialog, NotificationPrefsDialog } from '@/components/comunidade/Notifications'
-import { NotificationsFab } from '@/components/comunidade/NotificationsPanel'
 import { EntradaDoRadar } from '@/components/newsletter/Alertas'
 import { Onboarding } from '@/components/comunidade/Onboarding'
 import { Toaster } from '@/components/comunidade/Toaster'
@@ -61,9 +60,10 @@ function GroupLabel({ children, compact, first }: { children: ReactNode; compact
     : <p className={label}>{children}</p>
 }
 
-/** Todo o menu: a seção Comunidade (áreas e atalhos pessoais), Future Thinking e as visões do perfil. */
-function Navigation({ path, areas, groups, badges, compact, onNavigate }: {
+/** Todo o menu: a seção Comunidade (áreas, atalhos pessoais e notificações), Future Thinking e as visões do perfil. */
+function Navigation({ path, areas, groups, badges, compact, onNavigate, onNotifications, notificacoes }: {
   path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; compact?: boolean; onNavigate?: () => void
+  onNotifications: () => void; notificacoes: number
 }) {
   return (
     <>
@@ -71,6 +71,21 @@ function Navigation({ path, areas, groups, badges, compact, onNavigate }: {
         <GroupLabel compact={compact} first>Comunidade</GroupLabel>
         {[...areas, ...COMMUNITY_EXTRAS].map(item => <NavLink key={item.href} item={item} path={path} badges={badges} compact={compact} onNavigate={onNavigate} />)}
         {COMMUNITY_SHORTCUTS.map(item => <NavLink key={item.href} item={item} path={path} badges={badges} compact={compact} onNavigate={onNavigate} />)}
+        <button
+          type="button"
+          onClick={() => { onNavigate?.(); onNotifications() }}
+          title={compact ? 'Notificações' : undefined}
+          className={cx(
+            'relative flex w-full items-center gap-3 rounded-xl px-3 py-[7px] text-[15px] text-beon-body hover:bg-beon-soft/70 hover:text-beon-ink',
+            compact && 'justify-center xl:justify-start',
+            focusRing,
+          )}
+        >
+          <Bell className="h-5 w-5 shrink-0 text-beon-muted" aria-hidden />
+          <span className={cx(compact && 'hidden xl:inline')}>Notificações</span>
+          {!!notificacoes && <CountBadge n={notificacoes} className={cx('ml-auto', compact && 'absolute right-1 top-0.5 xl:static')} />}
+          <span className="sr-only">{notificacoes ? `${notificacoes} não lidas` : ''}</span>
+        </button>
       </nav>
       {[FUTURE_THINKING, ...groups].map(group => (
         <nav key={group.label} aria-label={group.label}>
@@ -136,7 +151,8 @@ function ProfileMenu({ onPrefs, full, escuro, compacto }: { onPrefs: () => void;
   )
 }
 
-const CHAVE_MENU = 'beon:menu-expandido'
+/** Escolha do menu neste navegador (aberto por padrão; só recolhe quando a pessoa clica na seta). */
+const CHAVE_MENU = 'beon:menu-aberto'
 const CHAVE_SECOES = 'beon:menu-secoes-fechadas'
 
 /** Rótulo do ícone ao passar o mouse (menu recolhido): fica fora da barra, para não ser cortado pela rolagem. */
@@ -187,16 +203,16 @@ function ItemDoMenu({ item, path, badges, expandido, secao, onDica }: {
 /** Menu lateral do desktop: uma barra escura, arredondada e flutuante, com os ícones agrupados em cápsulas.
  * Recolhida mostra só os ícones (com o nome ao passar o mouse); expandida mostra os nomes e as seções.
  * A escolha fica salva neste navegador. */
-function MenuFlutuante({ path, areas, groups, badges, onPrefs, onPublicar, topicos }: {
-  path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges
+function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificacoes, onPrefs, onPublicar, topicos }: {
+  path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; onNotifications: () => void; notificacoes: number
   onPrefs: () => void; onPublicar: () => void; topicos: string[]
 }) {
-  const [expandido, setExpandido] = useState(false)
+  const [expandido, setExpandido] = useState(true)
   const [fechadas, setFechadas] = useState<string[]>([])
   const [dica, setDica] = useState<Dica | null>(null)
   useEffect(() => {
     try {
-      setExpandido(window.localStorage.getItem(CHAVE_MENU) === '1')
+      setExpandido(window.localStorage.getItem(CHAVE_MENU) !== '0')
       setFechadas(JSON.parse(window.localStorage.getItem(CHAVE_SECOES) ?? '[]'))
     } catch { /* sem armazenamento */ }
   }, [])
@@ -236,25 +252,22 @@ function MenuFlutuante({ path, areas, groups, badges, onPrefs, onPublicar, topic
           expandido ? 'w-[256px] px-3' : 'w-[72px] items-center px-0')}
         style={{ background: `radial-gradient(130% 38% at 50% 0%, rgba(211,24,9,0.14), transparent 62%), linear-gradient(180deg, #1C1D22 0%, ${FUNDO_MENU} 55%, #101114 100%)` }}
       >
-        {/* Marca */}
+        {/* Marca: o logo direto sobre a barra (recolhida, em tamanho reduzido) */}
         <Link href="/comunidade" aria-label="beOn Labs — início" {...dicaDe('beOn Labs')}
-          className={cx('flex shrink-0 items-center gap-3 rounded-full', expandido && 'px-1', anel)}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] ring-4 ring-white/[0.06]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/jira/logobeonlabs.png" alt="" className="h-5 w-auto" />
-          </span>
-          {expandido && (
-            <span className="min-w-0 leading-tight">
-              <span className="block text-[15px] font-semibold tracking-tight text-white">beOn Labs</span>
-              <span className="block text-[11px] text-white/40">Comunidade · Portal</span>
-            </span>
+          className={cx('flex shrink-0 items-center rounded-2xl transition-opacity hover:opacity-90', anel, expandido ? 'h-[60px] w-full px-3' : 'h-12 w-[60px] justify-center')}>
+          {expandido ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/jira/logobeonlabs.png" alt="" className="h-[46px] w-auto drop-shadow-[0_4px_14px_rgba(211,24,9,0.35)]" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/jira/logobeonlabs.png" alt="" className="w-[54px] max-w-none drop-shadow-[0_4px_12px_rgba(211,24,9,0.35)]" />
           )}
         </Link>
 
         {/* Abrir e fechar: botão preso na borda da barra */}
         <button type="button" onClick={alternar} aria-label={expandido ? 'Recolher o menu' : 'Expandir o menu'} aria-expanded={expandido}
           {...dicaDe('Expandir o menu')}
-          className="absolute -right-3 top-[26px] z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red">
+          className={cx('absolute -right-3 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-beon-ink shadow-[0_4px_12px_-2px_rgba(10,12,18,0.35)] ring-1 ring-black/10 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beon-red', expandido ? 'top-[34px]' : 'top-[82px]')}>
           {expandido ? <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
         </button>
 
@@ -268,7 +281,7 @@ function MenuFlutuante({ path, areas, groups, badges, onPrefs, onPublicar, topic
               // Expandido, a seção pode ser recolhida; a da página atual fica sempre aberta.
               const temAtivo = sec.items.some(i => isNavActive(path, i))
               const aberta = !expandido || temAtivo || !fechadas.includes(sec.label)
-              const novidades = sec.items.reduce((n, i) => n + (i.badge ? badges[i.badge] ?? 0 : 0), 0)
+              const novidades = sec.items.reduce((n, i) => n + (i.badge ? badges[i.badge] ?? 0 : 0), 0) + (k === 0 ? notificacoes : 0)
               return (
               <nav key={sec.label} aria-label={sec.label} className={cx(expandido && 'w-full')}>
                 {expandido && (
@@ -276,13 +289,24 @@ function MenuFlutuante({ path, areas, groups, badges, onPrefs, onPublicar, topic
                     className={cx('group/sec mb-1.5 flex w-full items-center gap-2 rounded-full px-3 py-0.5 text-left', anel, !temAtivo && 'hover:text-white/60')}>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30 group-hover/sec:text-white/55">{sec.label}</span>
                     {!aberta && novidades > 0 && <span className="h-1.5 w-1.5 rounded-full bg-beon-red" aria-label={`${novidades} novidades`} />}
-                    {!aberta && <span className="ml-auto rounded-full bg-white/[0.06] px-1.5 text-[10px] font-semibold tabular-nums text-white/40">{sec.items.length}</span>}
+                    {!aberta && <span className="ml-auto rounded-full bg-white/[0.06] px-1.5 text-[10px] font-semibold tabular-nums text-white/40">{sec.items.length + (k === 0 ? 1 : 0)}</span>}
                     {!temAtivo && <ChevronDown className={cx('h-3.5 w-3.5 text-white/25 transition-transform duration-200 group-hover/sec:text-white/55', aberta && 'ml-auto', !aberta && '-rotate-90')} aria-hidden />}
                   </button>
                 )}
                 {aberta && (
                 <div className={capsula}>
                   {sec.items.map(item => <ItemDoMenu key={`${sec.label}-${item.href}`} item={item} path={path} badges={badges} expandido={expandido} secao={sec.label} onDica={setDica} />)}
+                  {k === 0 && (
+                    <button type="button" onClick={onNotifications} aria-label={expandido ? undefined : 'Notificações'} {...dicaDe(notificacoes ? `Notificações · ${notificacoes}` : 'Notificações', 'Comunidade')}
+                      className={cx('relative flex shrink-0 items-center text-white/55 transition-all duration-200 hover:bg-white/[0.08] hover:text-white', anel,
+                        expandido ? 'h-10 w-full gap-3 rounded-[14px] px-3 text-[13.5px] font-medium' : 'h-10 w-10 justify-center rounded-full')}>
+                      <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+                      {expandido && <span>Notificações</span>}
+                      {!!notificacoes && (expandido ? <CountBadge n={notificacoes} className="ml-auto" />
+                        : <span className="absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-beon-red ring-2" style={{ ['--tw-ring-color' as string]: FUNDO_MENU }} aria-hidden />)}
+                      <span className="sr-only">{notificacoes ? `${notificacoes} não lidas` : ''}</span>
+                    </button>
+                  )}
                 </div>
                 )}
               </nav>
@@ -389,6 +413,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </div>
         <div className="flex items-center gap-0.5">
+          <IconButton icon={Bell} label="Notificações" badge={counts.notificacoes} onClick={() => setNotifOpen(true)} />
           <Link href="/comunidade/mensagens" aria-label={`Mensagens${counts.mensagens ? ` (${counts.mensagens} não lidas)` : ''}`} className={cx('relative inline-flex h-9 w-9 items-center justify-center rounded-full text-beon-body hover:bg-beon-soft', focusRing)}>
             <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
             {!!counts.mensagens && <CountBadge n={counts.mensagens} className="absolute -right-0.5 -top-0.5" />}
@@ -411,7 +436,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <IconButton icon={X} label="Fechar menu" onClick={() => setDrawer(false)} />
             </div>
             <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-4">
-              <Navigation path={path} areas={areas} groups={groups} badges={badges} onNavigate={() => setDrawer(false)} />
+              <Navigation path={path} areas={areas} groups={groups} badges={badges} onNavigate={() => setDrawer(false)} onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes} />
             </div>
             <div className="border-t border-beon-line pt-3"><ProfileMenu full onPrefs={() => setPrefsOpen(true)} /></div>
           </div>
@@ -420,7 +445,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex">
         {/* Menu lateral — tablet e desktop: barra flutuante */}
-        {!hidden && <MenuFlutuante path={path} areas={areas} groups={groups} badges={badges}
+        {!hidden && <MenuFlutuante path={path} areas={areas} groups={groups} badges={badges} onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes}
           onPrefs={() => setPrefsOpen(true)} onPublicar={() => openComposer()} topicos={topicos} />}
 
         <main id="conteudo" className={cx('min-w-0 flex-1', hidden ? '' : naComunidade ? 'pb-24 md:pb-10' : 'pb-16 md:pb-0')}>
@@ -453,9 +478,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <PenSquare className="h-5 w-5" aria-hidden />
         </button>
       )}
-
-      {/* Notificações: botão redondo flutuante no canto inferior direito, com o painel subindo ao clicar. */}
-      {!hidden && <NotificationsFab onPrefs={() => setPrefsOpen(true)} />}
 
       {dialogs}
     </div>
