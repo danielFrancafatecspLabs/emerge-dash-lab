@@ -27,6 +27,8 @@ npm-debug.log*
 data/community-profiles.json
 data/community-messages.json
 data/stories.json
+# Presença do chat: o servidor regrava o lastSeen a cada heartbeat (só ruído no git status)
+data/chat-presence.json
 # Fotos de perfil enviadas em Meu perfil
 data/avatars/
 # Repositórios publicados no Open Source World
