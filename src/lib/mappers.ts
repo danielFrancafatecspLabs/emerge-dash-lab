@@ -807,12 +807,17 @@ function calculateExploracaoDias(
  * Tempo de experimentação dos últimos 6 meses, mês a mês: a média (sem bloqueio e sem outliers) dos experimentos que
  * terminaram a experimentação em cada mês. Mês sem experimento terminado fica de fora.
  */
-function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date()) {
-  const serie: { mes: string; ano: number; dias: number; experimentos: number }[] = []
-  for (let i = 5; i >= 0; i--) {
+/**
+ * Tempo de experimentação dos últimos 3 meses (sempre os 3, o atual incluído): média, sem bloqueio e sem outliers, dos
+ * experimentos que terminaram a experimentação em cada mês. Mês sem conclusão fica com dias = null (o gráfico mostra o
+ * vazio em vez de pular o mês). A mesma população da régua da Jornada (cycleTimeExperimentacaoGeral).
+ */
+export function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date(), meses = 3) {
+  const serie: { mes: string; ano: number; dias: number | null; experimentos: number }[] = []
+  for (let i = meses - 1; i >= 0; i--) {
     const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
     const doMes = registros.filter(r => { const f = new Date(r.fim); return f.getFullYear() === d.getFullYear() && f.getMonth() === d.getMonth() })
-    if (doMes.length) serie.push({ mes: MESES_ABREV[d.getMonth()], ano: d.getFullYear(), dias: media(doMes.map(r => r.dias)), experimentos: doMes.length })
+    serie.push({ mes: MESES_ABREV[d.getMonth()], ano: d.getFullYear(), dias: doMes.length ? media(doMes.map(r => r.dias)) : null, experimentos: doMes.length })
   }
   return serie
 }
@@ -979,6 +984,10 @@ function calculateLeadTimeJornada(
   }
 }
 
+/** Experimentação = Em andamento + Em validação, pelo nome normalizado ("Em validação" = "EM VALIDAÇÃO" = "In Progress"). */
+const EXPERIMENTACAO_STATUS = new Set(['EM ANDAMENTO', 'IN PROGRESS', 'EM VALIDACAO'])
+const emExperimentacao = (nome: string | null | undefined) => EXPERIMENTACAO_STATUS.has(normalizarStatus(nome))
+
 /**
  * Calcula o cycle time médio de experimentação (board 2735).
  * Para cada Epic, analisa o changelog e encontra períodos em que o status era
@@ -989,7 +998,6 @@ function calculateCycleTimeExperimentacao(
   epicChangelogs: Record<string, ChangelogEntry[]>,
   epicsRaw: JiraIssue[]
 ): number {
-  const EXPERIMENTACAO_NAMES = new Set(['Em andamento', 'In Progress', 'EM VALIDAÇÃO'])
   const CONCLUIDO_IDS = new Set(['10003', '10019'])
   const todosCycleTimes: number[] = []
 
@@ -1012,8 +1020,8 @@ function calculateCycleTimeExperimentacao(
       for (const item of entry.items) {
         if (item.field !== 'status') continue
 
-        const entrou = EXPERIMENTACAO_NAMES.has(item.toString ?? '')
-        const saiu = EXPERIMENTACAO_NAMES.has(item.fromString ?? '')
+        const entrou = emExperimentacao(item.toString)
+        const saiu = emExperimentacao(item.fromString)
 
         if (entrou && !saiu) {
           entrouEm = new Date(entry.created).getTime()
@@ -1054,7 +1062,6 @@ function calculateCycleTimeExperimentacaoDetalhado(
   epicChangelogs: Record<string, ChangelogEntry[]>,
   epicsRaw: JiraIssue[]
 ): { ciclos: CycleTimeEstagio[]; geral: CycleTimeEstagio; mantidos: { key: string; dias: number; fim: number }[]; diagnostico: CycleTimeDiagnostico } {
-  const EXPERIMENTACAO_NAMES = new Set(['Em andamento', 'In Progress', 'EM VALIDAÇÃO'])
   const CONCLUIDO_IDS = new Set(['10003', '10019'])
 
   // Mapeia complexidade → label de porte
@@ -1101,8 +1108,8 @@ function calculateCycleTimeExperimentacaoDetalhado(
       for (const item of entry.items) {
         if (item.field !== 'status') continue
 
-        const entrou = EXPERIMENTACAO_NAMES.has(item.toString ?? '')
-        const saiu = EXPERIMENTACAO_NAMES.has(item.fromString ?? '')
+        const entrou = emExperimentacao(item.toString)
+        const saiu = emExperimentacao(item.fromString)
 
         if (entrou && !saiu) {
           entrouEm = new Date(entry.created).getTime()

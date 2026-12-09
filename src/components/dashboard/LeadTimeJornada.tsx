@@ -1,8 +1,7 @@
 'use client'
 
 import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ReferenceLine,
-  ResponsiveContainer, Label, Customized,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer, LabelList, Cell,
 } from 'recharts'
 
 /** Lead time de experimentação saudável para o beOn Labs (a linha pontilhada). */
@@ -16,15 +15,39 @@ interface Props {
   cycleTimeExperimentacaoGeral?: CycleTimeEstagio | null
 }
 
-/** Tooltip customizado para o gráfico de lead time */
-function LeadTimeTooltip({ active, payload, label }: any) {
+interface PontoMes { mes: string; rotulo: string; dias: number | null; valor: number; experimentos: number }
+
+/** Tooltip do gráfico mensal: média do mês e quantos experimentos entraram nela. */
+function MesTooltip({ active, payload }: { active?: boolean; payload?: { payload: PontoMes }[] }) {
   if (!active || !payload?.length) return null
+  const p = payload[0].payload
   return (
-    <div className="rounded-lg px-2.5 py-1.5 shadow-lg text-xs" style={{ background: '#1E293B', color: '#F8FAFC' }}>
-      <p className="font-medium mb-0.5" style={{ color: '#94A3B8' }}>{label}</p>
-      <p><strong>{payload[0].value}d</strong></p>
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-[11px] shadow-lg">
+      <p className="mb-1 font-semibold text-gray-900">{p.rotulo}</p>
+      {p.dias == null
+        ? <p className="text-gray-500">Nenhum experimento terminou a experimentação</p>
+        : <p className="text-gray-600"><strong className="text-gray-900">{p.dias} dias</strong> em média · {p.experimentos} experimento{p.experimentos === 1 ? '' : 's'}</p>}
     </div>
   )
+}
+
+/** Rótulo em cima de cada barra: os dias e quantos experimentos; mês vazio diz que não houve conclusão. */
+function rotuloDaBarra(pontos: PontoMes[]) {
+  const Rotulo = (p: { x?: number | string; y?: number | string; width?: number | string; index?: number }) => {
+    const pt = pontos[p.index ?? -1]
+    if (!pt) return null
+    const cx = Number(p.x) + Number(p.width) / 2
+    if (pt.dias == null) {
+      return <text x={cx} y={Number(p.y) - 8} textAnchor="middle" fontSize={10} fill="#9CA3AF">sem conclusões</text>
+    }
+    return (
+      <g>
+        <text x={cx} y={Number(p.y) - 20} textAnchor="middle" fontSize={14} fontWeight={700} fill="#111827">{pt.dias}d</text>
+        <text x={cx} y={Number(p.y) - 7} textAnchor="middle" fontSize={9.5} fill="#6B7280">{pt.experimentos} exp.</text>
+      </g>
+    )
+  }
+  return Rotulo
 }
 
 export default function LeadTimeJornadaComponent({
@@ -81,12 +104,15 @@ export default function LeadTimeJornadaComponent({
   const faseExperimentacao = fasesVisiveis.find(f => f.fase === 'Experimentação')
   const experimentacaoDias = faseExperimentacao?.dias ?? cycleTimeExperimentacaoGeral?.mediaDias ?? totalDias ?? 1
 
-  // Série real: média (sem bloqueio e sem outliers) dos experimentos que terminaram em cada um dos últimos 6 meses.
-  const leadTimeMensal = (safeData.experimentacaoMensal ?? []).map(m => ({ mes: m.mes, dias: m.dias, experimentos: m.experimentos }))
-  // Comparação com o mês anterior
-  const diferencaMesAnterior = leadTimeMensal.length >= 2
-    ? leadTimeMensal[leadTimeMensal.length - 1].dias - leadTimeMensal[leadTimeMensal.length - 2].dias
-    : 0
+  // Últimos 3 meses (sempre os 3): média, sem bloqueio e sem outliers, dos experimentos que terminaram a experimentação
+  // em cada mês. A régua usa a mesma regra sobre todos os concluídos: é a linha "Média geral".
+  const serieMensal: PontoMes[] = (safeData.experimentacaoMensal ?? []).map(m => ({
+    mes: m.mes, rotulo: `${m.mes}/${String(m.ano).slice(2)}`, dias: m.dias, valor: m.dias ?? 0, experimentos: m.experimentos,
+  }))
+  const comDado = serieMensal.filter(m => m.dias != null)
+  const diferencaMesAnterior = comDado.length >= 2 ? comDado[comDado.length - 1].dias! - comDado[comDado.length - 2].dias! : null
+  const experimentosNoTrimestre = serieMensal.reduce((s, m) => s + m.experimentos, 0)
+  const topoDoEixo = Math.max(experimentacaoDias, CURVA_SAUDAVEL_DIAS, ...comDado.map(m => m.dias!)) * 1.3
 
   // Peso de cada fase na barra: os dias, com piso de 14% do total para o rótulo caber.
   const larguraDaFase = (dias: number) => Math.max(dias, (totalDias || 1) * 0.14)
@@ -222,112 +248,46 @@ export default function LeadTimeJornadaComponent({
         </div>
       </div>
 
-      {/* Grafico de Lead Time (AreaChart Recharts) */}
-      <div className="rounded-lg p-3" style={{ background: '#FAFAFA', border: '1px solid #E5E7EB' }}>
-        {/* Header com título e badge */}
-        <div className="flex items-center justify-between mb-2">
-          <p className="font-semibold" style={{ fontSize: 11, fontWeight: 500, color: '#64748B' }}>
-            Tempo de Experimentação (últimos 6 meses)
-          </p>
-          {leadTimeMensal.length >= 2 && <div className="flex items-center gap-1.5">
-            {diferencaMesAnterior <= 0 ? (
-              <TrendingDown size={12} className="text-green-600" />
-            ) : (
-              <TrendingUp size={12} className="text-red-600" />
-            )}
-            <span className={`font-bold ${diferencaMesAnterior <= 0 ? 'text-green-600' : 'text-red-600'}`} style={{ fontSize: 10 }}>
+      {/* Tempo de experimentação nos últimos 3 meses: ocupa o resto do card */}
+      <div className="flex min-h-[200px] flex-1 flex-col rounded-xl border border-gray-200 bg-white p-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[12px] font-semibold text-gray-800">Tempo de Experimentação</p>
+            <p className="text-[10.5px] text-gray-500">últimos 3 meses · média dos experimentos que terminaram em cada mês</p>
+          </div>
+          {diferencaMesAnterior != null && (
+            <span className={`inline-flex flex-shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${diferencaMesAnterior <= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}
+              title="Variação entre os dois últimos meses com conclusão">
+              {diferencaMesAnterior <= 0 ? <TrendingDown size={12} aria-hidden /> : <TrendingUp size={12} aria-hidden />}
               {diferencaMesAnterior <= 0 ? '−' : '+'}{Math.abs(diferencaMesAnterior)}d
             </span>
-          </div>}
+          )}
         </div>
 
-        {/* Área do gráfico */}
-        <div style={{ height: 140, minHeight: 140 }}>
-          {leadTimeMensal.length === 0 ? (
-            <p className="flex h-full items-center justify-center text-center text-gray-400" style={{ fontSize: 10 }}>
-              Nenhum experimento terminou a experimentação nos últimos 6 meses.
-            </p>
-          ) : <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={leadTimeMensal} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="leadTimeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="#2563EB" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis
-                dataKey="mes"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 11, fontWeight: 500, fill: '#64748B' }}
-                dy={4}
-              />
-              <YAxis hide domain={[(min: number) => Math.min(min - 5, CURVA_SAUDAVEL_DIAS - 5), (max: number) => Math.max(max + 5, CURVA_SAUDAVEL_DIAS + 5)]} />
-              <Tooltip content={<LeadTimeTooltip />} />
-              <ReferenceLine
-                y={CURVA_SAUDAVEL_DIAS}
-                stroke="#EF4444"
-                strokeDasharray="4 3"
-                strokeWidth={1.5}
-              >
-                <Label
-                  value={`Curva Saudável ${CURVA_SAUDAVEL_DIAS}d`}
-                  position="insideTopRight"
-                  fill="#EF4444"
-                  fontSize={9}
-                  fontWeight={600}
-                />
-              </ReferenceLine>
-              <Area
-                type="monotone"
-                dataKey="dias"
-                stroke="#2563EB"
-                strokeWidth={2}
-                fill="url(#leadTimeGradient)"
-                dot={false}
-                activeDot={{ r: 4, fill: '#2563EB', stroke: '#fff', strokeWidth: 2 }}
-              />
-              {/* Rótulos de dados mês a mês */}
-              <Customized
-                component={({ formattedGraphicalItems }: any) => {
-                  if (!formattedGraphicalItems?.[0]) return null
-                  const points = formattedGraphicalItems[0].props?.points ?? []
-                  return points.map((pt: any, i: number) => (
-                    <text
-                      key={i}
-                      x={pt.x}
-                      y={pt.y - 10}
-                      textAnchor="middle"
-                      fill={i === points.length - 1 ? '#2563EB' : '#64748B'}
-                      fontSize={10}
-                      fontWeight={i === points.length - 1 ? 700 : 500}
-                    >
-                      {pt.payload.dias}d
-                    </text>
-                  ))
-                }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>}
+        <div className="min-h-0 flex-1 pt-1">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={serieMensal} margin={{ top: 34, right: 96, bottom: 0, left: 0 }} barCategoryGap="28%">
+              <XAxis dataKey="rotulo" axisLine={{ stroke: '#E5E7EB' }} tickLine={false} tick={{ fontSize: 11, fontWeight: 600, fill: '#4B5563' }} />
+              <YAxis hide domain={[0, topoDoEixo]} />
+              <Tooltip content={<MesTooltip />} cursor={{ fill: '#F9FAFB' }} />
+              <ReferenceLine y={experimentacaoDias} stroke="#9CA3AF" strokeDasharray="5 4" strokeWidth={1.5}
+                label={{ value: `Média geral ${experimentacaoDias}d`, position: 'right', fontSize: 10, fill: '#4B5563', fontWeight: 600 }} />
+              <ReferenceLine y={CURVA_SAUDAVEL_DIAS} stroke="#EF4444" strokeDasharray="4 3" strokeWidth={1.5}
+                label={{ value: `Meta ${CURVA_SAUDAVEL_DIAS}d`, position: 'right', fontSize: 10, fill: '#DC2626', fontWeight: 600 }} />
+              <Bar dataKey="valor" radius={[6, 6, 0, 0]} maxBarSize={64} isAnimationActive={false}>
+                {serieMensal.map(m => (
+                  <Cell key={m.rotulo} fill={m.dias == null ? '#F3F4F6' : m.dias > CURVA_SAUDAVEL_DIAS ? '#F59E0B' : '#22C55E'} />
+                ))}
+                <LabelList dataKey="valor" content={rotuloDaBarra(serieMensal)} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
         </div>
 
-        {/* Rodapé com indicadores */}
-        <div className="flex items-center justify-between pt-1.5 border-t border-gray-200">
-          <div className="flex items-center gap-2">
-            <span className="font-bold" style={{ fontSize: 10, color: '#334155' }}>
-              Experimentação: <strong style={{ color: '#2563EB' }}>{experimentacaoDias}d</strong>
-            </span>
-            <span style={{ fontSize: 9, color: '#94A3B8' }}>·</span>
-            <span style={{ fontSize: 9, color: '#64748B' }}>
-              Curva Saudável: <strong style={{ color: '#EF4444' }}>{CURVA_SAUDAVEL_DIAS}d</strong>
-            </span>
-            {leadTimeMensal.length >= 2 && <>
-              <span style={{ fontSize: 9, color: '#94A3B8' }}>·</span>
-              <span className={`font-medium ${diferencaMesAnterior <= 0 ? 'text-green-600' : 'text-red-600'}`} style={{ fontSize: 9 }}>
-                {diferencaMesAnterior <= 0 ? '↘ reduziu' : '↗ aumentou'} em relação ao mês anterior
-              </span>
-            </>}
-          </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 pt-2 text-[10.5px] text-gray-500">
+          <span><strong className="text-gray-800">{experimentacaoDias}d</strong> na régua (todos os concluídos)</span>
+          <span><strong className="text-red-600">{CURVA_SAUDAVEL_DIAS}d</strong> meta</span>
+          <span><strong className="text-gray-800">{experimentosNoTrimestre}</strong> experimentos nos 3 meses</span>
         </div>
       </div>
 
