@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react'
 import { formatBRL } from '@/lib/mappers'
 import { beneficioDe } from '@/lib/estrategia/resultados'
 import type { EpicDetail } from '@/lib/types'
-import { Building2, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react'
+import { Building2, ChevronDown, ChevronUp } from 'lucide-react'
 import EpicModal from './EpicModal'
 
 interface Props {
@@ -26,9 +26,9 @@ const VERMELHO = '#CC0000'
 export default function MapaDiretorias({ epics, dominioReserva }: Props) {
   const [ordem, setOrdem] = useState<Ordem>('qtd')
   const [todas, setTodas] = useState(false)
-  const [aberta, setAberta] = useState<Diretoria | null>(null)
+  const [aberta, setAberta] = useState<{ titulo: string; epics: EpicDetail[] } | null>(null)
 
-  const { linhas, totalQtd, totalBeneficio } = useMemo(() => {
+  const { linhas, semDiretoria, totalQtd, totalBeneficio } = useMemo(() => {
     const mapa = new Map<string, Diretoria>()
     for (const e of epics) {
       const nome = e.dominio?.trim() || dominioReserva?.(e)?.trim() || SEM_DOMINIO
@@ -37,13 +37,13 @@ export default function MapaDiretorias({ epics, dominioReserva }: Props) {
       mapa.set(nome, d)
     }
     const valor = (d: Diretoria) => (ordem === 'qtd' ? d.qtd : d.beneficio)
-    // "Sem diretoria" vai sempre para o fim: é um alerta de cadastro, não uma diretoria.
-    const lista = [...mapa.values()].sort((a, b) =>
-      Number(a.nome === SEM_DOMINIO) - Number(b.nome === SEM_DOMINIO) || valor(b) - valor(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome))
+    const lista = [...mapa.values()].filter(d => d.nome !== SEM_DOMINIO)
+      .sort((a, b) => valor(b) - valor(a) || b.qtd - a.qtd || a.nome.localeCompare(b.nome))
     return {
       linhas: lista,
-      totalQtd: lista.reduce((s, d) => s + d.qtd, 0),
-      totalBeneficio: lista.reduce((s, d) => s + d.beneficio, 0),
+      semDiretoria: mapa.get(SEM_DOMINIO) ?? null,
+      totalQtd: epics.length,
+      totalBeneficio: [...mapa.values()].reduce((s, d) => s + d.beneficio, 0),
     }
   }, [epics, dominioReserva, ordem])
 
@@ -56,30 +56,67 @@ export default function MapaDiretorias({ epics, dominioReserva }: Props) {
     )
   }
 
-  const diretorias = linhas.filter(d => d.nome !== SEM_DOMINIO).length
   const valor = (d: Diretoria) => (ordem === 'qtd' ? d.qtd : d.beneficio)
   const maximo = Math.max(...linhas.map(valor), 1)
   const total = ordem === 'qtd' ? totalQtd : totalBeneficio
   const visiveis = todas ? linhas : linhas.slice(0, VISIVEIS)
+  const ocultas = linhas.slice(VISIVEIS)
+  const outras: Diretoria | null = !todas && ocultas.length
+    ? { nome: `Outras ${ocultas.length} diretorias`, epics: ocultas.flatMap(d => d.epics), qtd: ocultas.reduce((s, d) => s + d.qtd, 0), beneficio: ocultas.reduce((s, d) => s + d.beneficio, 0) }
+    : null
+
+  const linha = (d: Diretoria, i: number, tipo: 'ranking' | 'outras' | 'sem') => {
+    const largura = Math.max((valor(d) / maximo) * 100, 3)
+    const share = total > 0 ? Math.round((valor(d) / total) * 100) : 0
+    const destaque = tipo === 'ranking' && i < 3
+    const cor = tipo === 'ranking' ? VERMELHO : '#9CA3AF'
+    const rotuloBarra = ordem === 'qtd' ? String(d.qtd) : formatBRL(d.beneficio)
+    return (
+      <li key={d.nome} className="flex min-h-[30px] flex-1">
+        <button type="button"
+          onClick={() => (tipo === 'outras' ? setTodas(true) : setAberta({ titulo: `Experimentos de ${d.nome}`, epics: d.epics }))}
+          title={tipo === 'outras' ? 'Mostrar todas as diretorias' : `${d.nome}: ${d.qtd} experimento${d.qtd === 1 ? '' : 's'} · ${formatBRL(d.beneficio)} de benefício potencial`}
+          className="group grid w-full grid-cols-[minmax(0,40%)_1fr_76px] items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-gray-50">
+          <span className={`truncate text-[12px] ${tipo === 'ranking' ? 'font-semibold text-gray-800' : 'italic text-gray-500'}`}>
+            {tipo === 'ranking' && <span className={`mr-1.5 inline-block w-4 text-right tabular-nums ${destaque ? 'text-[#CC0000]' : 'text-gray-400'}`}>{i + 1}</span>}
+            {d.nome}
+          </span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="h-3.5 min-w-0 flex-1 overflow-hidden rounded-r-md bg-gray-50">
+              <span className="block h-full rounded-r-md transition-[width] duration-500 group-hover:brightness-110"
+                style={{ width: `${largura}%`, background: cor, opacity: tipo === 'ranking' && !destaque ? 0.55 : 1 }} />
+            </span>
+            <span className="w-[62px] flex-shrink-0 text-[12px] font-bold tabular-nums text-gray-900">
+              {rotuloBarra}<span className="ml-1 text-[10px] font-normal text-gray-400">{share}%</span>
+            </span>
+          </span>
+          <span className="text-right text-[11px] tabular-nums text-gray-500">
+            {ordem === 'qtd' ? formatBRL(d.beneficio) : `${d.qtd} exp.`}
+          </span>
+        </button>
+      </li>
+    )
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      {/* Resumo do período + ordenação */}
-      <div className="flex flex-shrink-0 items-end justify-between gap-3">
-        <div className="flex items-end gap-5">
-          <div className="leading-tight">
-            <p className="text-[22px] font-bold tabular-nums text-gray-900">{diretorias}</p>
-            <p className="text-[10.5px] text-gray-500">diretorias</p>
+      {/* Números do período */}
+      <div className="grid flex-shrink-0 grid-cols-3 gap-2">
+        {([
+          [String(linhas.length), 'diretorias'],
+          [String(totalQtd), 'experimentos'],
+          [formatBRL(totalBeneficio), 'benefício potencial'],
+        ] as const).map(([v, r]) => (
+          <div key={r} className="rounded-xl bg-gray-50 px-3 py-2">
+            <p className="truncate text-[18px] font-bold tabular-nums leading-tight text-gray-900">{v}</p>
+            <p className="text-[10.5px] text-gray-500">{r}</p>
           </div>
-          <div className="leading-tight">
-            <p className="text-[22px] font-bold tabular-nums text-gray-900">{totalQtd}</p>
-            <p className="text-[10.5px] text-gray-500">experimentos</p>
-          </div>
-          <div className="leading-tight">
-            <p className="whitespace-nowrap text-[15px] font-bold tabular-nums text-gray-900">{formatBRL(totalBeneficio)}</p>
-            <p className="whitespace-nowrap text-[10.5px] text-gray-500">potencial</p>
-          </div>
-        </div>
+        ))}
+      </div>
+
+      {/* Ordenação */}
+      <div className="flex flex-shrink-0 items-center justify-end gap-2">
+        <span className="text-[10.5px] text-gray-500">Ordenar por</span>
         <div role="tablist" aria-label="Ordenar diretorias" className="flex flex-shrink-0 rounded-full bg-gray-100 p-0.5">
           {([['qtd', 'Experimentos'], ['beneficio', 'Benefício']] as const).map(([id, rotulo]) => (
             <button key={id} type="button" role="tab" aria-selected={ordem === id} onClick={() => setOrdem(id)}
@@ -90,52 +127,33 @@ export default function MapaDiretorias({ epics, dominioReserva }: Props) {
         </div>
       </div>
 
-      {/* Ranking */}
-      <ol className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {visiveis.map((d, i) => {
-          const sem = d.nome === SEM_DOMINIO
-          const largura = Math.max((valor(d) / maximo) * 100, 2)
-          const share = total > 0 ? Math.round((valor(d) / total) * 100) : 0
-          return (
-            <li key={d.nome}>
-              <button type="button" onClick={() => setAberta(d)}
-                title={`${d.nome}: ${d.qtd} experimento${d.qtd === 1 ? '' : 's'} · ${formatBRL(d.beneficio)} de benefício potencial`}
-                className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-[7px] text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]/40">
-                <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold tabular-nums ${sem ? 'bg-gray-100 text-gray-400' : i < 3 ? 'bg-[#CC0000] text-white' : 'bg-red-50 text-[#CC0000]'}`}>
-                  {sem ? '?' : i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className={`truncate text-[12px] font-semibold ${sem ? 'italic text-gray-400' : 'text-gray-800'}`}>{d.nome}</span>
-                    <span className="flex-shrink-0 text-[11px] tabular-nums text-gray-500">
-                      {ordem === 'qtd'
-                        ? <><strong className="text-[12px] text-gray-900">{d.qtd}</strong> exp · {formatBRL(d.beneficio)}</>
-                        : <><strong className="text-[12px] text-gray-900">{formatBRL(d.beneficio)}</strong> · {d.qtd} exp</>}
-                    </span>
-                  </span>
-                  <span className="mt-1 flex items-center gap-2">
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
-                      <span className="block h-full rounded-full transition-[width] duration-500"
-                        style={{ width: `${largura}%`, background: sem ? '#D1D5DB' : VERMELHO, opacity: sem ? 1 : i < 3 ? 1 : 0.55 }} />
-                    </span>
-                    <span className="w-8 flex-shrink-0 text-right text-[10px] tabular-nums text-gray-400">{share}%</span>
-                  </span>
-                </span>
-                <ChevronRight size={14} className="flex-shrink-0 text-gray-300 transition-colors group-hover:text-[#CC0000]" aria-hidden />
-              </button>
-            </li>
-          )
-        })}
+      {/* Cabeçalho das colunas (mesma grade das linhas) */}
+      <div className="grid flex-shrink-0 grid-cols-[minmax(0,40%)_1fr_76px] gap-3 border-b border-gray-100 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-gray-400">
+        <span>Diretoria</span>
+        <span>{ordem === 'qtd' ? 'Experimentos' : 'Benefício potencial'}</span>
+        <span className="text-right">{ordem === 'qtd' ? 'Benefício' : 'Experimentos'}</span>
+      </div>
+
+      {/* Ranking: ocupa o resto do card */}
+      <ol className={`-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 ${todas ? 'overflow-y-auto' : ''}`}>
+        {visiveis.map((d, i) => linha(d, i, 'ranking'))}
+        {outras && linha(outras, VISIVEIS, 'outras')}
+        {semDiretoria && linha({ ...semDiretoria }, 0, 'sem')}
       </ol>
 
-      {linhas.length > VISIVEIS && (
-        <button type="button" onClick={() => setTodas(v => !v)}
+      {todas && ocultas.length > 0 && (
+        <button type="button" onClick={() => setTodas(false)}
           className="flex flex-shrink-0 items-center justify-center gap-1 rounded-lg border border-gray-200 py-1.5 text-[11px] font-semibold text-gray-600 transition-colors hover:border-[#CC0000]/40 hover:text-[#CC0000]">
-          {todas ? <><ChevronUp size={13} aria-hidden /> Mostrar menos</> : <><ChevronDown size={13} aria-hidden /> Ver todas as {linhas.length} diretorias</>}
+          <ChevronUp size={13} aria-hidden /> Mostrar só as {VISIVEIS} maiores
         </button>
       )}
+      {!todas && ocultas.length > 0 && (
+        <p className="flex flex-shrink-0 items-center gap-1 text-[9.5px] text-gray-400">
+          <ChevronDown size={11} aria-hidden /> Clique em uma diretoria para ver os experimentos, ou em &quot;Outras&quot; para abrir a lista toda
+        </p>
+      )}
 
-      {aberta && <EpicModal title={`Experimentos de ${aberta.nome}`} epics={aberta.epics} onClose={() => setAberta(null)} />}
+      {aberta && <EpicModal title={aberta.titulo} epics={aberta.epics} onClose={() => setAberta(null)} />}
     </div>
   )
 }

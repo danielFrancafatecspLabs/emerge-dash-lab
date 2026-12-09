@@ -2,10 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import {
-  List, LayoutDashboard, ChevronDown, Eye, MousePointer2,
-  FlaskConical, CheckCircle2, Clock, Ban, FileSearch,
-  ArrowRightFromLine, Rocket, Target, TrendingUp,
-  AlertCircle, Layers, BarChart3, Sparkles
+  MousePointer2, FlaskConical, CheckCircle2, Clock, Ban, FileSearch, Rocket, Target, AlertCircle, Layers,
 } from 'lucide-react'
 import { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import ExperimentoModal from './ExperimentoModal'
@@ -138,169 +135,100 @@ export default function FunilExperimentos({ data, resultados }: Props) {
     return false
   }
 
-  return (
-    <div className="flex flex-col gap-2 min-w-0 justify-center h-full select-none">
-      {/* ── Header com toggle ── */}
-      <div className="flex items-center justify-between mb-0.5">
-        <div className="flex items-center gap-1.5">
-          <BarChart3 size={13} className="text-gray-400" />
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Funil de Experimentos</span>
-          <span className="text-[8px] text-gray-300 bg-gray-50 px-1.5 py-0.5 rounded-full font-medium">
-            {totalExperimentos} total
+  const experimentosDaVisao = camadas.filter(c => !c.isIniciativa)
+  const iniciativasDaVisao = camadas.filter(c => c.isIniciativa)
+
+  const linha = (camada: typeof camadas[number], i: number) => {
+    const largura = maxValor > 0 ? (camada.valor / maxValor) * 100 : 0
+    const temClick = temDetalhes(camada)
+    const meta = CAMADA_META[camada.label]
+    const base = camada.id === 'total' ? null
+      : camada.isIniciativa ? 'das validadas'
+      : camada.id === 'validadas' || camada.id === 'refutadas' ? 'dos concluídos'
+      : 'do total'
+    return (
+      <button
+        key={camada.id}
+        type="button"
+        disabled={!temClick}
+        onClick={() => abrirModal(camada)}
+        onMouseEnter={() => setHoveredCamada(camada.id)}
+        onMouseLeave={() => setHoveredCamada(null)}
+        title={temClick ? `Ver ${camada.isIniciativa ? 'iniciativas' : 'experimentos'} — ${meta?.desc ?? camada.label}` : meta?.desc}
+        className="group grid min-h-[34px] flex-1 grid-cols-[minmax(0,148px)_1fr_78px] items-center gap-3 rounded-lg px-1 text-left transition-colors enabled:hover:bg-gray-50 disabled:cursor-default"
+      >
+        <span className="flex min-w-0 items-center justify-end gap-1.5 text-right text-[11.5px] font-medium leading-tight text-gray-700">
+          <span className="flex-shrink-0 text-gray-400">{meta?.icon}</span>
+          <span>{camada.label}</span>
+        </span>
+        <span className="relative flex h-full max-h-[38px] min-h-[28px] items-center">
+          <span className="absolute inset-0 rounded-lg bg-gray-50" />
+          <span
+            className="absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center rounded-lg shadow-sm transition-[width,filter] duration-500 group-enabled:group-hover:brightness-110"
+            style={{ width: `${Math.max(largura, 9)}%`, background: `linear-gradient(135deg, ${camada.cor}, ${camada.cor}e6)`, opacity: hoveredCamada && hoveredCamada !== camada.id ? 0.7 : 1 }}
+          >
+            <span className="text-[13px] font-bold tabular-nums text-white drop-shadow-sm">{camada.valor}</span>
           </span>
+        </span>
+        <span className="text-right leading-tight">
+          {i > 0 && <>
+            <span className="block text-[12px] font-semibold tabular-nums text-gray-700">{camada.pct}%</span>
+            {base && <span className="block text-[9px] text-gray-400">{base}</span>}
+          </>}
+        </span>
+      </button>
+    )
+  }
+
+  const conversoes = [
+    { rotulo: 'Concluídos', valor: pct(concluidos), base: 'dos experimentos', cor: RED_400 },
+    { rotulo: 'Validadas', valor: pctDe(validadas, decididas), base: `de ${decididas} concluídos`, cor: RED_700 },
+    { rotulo: 'Em escala', valor: pctDe(emEscala, naEtapa), base: 'das iniciativas validadas', cor: RED_800 },
+  ]
+
+  return (
+    <div className="flex h-full min-w-0 select-none flex-col gap-3">
+      {/* ── Total + alternância ── */}
+      <div className="flex flex-shrink-0 items-end justify-between gap-3">
+        <div className="leading-tight">
+          <p className="text-[22px] font-bold tabular-nums text-gray-900">{totalExperimentos}</p>
+          <p className="text-[10.5px] text-gray-500">experimentos no período</p>
         </div>
-        <button
-          onClick={() => setVisaoSimplificada(prev => !prev)}
-          className={`
-            group flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold
-            transition-all duration-200 border shadow-sm
-            ${visaoSimplificada
-              ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:border-blue-300'
-              : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
-            }
-          `}
-          title={visaoSimplificada ? 'Ver visão detalhada do funil' : 'Ver visão simplificada do funil'}
-        >
-          {visaoSimplificada ? (
-            <LayoutDashboard size={11} className="text-blue-500 group-hover:text-blue-600 transition-colors" />
-          ) : (
-            <List size={11} className="text-gray-400 group-hover:text-gray-600 transition-colors" />
-          )}
-          <span>{visaoSimplificada ? 'Detalhado' : 'Simplificado'}</span>
-          <ChevronDown
-            size={10}
-            className={`transition-transform duration-200 ${visaoSimplificada ? 'text-blue-400' : 'text-gray-400'}`}
-            style={{ transform: 'rotate(-90deg)' }}
-          />
-        </button>
+        <div role="tablist" aria-label="Visão do funil" className="flex rounded-full bg-gray-100 p-0.5">
+          {([[true, 'Simplificado'], [false, 'Detalhado']] as const).map(([simples, rotulo]) => (
+            <button key={rotulo} type="button" role="tab" aria-selected={visaoSimplificada === simples} onClick={() => setVisaoSimplificada(simples)}
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold transition-colors ${visaoSimplificada === simples ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'}`}>
+              {rotulo}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* ── BARRAS DO FUNIL ── */}
-      <div className="flex flex-col gap-1.5">
-        {camadas.map((camada, i) => {
-          const largura = maxValor > 0 ? (camada.valor / maxValor) * 100 : 0
-          const temClick = temDetalhes(camada)
-          const isHovered = hoveredCamada === camada.id
-          const meta = CAMADA_META[camada.label]
-
-          return (
-            <div
-              key={camada.id}
-              className="w-full flex items-center gap-2 group/bar"
-              onMouseEnter={() => setHoveredCamada(camada.id)}
-              onMouseLeave={() => setHoveredCamada(null)}
-            >
-              {/* Label */}
-              <div className="w-24 md:w-28 text-right flex-shrink-0 leading-tight">
-                <span className="text-[10px] font-medium text-gray-600 flex items-center justify-end gap-1">
-                  {meta?.icon}
-                  {camada.label}
-                </span>
-                {(camada as any).nota && (
-                  <span className="block text-[7px] text-gray-400 font-normal tracking-wide uppercase">
-                    {(camada as any).nota}
-                  </span>
-                )}
-              </div>
-
-              {/* Barra */}
-              <div className="flex-1 relative h-6 min-w-0">
-                {/* Track de fundo */}
-                <div className="absolute inset-0 rounded-lg bg-gray-100/80 border border-gray-100/50" />
-
-                {/* Barra preenchida */}
-                <div
-                  onClick={() => temClick && abrirModal(camada)}
-                  className={`
-                    absolute top-0 left-1/2 -translate-x-1/2 h-full rounded-lg
-                    transition-all duration-500 ease-out flex items-center justify-center min-w-[32px]
-                    shadow-sm
-                    ${temClick
-                      ? 'cursor-pointer hover:brightness-110 hover:shadow-md active:brightness-95 active:scale-[0.98]'
-                      : 'cursor-default'
-                    }
-                    ${isHovered && temClick ? 'shadow-md scale-[1.02]' : ''}
-                  `}
-                  style={{
-                    width: `${Math.max(largura, 7)}%`,
-                    maxWidth: '100%',
-                    background: `linear-gradient(135deg, ${camada.cor}, ${camada.cor}dd)`,
-                    opacity: i === 0 ? 1 : 0.88,
-                  }}
-                  title={temClick ? `Clique para ver detalhes — ${meta?.desc ?? camada.label}` : undefined}
-                >
-                  <span className="text-white font-bold drop-shadow-sm whitespace-nowrap flex items-center gap-1" style={{ fontSize: 11 }}>
-                    {camada.valor}
-                    {temClick && isHovered && (
-                      <MousePointer2 size={9} className="text-white/70 animate-pulse" />
-                    )}
-                  </span>
-                </div>
-
-                {/* Tooltip flutuante no hover */}
-                {isHovered && temClick && (
-                  <div
-                    className="absolute -top-7 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
-                  >
-                    <div className="bg-gray-900 text-white text-[9px] font-medium px-2 py-1 rounded-md shadow-lg whitespace-nowrap flex items-center gap-1">
-                      <Eye size={9} />
-                      Ver {camada.isIniciativa ? 'iniciativas' : 'experimentos'}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* % + badge de interatividade */}
-              <div className="w-10 text-right flex-shrink-0 flex items-center justify-end gap-1">
-                <span className="text-[9px] font-semibold text-gray-400 tabular-nums">
-                  {i === 0 ? '' : `${camada.pct}%`}
-                </span>
-                {temClick && (
-                  <span className="text-[7px] text-gray-300 opacity-0 group-hover/bar:opacity-100 transition-opacity">
-                    <MousePointer2 size={8} />
-                  </span>
-                )}
-              </div>
-            </div>
-          )
-        })}
+      {/* ── Funil: experimentos e, abaixo, as iniciativas que seguiram para piloto e escala ── */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <p className="mb-1 pl-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Experimentos</p>
+        <div className="flex flex-1 flex-col gap-1">{experimentosDaVisao.map((c, i) => linha(c, i))}</div>
+        {iniciativasDaVisao.length > 0 && <>
+          <p className="mb-1 mt-2.5 border-t border-gray-100 pl-1 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-400">Iniciativas validadas</p>
+          <div className="flex flex-1 flex-col gap-1">{iniciativasDaVisao.map(c => linha(c, 1))}</div>
+        </>}
       </div>
 
-      {/* ── Taxa de conversão (só na visão simplificada) ── */}
-      {visaoSimplificada && (
-        <div className="mt-2 pt-2.5 border-t border-gray-100">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TrendingUp size={11} className="text-gray-400" />
-            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">
-              Taxa de Conversão
+      {/* ── Taxas de conversão ── */}
+      <div className="grid flex-shrink-0 grid-cols-3 gap-2 border-t border-gray-100 pt-3">
+        {conversoes.map(c => (
+          <div key={c.rotulo} className="rounded-xl bg-gray-50 px-2.5 py-2" title={`${c.rotulo}: ${c.valor}% ${c.base}`}>
+            <p className="flex items-center gap-1.5 text-[10.5px] font-medium text-gray-500">
+              <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: c.cor }} />{c.rotulo}
             </p>
+            <p className="text-[18px] font-bold tabular-nums leading-tight text-gray-900">{c.valor}%</p>
+            <p className="truncate text-[9.5px] text-gray-400">{c.base}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {([
-              ['Concluídos', `${pct(concluidos)}%`, RED_400, 'dos experimentos do período'],
-              ['Validadas', `${pctDe(validadas, decididas)}%`, RED_700, `de ${decididas} experimentos concluídos`],
-              ['Em escala', `${pctDe(emEscala, naEtapa)}%`, RED_800, 'das iniciativas em piloto ou escala'],
-            ] as const).map(([rotulo, valor, cor, base]) => (
-              <div key={rotulo} className="flex items-center gap-1.5 bg-red-50/80 px-2 py-1 rounded-md" title={`${rotulo}: ${valor} ${base}`}>
-                <span className="w-2 h-2 rounded-full" style={{ background: cor }} />
-                <span className="text-[10px] text-gray-500 font-medium">{rotulo}</span>
-                <span className="text-xs font-bold text-gray-800">{valor}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Footer info ── */}
-      <div className="flex items-center justify-between mt-0.5">
-        <p className="text-[7px] text-gray-300">
-          Experimentos: % do total · hipóteses (experimentos): % dos concluídos · etapas (iniciativas): % das em piloto ou escala
-        </p>
-        <p className="text-[7px] text-gray-300 flex items-center gap-1">
-          <MousePointer2 size={7} />
-          Clique nas barras para detalhes
-        </p>
+        ))}
       </div>
+      <p className="flex flex-shrink-0 items-center gap-1 text-[9.5px] text-gray-400">
+        <MousePointer2 size={10} aria-hidden /> Clique numa barra para ver os experimentos ou as iniciativas
+      </p>
 
       {/* ── Modal de detalhes do experimento ── */}
       {selectedEpic && (

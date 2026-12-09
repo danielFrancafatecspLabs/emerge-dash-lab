@@ -24,12 +24,12 @@ const META_NOME: Record<string, { nome: string; cor: string }> = {
 }
 
 /** Cor do selo de status, pelo nome do status no Jira. */
-function corDoStatus(nome: string): { bg: string; fg: string } {
+export function corDoStatus(nome: string): { bg: string; fg: string } {
   const n = nome.toLowerCase()
   if (n.includes('cancel')) return { bg: '#F3F4F6', fg: '#6B7280' }
   if (n.includes('valid')) return n.includes('em ') ? { bg: '#FEF3C7', fg: '#92400E' } : { bg: '#FDE8E8', fg: '#B3261E' }
   if (n.includes('conclu') || n.includes('finaliz') || n.includes('done')) return { bg: '#DCFCE7', fg: '#166534' }
-  if (n.includes('andamento') || n.includes('experiment') || n.includes('piloto')) return { bg: '#DBEAFE', fg: '#1E40AF' }
+  if (n.includes('andamento') || n.includes('refin') || n.includes('experiment') || n.includes('piloto')) return { bg: '#DBEAFE', fg: '#1E40AF' }
   return { bg: '#F3F4F6', fg: '#4B5563' }
 }
 
