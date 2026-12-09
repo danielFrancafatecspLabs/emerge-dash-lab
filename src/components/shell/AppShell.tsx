@@ -8,12 +8,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, MessageCircle, MoreHorizontal, PenSquare, Settings2, UserRound, X } from 'lucide-react'
 import { ROLE_LABEL, logout } from '@/lib/auth/client'
 import { topicLabel } from '@/lib/community/topics'
 import { useCommunity } from '@/components/comunidade/CommunityProvider'
 import { Composer } from '@/components/comunidade/Composer'
-import { NotificationsDialog, NotificationPrefsDialog } from '@/components/comunidade/Notifications'
+import { NotificationPrefsDialog } from '@/components/comunidade/Notifications'
+import { NotificationsFab } from '@/components/comunidade/NotificationsPanel'
 import { EntradaDoRadar } from '@/components/newsletter/Alertas'
 import { Onboarding } from '@/components/comunidade/Onboarding'
 import { Toaster } from '@/components/comunidade/Toaster'
@@ -61,9 +62,8 @@ function GroupLabel({ children, compact, first }: { children: ReactNode; compact
 }
 
 /** Todo o menu: a seção Comunidade (áreas, atalhos pessoais e notificações), Future Thinking e as visões do perfil. */
-function Navigation({ path, areas, groups, badges, compact, onNavigate, onNotifications, notificacoes }: {
+function Navigation({ path, areas, groups, badges, compact, onNavigate }: {
   path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; compact?: boolean; onNavigate?: () => void
-  onNotifications: () => void; notificacoes: number
 }) {
   return (
     <>
@@ -71,21 +71,6 @@ function Navigation({ path, areas, groups, badges, compact, onNavigate, onNotifi
         <GroupLabel compact={compact} first>Comunidade</GroupLabel>
         {[...areas, ...COMMUNITY_EXTRAS].map(item => <NavLink key={item.href} item={item} path={path} badges={badges} compact={compact} onNavigate={onNavigate} />)}
         {COMMUNITY_SHORTCUTS.map(item => <NavLink key={item.href} item={item} path={path} badges={badges} compact={compact} onNavigate={onNavigate} />)}
-        <button
-          type="button"
-          onClick={() => { onNavigate?.(); onNotifications() }}
-          title={compact ? 'Notificações' : undefined}
-          className={cx(
-            'relative flex w-full items-center gap-3 rounded-xl px-3 py-[7px] text-[15px] text-beon-body hover:bg-beon-soft/70 hover:text-beon-ink',
-            compact && 'justify-center xl:justify-start',
-            focusRing,
-          )}
-        >
-          <Bell className="h-5 w-5 shrink-0 text-beon-muted" aria-hidden />
-          <span className={cx(compact && 'hidden xl:inline')}>Notificações</span>
-          {!!notificacoes && <CountBadge n={notificacoes} className={cx('ml-auto', compact && 'absolute right-1 top-0.5 xl:static')} />}
-          <span className="sr-only">{notificacoes ? `${notificacoes} não lidas` : ''}</span>
-        </button>
       </nav>
       {[FUTURE_THINKING, ...groups].map(group => (
         <nav key={group.label} aria-label={group.label}>
@@ -203,8 +188,8 @@ function ItemDoMenu({ item, path, badges, expandido, secao, onDica }: {
 /** Menu lateral do desktop: uma barra escura, arredondada e flutuante, com os ícones agrupados em cápsulas.
  * Recolhida mostra só os ícones (com o nome ao passar o mouse); expandida mostra os nomes e as seções.
  * A escolha fica salva neste navegador. */
-function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificacoes, onPrefs, onPublicar, topicos }: {
-  path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges; onNotifications: () => void; notificacoes: number
+function MenuFlutuante({ path, areas, groups, badges, onPrefs, onPublicar, topicos }: {
+  path: string; areas: NavItem[]; groups: NavGroup[]; badges: Badges
   onPrefs: () => void; onPublicar: () => void; topicos: string[]
 }) {
   const [expandido, setExpandido] = useState(true)
@@ -278,7 +263,7 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
               // Expandido, a seção pode ser recolhida; a da página atual fica sempre aberta.
               const temAtivo = sec.items.some(i => isNavActive(path, i))
               const aberta = !expandido || temAtivo || !fechadas.includes(sec.label)
-              const novidades = sec.items.reduce((n, i) => n + (i.badge ? badges[i.badge] ?? 0 : 0), 0) + (k === 0 ? notificacoes : 0)
+              const novidades = sec.items.reduce((n, i) => n + (i.badge ? badges[i.badge] ?? 0 : 0), 0)
               return (
               <nav key={sec.label} aria-label={sec.label} className={cx(expandido && 'w-full')}>
                 {expandido && (
@@ -286,24 +271,13 @@ function MenuFlutuante({ path, areas, groups, badges, onNotifications, notificac
                     className={cx('group/sec mb-1.5 flex w-full items-center gap-2 rounded-full px-3 py-0.5 text-left', anel, !temAtivo && 'hover:text-white/60')}>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30 group-hover/sec:text-white/55">{sec.label}</span>
                     {!aberta && novidades > 0 && <span className="h-1.5 w-1.5 rounded-full bg-beon-red" aria-label={`${novidades} novidades`} />}
-                    {!aberta && <span className="ml-auto rounded-full bg-white/[0.06] px-1.5 text-[10px] font-semibold tabular-nums text-white/40">{sec.items.length + (k === 0 ? 1 : 0)}</span>}
+                    {!aberta && <span className="ml-auto rounded-full bg-white/[0.06] px-1.5 text-[10px] font-semibold tabular-nums text-white/40">{sec.items.length}</span>}
                     {!temAtivo && <ChevronDown className={cx('h-3.5 w-3.5 text-white/25 transition-transform duration-200 group-hover/sec:text-white/55', aberta && 'ml-auto', !aberta && '-rotate-90')} aria-hidden />}
                   </button>
                 )}
                 {aberta && (
                 <div className={capsula}>
                   {sec.items.map(item => <ItemDoMenu key={`${sec.label}-${item.href}`} item={item} path={path} badges={badges} expandido={expandido} secao={sec.label} onDica={setDica} />)}
-                  {k === 0 && (
-                    <button type="button" onClick={onNotifications} aria-label={expandido ? undefined : 'Notificações'} {...dicaDe(notificacoes ? `Notificações · ${notificacoes}` : 'Notificações', 'Comunidade')}
-                      className={cx('relative flex shrink-0 items-center text-white/55 transition-all duration-200 hover:bg-white/[0.08] hover:text-white', anel,
-                        expandido ? 'h-10 w-full gap-3 rounded-[14px] px-3 text-[13.5px] font-medium' : 'h-10 w-10 justify-center rounded-full')}>
-                      <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
-                      {expandido && <span>Notificações</span>}
-                      {!!notificacoes && (expandido ? <CountBadge n={notificacoes} className="ml-auto" />
-                        : <span className="absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-beon-red ring-2" style={{ ['--tw-ring-color' as string]: FUNDO_MENU }} aria-hidden />)}
-                      <span className="sr-only">{notificacoes ? `${notificacoes} não lidas` : ''}</span>
-                    </button>
-                  )}
                 </div>
                 )}
               </nav>
@@ -387,7 +361,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const dialogs = (
     <>
       <Composer />
-      <NotificationsDialog open={notifOpen} onClose={() => setNotifOpen(false)} />
+      {/* Sino de notificações: flutuante no canto inferior direito, fora do menu */}
+      {!hidden && me && (
+        <NotificationsFab open={notifOpen} onOpenChange={setNotifOpen} onPrefs={() => setPrefsOpen(true)}
+          elevado={naComunidade && !path.startsWith('/comunidade/mensagens') && !path.startsWith('/comunidade/cientista/')} />
+      )}
       <EntradaDoRadar />
       <NotificationPrefsDialog open={prefsOpen} onClose={() => setPrefsOpen(false)} />
       <Onboarding />
@@ -410,7 +388,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </div>
         <div className="flex items-center gap-0.5">
-          <IconButton icon={Bell} label="Notificações" badge={counts.notificacoes} onClick={() => setNotifOpen(true)} />
           <Link href="/comunidade/mensagens" aria-label={`Mensagens${counts.mensagens ? ` (${counts.mensagens} não lidas)` : ''}`} className={cx('relative inline-flex h-9 w-9 items-center justify-center rounded-full text-beon-body hover:bg-beon-soft', focusRing)}>
             <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
             {!!counts.mensagens && <CountBadge n={counts.mensagens} className="absolute -right-0.5 -top-0.5" />}
@@ -433,7 +410,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <IconButton icon={X} label="Fechar menu" onClick={() => setDrawer(false)} />
             </div>
             <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-4">
-              <Navigation path={path} areas={areas} groups={groups} badges={badges} onNavigate={() => setDrawer(false)} onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes} />
+              <Navigation path={path} areas={areas} groups={groups} badges={badges} onNavigate={() => setDrawer(false)} />
             </div>
             <div className="border-t border-beon-line pt-3"><ProfileMenu full onPrefs={() => setPrefsOpen(true)} /></div>
           </div>
@@ -442,7 +419,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex">
         {/* Menu lateral — tablet e desktop: barra flutuante */}
-        {!hidden && <MenuFlutuante path={path} areas={areas} groups={groups} badges={badges} onNotifications={() => setNotifOpen(true)} notificacoes={counts.notificacoes}
+        {!hidden && <MenuFlutuante path={path} areas={areas} groups={groups} badges={badges}
           onPrefs={() => setPrefsOpen(true)} onPublicar={() => openComposer()} topicos={topicos} />}
 
         <main id="conteudo" className={cx('min-w-0 flex-1', hidden ? '' : naComunidade ? 'pb-24 md:pb-10' : 'pb-16 md:pb-0')}>
