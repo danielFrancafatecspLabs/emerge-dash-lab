@@ -4,6 +4,7 @@ import { JiraIndisponivel } from '@/components/jira/JiraIndisponivel'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Download, Maximize2, Presentation } from 'lucide-react'
 import type { SemanalData, SemanalSecaoId } from '@/lib/semanal'
+import { FILTROS_PADRAO, filtroAtivo, filtrosNaUrl, lerFiltrosSemanal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from '@/lib/semanal-filtros'
 import { montarPaginas } from '@/lib/semanal-deck'
 import PresentationOverlay from '@/components/weekly/PresentationOverlay'
 import FitSlide from '@/components/weekly/FitSlide'
@@ -27,6 +28,8 @@ interface Navegacao {
   irPara: (anchor: string) => void
   /** Abre a lista do benefício potencial total. */
   beneficio: () => void
+  /** Troca os filtros de período e laboratório do deck. */
+  filtrar: (f: FiltrosSemanal) => void
 }
 
 function montarSlides(data: SemanalData): SlideDef[] {
@@ -35,9 +38,9 @@ function montarSlides(data: SemanalData): SlideDef[] {
     switch (pg.tipo) {
       case 'capa': return { ...base, render: () => <CapaSlide periodo={pg.periodo} /> }
       case 'objetivo': return { ...base, render: () => <ObjetivoSlide /> }
-      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} /> }
+      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} /> }
       case 'governanca': return { ...base, render: () => <GovernancaSemanalSlide governanca={data.governanca} geradoEm={data.geradoEm} /> }
-      case 'cancelamento': return { ...base, render: () => <CancelamentoSlide cancelamento={pg.cancelamento} dataLabel={pg.dataLabel} /> }
+      case 'cancelamento': return { ...base, render: () => <CancelamentoSlide cancelamento={pg.cancelamento} dataLabel={pg.dataLabel} filtros={data.filtros} /> }
       case 'divisor': return { ...base, render: () => <DivisorSlide linhas={pg.linhas} icone={pg.icone} /> }
       case 'lista': return {
         ...base,
@@ -53,15 +56,30 @@ export default function SemanalDeck() {
   const [error, setError] = useState<string | null>(null)
   const [presentIndex, setPresentIndex] = useState<number | null>(null)
   const [verBeneficio, setVerBeneficio] = useState(false)
+  // Filtros de período e laboratório: ficam na URL (?periodo=2025-1&lab=beon), para o link abrir na mesma visão.
+  const [filtros, setFiltros] = useState<FiltrosSemanal | null>(null)
+  const [carregando, setCarregando] = useState(false)
 
+  useEffect(() => { setFiltros(lerFiltrosSemanal(new URLSearchParams(window.location.search))) }, [])
   useEffect(() => {
-    fetch('/jira/api/semanal', { credentials: 'include' })
+    if (!filtros) return
+    let vivo = true
+    setCarregando(true)
+    fetch(`/jira/api/semanal${filtrosNaUrl(filtros)}`, { credentials: 'include' })
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json()
       })
-      .then(json => setData(json))
-      .catch(err => setError(err.message))
+      .then(json => { if (vivo) { setData(json); setError(null) } })
+      .catch(err => { if (vivo) setError(err.message) })
+      .finally(() => { if (vivo) setCarregando(false) })
+    return () => { vivo = false }
+  }, [filtros])
+
+  const filtrar = useCallback((f: FiltrosSemanal) => {
+    setFiltros(f)
+    const url = `${window.location.pathname}${filtrosNaUrl(f)}${window.location.hash}`
+    window.history.replaceState(null, '', url)
   }, [])
 
   const slides = useMemo(() => (data ? montarSlides(data) : []), [data])
@@ -76,15 +94,16 @@ export default function SemanalDeck() {
   const navPagina: Navegacao = useMemo(() => ({
     irPara: (anchor: string) => document.getElementById(`semanal-${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
     beneficio: () => setVerBeneficio(true),
-  }), [])
+    filtrar,
+  }), [filtrar])
   const navApresentacao = useCallback((anchor: string) => {
     const idx = slides.findIndex(s => s.anchor === anchor)
     if (idx >= 0) setPresentIndex(idx)
   }, [slides])
 
   const slidesApresentacao = useMemo(() => slides.map(s => ({
-    key: s.key, label: s.label, node: s.render({ irPara: navApresentacao, beneficio: () => setVerBeneficio(true) }),
-  })), [slides, navApresentacao])
+    key: s.key, label: s.label, node: s.render({ irPara: navApresentacao, beneficio: () => setVerBeneficio(true), filtrar }),
+  })), [slides, navApresentacao, filtrar])
 
   if (error) return <div className="flex justify-center p-6 sm:pt-12"><JiraIndisponivel detalhe={error} /></div>
   if (!data) return <p className="text-sm text-gray-400">Carregando dados do Jira…</p>
@@ -104,10 +123,17 @@ export default function SemanalDeck() {
             </span>
           )}
           <span className="text-xs text-gray-400">Gerado em {geradoEmLabel} · {slides.length} páginas</span>
+          {data.filtros && filtroAtivo(data.filtros) && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000]">
+              {rotuloPeriodo(data.filtros.periodo)} · {rotuloLab(data.filtros.lab)}
+              <button type="button" onClick={() => filtrar(FILTROS_PADRAO)} className="font-normal text-[#8B0000]/70 underline-offset-2 hover:underline">limpar</button>
+            </span>
+          )}
+          {carregando && <span className="text-xs text-gray-400">Atualizando…</span>}
         </div>
         <div className="flex items-center gap-2">
           <a
-            href="/jira/api/semanal/pptx"
+            href={`/jira/api/semanal/pptx${data.filtros ? filtrosNaUrl(data.filtros) : ''}`}
             download
             className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
             title="Deck completo em PowerPoint editável, com o mesmo design e os dados atuais do Jira"
