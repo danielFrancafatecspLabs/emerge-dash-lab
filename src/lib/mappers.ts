@@ -810,16 +810,18 @@ function calculateExploracaoDias(
  * terminaram a experimentação em cada mês. Mês sem experimento terminado fica de fora.
  */
 /**
- * Tempo de experimentação dos últimos 3 meses (sempre os 3, o atual incluído): média, sem bloqueio e sem outliers, dos
- * experimentos que terminaram a experimentação em cada mês. Mês sem conclusão fica com dias = null (o gráfico mostra o
- * vazio em vez de pular o mês). A mesma população da régua da Jornada (cycleTimeExperimentacaoGeral).
+ * Evolução do tempo de experimentação: em cada um dos últimos meses (12 por padrão, o atual incluído), a média
+ * acumulada de TODOS os experimentos concluídos até o fim daquele mês (sem bloqueio e sem os fora da curva). Mês sem
+ * conclusão repete a média anterior; o último ponto é a régua da Jornada. Antes da primeira conclusão, dias = null.
  */
-export function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date(), meses = 3) {
-  const serie: { mes: string; ano: number; dias: number | null; experimentos: number }[] = []
+export function experimentacaoMensal(registros: { dias: number; fim: number }[], hoje = new Date(), meses = 12) {
+  const serie: { mes: string; ano: number; dias: number | null; experimentos: number; noMes: number }[] = []
   for (let i = meses - 1; i >= 0; i--) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
-    const doMes = registros.filter(r => { const f = new Date(r.fim); return f.getFullYear() === d.getFullYear() && f.getMonth() === d.getMonth() })
-    serie.push({ mes: MESES_ABREV[d.getMonth()], ano: d.getFullYear(), dias: doMes.length ? media(doMes.map(r => r.dias)) : null, experimentos: doMes.length })
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1)
+    const fimDoMes = new Date(hoje.getFullYear(), hoje.getMonth() - i + 1, 1).getTime()
+    const ate = registros.filter(r => r.fim < fimDoMes)
+    const noMes = ate.filter(r => r.fim >= inicio.getTime()).length
+    serie.push({ mes: MESES_ABREV[inicio.getMonth()], ano: inicio.getFullYear(), dias: ate.length ? media(ate.map(r => r.dias)) : null, experimentos: ate.length, noMes })
   }
   return serie
 }

@@ -119,7 +119,7 @@ export const METRICAS: Metrica[] = [
     id: 'cycleExperimentacao', grupo: 'tempo', nome: 'Cycle time da Experimentação', curto: 'Cycle time da Experimentação',
     oQueE: 'Tempo em que o experimento andou de fato: o lead time sem os períodos bloqueados.',
     composicao: [HISTORICO, 'Períodos bloqueados de cada experimento'],
-    calculo: 'Lead time da Experimentação menos os dias bloqueados. No Comparativo, o número do período é a mediana dos experimentos concluídos nele. Na Estratégia (Jornada de Adoção), é a média de dias em Em andamento + Em validação − dias bloqueados dos concluídos, sem os fora da curva (Tukey sobre todos os concluídos, regras.ts); a mesma população vale para cada complexidade e para a série dos últimos 3 meses. O botão "Ver a conta" mostra experimento por experimento.',
+    calculo: 'Lead time da Experimentação menos os dias bloqueados. No Comparativo, o número do período é a mediana dos experimentos concluídos nele. Na Estratégia (Jornada de Adoção), é a média de dias em Em andamento + Em validação − dias bloqueados dos concluídos, sem os fora da curva (Tukey sobre todos os concluídos, regras.ts); a mesma população vale para cada complexidade e para a evolução dos últimos 12 meses (em cada mês, a média de todos os concluídos até ali; o último ponto é a régua). O botão "Ver a conta" mostra experimento por experimento.',
     ondeAparece: ['Comparativo', 'Estratégia'], melhor: 'menor',
   },
   {
