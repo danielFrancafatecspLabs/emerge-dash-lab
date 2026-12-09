@@ -50,21 +50,21 @@ export default function ResumoExecutivo({ data, resultados, jiraUrl }: Props) {
   return (
     <>
       <div className="flex h-full flex-col gap-3">
-        {/* ── Validado x potencial ── */}
+        {/* ── Potencial (esquerda) x validado (direita): do estimado ao confirmado ── */}
         <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col rounded-xl bg-gray-50 px-3.5 py-3 ring-1 ring-inset ring-gray-100"
+            title="Perspectiva de ganho da área de negócio, caso o problema se confirme na experimentação. Soma do portfólio, sem os cancelados.">
+            <p className={`${rotulo} flex items-center gap-1 text-gray-500`}><TrendingUp size={12} aria-hidden />Potencial</p>
+            <p className="mt-1 text-[26px] font-black leading-none tracking-tight text-gray-900">{formatBRL(potencial)}</p>
+            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas · em aberto e hipóteses validadas{repetidos.length ? ' · sem repetidos' : ''}</p>
+            {botao(() => setModal({ title: 'Experimentos contemplados no benefício potencial (regra do Semanal)', epics: resultados.comBeneficio, repetidos }))}
+          </div>
           <div className="flex flex-col rounded-xl bg-gradient-to-br from-[#C0282D] to-[#8F0F05] px-3.5 py-3 text-white"
             title="Benefício confirmado pelas áreas de negócio depois que o experimento comprovou o resultado.">
             <p className={`${rotulo} flex items-center gap-1 text-red-100`}><BadgeCheck size={12} aria-hidden />Validado</p>
             <p className="mt-1 text-[26px] font-black leading-none tracking-tight">{formatBRL(validado)}</p>
             <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-red-100">confirmado pelas áreas de negócio</p>
             {botao(() => setModal({ title: 'Experimentos contemplados no benefício validado', epics: epicsValidados }), true)}
-          </div>
-          <div className="flex flex-col rounded-xl bg-gray-50 px-3.5 py-3 ring-1 ring-inset ring-gray-100"
-            title="Perspectiva de ganho da área de negócio, caso o problema se confirme na experimentação. Soma do portfólio, sem os cancelados.">
-            <p className={`${rotulo} flex items-center gap-1 text-gray-500`}><TrendingUp size={12} aria-hidden />Potencial</p>
-            <p className="mt-1 text-[26px] font-black leading-none tracking-tight text-gray-900">{formatBRL(potencial)}</p>
-            <p className="mb-2.5 mt-1.5 text-[10.5px] leading-snug text-gray-500">estimado pelas áreas · exploração, andamento e hipóteses validadas{repetidos.length ? ' · sem repetidos' : ''}</p>
-            {botao(() => setModal({ title: 'Experimentos contemplados no benefício potencial (regra do Semanal)', epics: resultados.comBeneficio, repetidos }))}
           </div>
         </div>
 
