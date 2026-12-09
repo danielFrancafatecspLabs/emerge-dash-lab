@@ -1,4 +1,5 @@
 import { DashboardData, EpicDetail, Iniciativa, JiraBoardConfiguration } from './types'
+import { ehColunaEmAndamento, ehStatusEmAndamento, ehStatusEmExecucao, ehStatusEmRefinamento, ehStatusEmValidacao } from './metricas/regras'
 import type { ChangelogEntry } from './jira'
 import { formatBeneficioMM, limparDescricao } from './report-utils'
 import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
@@ -265,14 +266,17 @@ function semBeneficioPotencial(e: EpicDetail): boolean {
 
 export { etapaValidada, type EtapaValidada } from './hipoteses'
 
-/** Status dos Epics em exploração: as colunas Backlog e Refinamento do board de Experimentação. */
+/**
+ * Status dos Epics em exploração: a coluna Backlog do board de Experimentação. Em refinamento conta como
+ * Em andamento (regra única em lib/metricas/regras.ts), então fica fora daqui.
+ */
 export function statusIdsDeExploracao(board2735Config?: JiraBoardConfiguration): string[] {
   const ids: string[] = []
   for (const [statusId, colNome] of buildColunaPorStatusId(board2735Config)) {
-    if (colNome.includes('BACKLOG') || colNome.includes('REFINAMENTO')) ids.push(statusId)
+    if (colNome.includes('BACKLOG') && !ehColunaEmAndamento(colNome)) ids.push(statusId)
   }
-  // Sem a configuração do board (ex.: dados de amostra), os IDs conhecidos do board de Experimentação.
-  return ids.length ? ids : ['10004', '10139']
+  // Sem a configuração do board (ex.: dados de amostra), o ID conhecido do Backlog do board de Experimentação.
+  return ids.length ? ids : ['10004']
 }
 
 function buildColunaPorStatusId(boardConfig?: JiraBoardConfiguration): Map<string, string> {
@@ -500,13 +504,14 @@ export function contarMotivosCancelamento(
  * entrada (Solicitação/Iniciativas -> Critérios de Entrada -> Experimento
  * aprovado).
  *
- * - Backlog: Epics do board de Experimentação em "BACKLOG" (id 10004) +
- *   "Em refinamento" (id 10139) — experimentos JÁ aprovados, só não começaram.
+ * - Backlog: Epics do board de Experimentação em "BACKLOG" (id 10004) —
+ *   experimentos JÁ aprovados, só não começaram (Em refinamento conta como Em andamento).
  *   Não confundir com "Pendente para Análise" (ver abaixo), que são as
  *   Iniciativas do board de Ideação, ainda não viraram experimento.
  * - Aguardando piloto / Piloto / Em escala: Iniciativas nos respectivos
  *   status do board de Ideação.
- * - Em andamento: Epics em "Em andamento" (id 3) + "Em validação"/"EM VALIDAÇÃO" (id 10204).
+ * - Em andamento: Epics em "Em refinamento" (id 10139) + "Em andamento" (id 3) + "Em validação" (id 10204),
+ *   pela regra única de lib/metricas/regras.ts.
  * - Cancelados: Epics em "Cancelado"/"CANCELADO" (id 10015, não confirmado
  *   nesse board — ajustar se o id real for outro). O card traz os 3
  *   principais motivos, extraídos do campo "Motivo de Bloqueio"
@@ -549,7 +554,7 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   // mesmo status ID para colunas diferentes em boards diferentes).
   const backlogStatusIds = new Set(statusIdsDeExploracao(board2735Config))
 
-  const backlogEpics = data.allEpics.filter(e => backlogStatusIds.has(e.status.id))
+  const backlogEpics = data.allEpics.filter(e => backlogStatusIds.has(e.status.id) && !ehStatusEmAndamento(e.status) && !epicCancelado(e))
   const backlogCount = backlogEpics.length
 
   const aguardandoInis = data.iniciativas.filter(i => etapaValidada(i.status) === 'aguardando')
@@ -557,8 +562,9 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   const escalaInis = data.iniciativas.filter(i => etapaValidada(i.status) === 'escala')
 
   const canceladosEpics = data.allEpics.filter(epicCancelado)
-  const emAndamentoEpics = data.allEpics.filter(e => !epicCancelado(e) && (e.status?.id === '3' || e.status?.name === 'Em andamento'))
-  const emValidacaoEpics = data.allEpics.filter(e => !epicCancelado(e) && (e.status?.id === '10204' || e.status?.name === 'EM VALIDAÇÃO' || e.status?.name === 'Em validação'))
+  // Em andamento (regra única em lib/metricas/regras.ts): Em refinamento + Em andamento + Em validação.
+  const emAndamentoEpics = data.allEpics.filter(e => !epicCancelado(e) && (ehStatusEmRefinamento(e.status) || ehStatusEmExecucao(e.status)))
+  const emValidacaoEpics = data.allEpics.filter(e => !epicCancelado(e) && ehStatusEmValidacao(e.status))
   const concluidosEpics = data.allEpics.filter(ehExperimentoConcluido)
 
   const emAndamentoCount = emAndamentoEpics.length + emValidacaoEpics.length

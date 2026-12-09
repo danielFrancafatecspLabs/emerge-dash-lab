@@ -1,8 +1,10 @@
 import type { JiraIssue } from '@/lib/types'
+import { ehStatusEmAndamento, ehStatusEmValidacao } from '@/lib/metricas/regras'
 
 // "O que estamos experimentando agora": os Experimentos (Epics do board de Experimentação) em andamento ou em validação,
 // mostrados na Comunidade só pelo nome da Iniciativa-mãe e pela Diretoria. Nada de custos, benefícios ou sponsors.
-// Mesmo critério de "em andamento" da Semanal (lib/weekly.ts): status 3 (Em andamento) e 10204 (Em validação).
+// Mesmo critério de "em andamento" de todos os reportes (regra única em lib/metricas/regras.ts): Em refinamento e Em
+// andamento aparecem como "Em andamento"; Em validação, como "Em validação".
 
 export type FaseDoExperimento = 'Em andamento' | 'Em validação'
 
@@ -23,9 +25,8 @@ const sem = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, 
 
 export function faseDoExperimento(status: { id?: string; name?: string } | undefined): FaseDoExperimento | null {
   if (!status) return null
-  const nome = sem(status.name ?? '')
-  if (status.id === '3' || nome === 'em andamento') return 'Em andamento'
-  if (status.id === '10204' || nome === 'em validacao') return 'Em validação'
+  if (ehStatusEmValidacao(status)) return 'Em validação'
+  if (ehStatusEmAndamento(status)) return 'Em andamento'
   return null
 }
 

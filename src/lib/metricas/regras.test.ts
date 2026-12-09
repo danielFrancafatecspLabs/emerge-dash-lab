@@ -30,3 +30,18 @@ describe('regras das métricas', () => {
     expect(s.map(p => [p.noMes.length, p.acumulado])).toEqual([[2, 2], [1, 3]])
   })
 })
+
+describe('em andamento (regra única)', () => {
+  it('soma Em refinamento, Em andamento e Em validação', async () => {
+    const { ehStatusEmAndamento, ehStatusEmRefinamento, ehColunaEmAndamento } = await import('./regras')
+    expect(ehStatusEmAndamento({ id: '10139', name: 'Em refinamento' })).toBe(true)
+    expect(ehStatusEmAndamento({ id: '999', name: 'Em refinamento (migrated)' })).toBe(true)
+    expect(ehStatusEmAndamento({ id: '3', name: 'Em andamento' })).toBe(true)
+    expect(ehStatusEmAndamento({ id: '10204', name: 'EM VALIDAÇÃO' })).toBe(true)
+    expect(ehStatusEmAndamento({ id: '10004', name: 'BACKLOG' })).toBe(false)
+    expect(ehStatusEmAndamento({ id: '10019', name: 'Concluído' })).toBe(false)
+    expect(ehStatusEmRefinamento({ id: '3', name: 'Em andamento' })).toBe(false)
+    expect(ehColunaEmAndamento('Em refinamento')).toBe(true)
+    expect(ehColunaEmAndamento('BACKLOG')).toBe(false)
+  })
+})

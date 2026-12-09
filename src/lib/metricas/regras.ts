@@ -69,3 +69,27 @@ export function porMes<T>(itens: T[], meses: { mes: string; ano: number; mesIdx:
     return { ...m, noMes, acumulado }
   })
 }
+
+// ── Em andamento (experimentos do board de Experimentação) ─────────────────────────────────────────────────
+// Regra única, usada por Semanal, Weekly, Estratégia, Comparativo, Operacional, Exploração e agente de analytics:
+// Em andamento = Em refinamento + Em andamento + Em validação (sem cancelados). Exploração fica só com o Backlog.
+
+type StatusJira = { id?: string | null; name?: string | null } | null | undefined
+
+/** Experimento em Em refinamento (id 10139 ou o nome, inclusive "Em refinamento (migrated)"). */
+export const ehStatusEmRefinamento = (s: StatusJira) => s?.id === '10139' || normalizarStatus(s?.name).includes('REFINAMENTO')
+
+/** Experimento em Em andamento propriamente dito (id 3 ou o nome). */
+export const ehStatusEmExecucao = (s: StatusJira) => s?.id === '3' || normalizarStatus(s?.name) === 'EM ANDAMENTO'
+
+/** Experimento em Em validação (id 10204 ou o nome). */
+export const ehStatusEmValidacao = (s: StatusJira) => s?.id === '10204' || normalizarStatus(s?.name) === 'EM VALIDACAO'
+
+/** A fase "Em andamento" de todos os reportes: Em refinamento + Em andamento + Em validação. */
+export const ehStatusEmAndamento = (s: StatusJira) => ehStatusEmRefinamento(s) || ehStatusEmExecucao(s) || ehStatusEmValidacao(s)
+
+/** Coluna do board de Experimentação que conta como "Em andamento" (pelo nome da coluna). */
+export const ehColunaEmAndamento = (coluna: string | null | undefined) => {
+  const c = normalizarStatus(coluna)
+  return c.includes('REFINAMENTO') || c.includes('ANDAMENTO') || c.includes('VALIDA')
+}

@@ -15,7 +15,7 @@ export default function Top5Experimentos({ data }: Props) {
   if (top5.length === 0) {
     return (
       <div className="flex items-center justify-center h-full py-6 text-center text-gray-400" style={{ fontSize: 11 }}>
-        Nenhum experimento com valor potencial informado
+        Nenhum experimento com benefício potencial informado no período
       </div>
     )
   }

@@ -53,11 +53,12 @@ describe('montarPainelExploracao', () => {
   ]
   const epics = [
     epic('GL-20', { parentKey: 'GL-2' }),
-    epic('GL-21', { status: { id: '10139', name: 'Em refinamento' }, beneficioQuantitativo: 500_000 }),
+    epic('GL-21', { beneficioQuantitativo: 500_000 }),
     epic('GL-22', { diretoria: null, dominio: 'Engenharia', sponsor: null }),
     epic('GL-23', { parentKey: 'GL-9', timeResponsavel: null, diretoria: 'Marketing', sponsor: 'Fábio Nahoum' }),
     epic('GL-24', { status: { id: '3', name: 'Em andamento' } }),                                      // em execução: fora
     epic('GL-25', { status: { id: '10015', name: 'Cancelado' } }),                                     // cancelado: fora
+    epic('GL-26', { status: { id: '10139', name: 'Em refinamento' } }),                                // em refinamento conta como em andamento: fora
   ]
   const p = montarPainelExploracao(dados(iniciativas, epics), undefined, HOJE)
 
@@ -91,7 +92,7 @@ describe('montarPainelExploracao', () => {
       ['TI / Operações', 2, ['Almir Alves']], ['Engenharia', 1, []],
     ])
     const status = epics.slice(0, 2).map(e => p.grupos.flatMap(g => g.diretorias.flatMap(d => d.itens)).find(i => i.key === e.key)?.status)
-    expect(status).toEqual(['Backlog Experimentação', 'Exploração'])
+    expect(status).toEqual(['Backlog Experimentação', 'Backlog Experimentação'])
   })
 
   it('usa o status do Jira quando a iniciativa não tem descrição', () => {

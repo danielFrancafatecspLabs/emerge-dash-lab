@@ -1,4 +1,5 @@
 import { epicCancelado, getPipelineStage } from '@/lib/mappers'
+import { ehStatusEmExecucao, ehStatusEmRefinamento, ehStatusEmValidacao } from '../metricas/regras'
 import { getPeriodoIntervalo, isDataNoPeriodo, type PeriodoFiltro } from '@/lib/periodo-filter'
 import { epicBloqueado } from '@/lib/bloqueio'
 import { ehExperimentoConcluido } from '@/lib/concluido'
@@ -74,8 +75,9 @@ export function hipoteses(iniciativas: Iniciativa[], epics: EpicDetail[]): Hipot
 
 // ── Funil (as contagens que a tela mostra) ────────────────────────────────────────────────────
 
-const emAndamento = (e: EpicDetail) => e.status?.id === '3' || e.status?.name === 'Em andamento'
-const emValidacao = (e: EpicDetail) => e.status?.id === '10204' || e.status?.name === 'EM VALIDAÇÃO' || e.status?.name === 'Em validação'
+// Em andamento (regra única em lib/metricas/regras.ts): Em refinamento + Em andamento; Em validação à parte, para o detalhado.
+const emAndamento = (e: EpicDetail) => !ehCancelado(e) && (ehStatusEmRefinamento(e.status) || ehStatusEmExecucao(e.status))
+const emValidacao = (e: EpicDetail) => !ehCancelado(e) && ehStatusEmValidacao(e.status)
 
 export interface ContagensDoFunil {
   total: number

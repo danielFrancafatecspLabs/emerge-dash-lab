@@ -8,8 +8,8 @@ import type { SemanalBeneficioDetalhe } from '@/lib/semanal'
 import type { EpicConsiderado } from '@/lib/weekly'
 
 const GRUPOS: { id: EpicConsiderado['grupo']; titulo: string; descricao: string }[] = [
-  { id: 'exploracao', titulo: 'Em exploração', descricao: 'Backlog e Em refinamento' },
-  { id: 'andamento', titulo: 'Em andamento', descricao: 'Em andamento e Em validação' },
+  { id: 'exploracao', titulo: 'Em exploração', descricao: 'Backlog' },
+  { id: 'andamento', titulo: 'Em andamento', descricao: 'Em refinamento, Em andamento e Em validação' },
   { id: 'validada', titulo: 'Hipóteses validadas', descricao: 'Concluídos com a iniciativa em Aguardando piloto, Piloto ou Escala' },
 ]
 

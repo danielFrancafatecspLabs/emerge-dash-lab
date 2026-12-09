@@ -1,4 +1,5 @@
 'use client'
+import { ehStatusEmAndamento } from '@/lib/metricas/regras'
 
 import { useState, useEffect } from 'react'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
@@ -16,7 +17,7 @@ const DONUT_COLORS: Record<string, string> = {
   'DESCONTINUADO':  '#EF4444',
 }
 
-const DONUT_ORDER = ['CONCLUÍDO', 'EM ANDAMENTO', 'EM REFINAMENTO', 'BACKLOG', 'DESCONTINUADO']
+const DONUT_ORDER = ['CONCLUÍDO', 'EM ANDAMENTO', 'BACKLOG', 'DESCONTINUADO']
 
 // Agrupa status em 5 categorias para o donut
 function buildDonutData(data: DashboardData) {
@@ -25,16 +26,14 @@ function buildDonutData(data: DashboardData) {
   const fatia = (name: string) => getEpicsForDonutSlice(data, name).length
   const concluido = fatia('CONCLUÍDO')
   const descontinuado = fatia('DESCONTINUADO')
-  const emRefinamento = fatia('EM REFINAMENTO')
   const backlog = fatia('BACKLOG')
-  // Em andamento: tudo que não é concluído, cancelado, backlog, refinamento
+  // Em andamento: tudo que não é concluído, cancelado nem backlog (Em refinamento entra aqui: regra única em lib/metricas/regras.ts)
   const emAndamento = fatia('EM ANDAMENTO')
 
   return DONUT_ORDER.map(name => ({
     name,
     value: name === 'CONCLUÍDO' ? concluido
          : name === 'EM ANDAMENTO' ? emAndamento
-         : name === 'EM REFINAMENTO' ? emRefinamento
          : name === 'BACKLOG' ? backlog
          : descontinuado,
     color: DONUT_COLORS[name],
@@ -47,10 +46,9 @@ function getEpicsForDonutSlice(data: DashboardData, name: string): EpicDetail[] 
   switch (name) {
     case 'CONCLUÍDO':      return epics.filter(e => e.status?.id === '10019')
     case 'DESCONTINUADO':  return data.allEpics.filter(epicCancelado)
-    case 'EM REFINAMENTO': return epics.filter(e => e.status?.id === '10139')
-    case 'BACKLOG':        return epics.filter(e => e.status?.id === '10004')
+    case 'BACKLOG':        return epics.filter(e => e.status?.id === '10004' && !ehStatusEmAndamento(e.status))
     case 'EM ANDAMENTO':   return epics.filter(e =>
-      e.status?.id !== '10019' && e.status?.id !== '10139' && e.status?.id !== '10004'
+      e.status?.id !== '10019' && (e.status?.id !== '10004' || ehStatusEmAndamento(e.status))
     )
     default: return []
   }
