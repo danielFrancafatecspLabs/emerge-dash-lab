@@ -288,7 +288,8 @@ function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id:
       }
       slide.addShape('line', { x: I(cx + 17), y: I(top + 104), w: I(L.larguraColuna - 34), h: 0, line: { color: PC.linha, width: 0.75 } })
       texto(slide, 'Benefício potencial', cx + 17, top + 124, 200, 18, { fontSize: P(12), color: PC.apagado })
-      const valor = i === 0 ? 'Em análise' : reaisMi(i === 1 ? r.experimentacao.beneficio : r.escala.beneficio)
+      // Exploração: o valor quando algum item tem benefício; sem nenhum, "Em análise".
+      const valor = i === 0 ? (r.exploracao.beneficio > 0 ? reaisMi(r.exploracao.beneficio) : 'Em análise') : reaisMi(i === 1 ? r.experimentacao.beneficio : r.escala.beneficio)
       texto(slide, valor, cx + 17, top + 146, L.larguraColuna - 34, 40, { fontSize: P(28), bold: true, color: PC.vermelho, valign: 'middle' })
     }
     slide.addShape('line', { x: I(cx + 17), y: I(top + 238), w: I(L.larguraColuna - 34), h: 0, line: { color: PC.linha, width: 0.75 } })

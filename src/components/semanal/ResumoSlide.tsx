@@ -175,7 +175,8 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
             + {r.exploracao.ideiasNaoAvaliadas} IDEIAS NÃO AVALIADAS
           </div>
         )}
-        <Beneficio texto="Em análise" />
+        {/* Exploração: o valor quando algum item tem benefício; sem nenhum, "Em análise". */}
+        <Beneficio texto={r.exploracao.beneficio > 0 ? reaisMi(r.exploracao.beneficio) : 'Em análise'} />
       </>
     ) },
     { numero: r.experimentacao.experimentos, rotulo: 'experimentos', detalhes: 'andamento', fase: 'experimentacao', conteudo: <Beneficio texto={reaisMi(r.experimentacao.beneficio)} /> },
