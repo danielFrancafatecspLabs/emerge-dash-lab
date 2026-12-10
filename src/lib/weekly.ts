@@ -6,9 +6,9 @@ import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
 
 const epicCancelado = (e: Pick<EpicDetail, 'status'>) => e.status?.id === '10015' || nomeDeCancelado(e.status?.name)
 import { buildGovernancaData, SAMPLE_GOVERNANCA_DATA, type GovernancaData } from './governanca'
-import { convertidos, etapaValidada } from './hipoteses'
+import { etapaValidada } from './hipoteses'
 import { classificarNoPotencial, GRUPOS_DO_POTENCIAL, type GrupoNoPotencial } from './metricas/potencial'
-import { totalValidado, validadoDoExperimento, validadosAte, type BeneficioValidado } from './estrategia/validados'
+import { totalValidado, validadosAte, validadosPorExperimento, type BeneficioValidado } from './estrategia/validados'
 
 const EPICOS_CANCELADOS_CSV = `Chave;Título;Descrição;Business Owner (BO);Sponsor;Iniciativa Pai;Data Cancelamento;Último Comentário;Link Jira
 GL-817;Agente para Treinamento Comercial;Capacitar a força de vendas através de simulações conversacionais de atendimento e contorno de objeções guiadas por IA.;Ronaldo Domingues;Leandro Bueno;GL-809;26/09/2026 00:30;Direcionado para Dados & IA avaliar solução. Área de negócio optou por não seguir realizar experimentação no dia 25/09.;https://clarobr.atlassian.net/browse/GL-817
@@ -210,8 +210,8 @@ export interface WeeklyData {
   taxaOportunidadesParaExperimentos: number
   conversaoPiloto: number
   conversaoEscala: number
-  conversaoPilotoNumerador: number   // experimentos concluídos com a iniciativa em Aguardando piloto, Em piloto ou Em escala
-  conversaoEscalaNumerador: number   // experimentos concluídos com a iniciativa em Em escala
+  conversaoPilotoNumerador: number   // iniciativas já em Piloto ou Em escala (numerador da conversaoPiloto)
+  conversaoEscalaNumerador: number   // iniciativas já em Em escala (numerador da conversaoEscala)
   conversaoDenominador: number       // total de experimentos aprovados (mesmo total do slide 1 — total de Epics)
   /** Indicadores de cadastro sobre os Epics considerados (ver EpicConsiderado); `base` é quantos são. */
   semBeneficio: { count: number; pct: number; base: number }
@@ -566,7 +566,6 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   const backlogEpics = data.allEpics.filter(e => backlogStatusIds.has(e.status.id) && !ehStatusEmAndamento(e.status) && !epicCancelado(e))
   const backlogCount = backlogEpics.length
 
-  const iniciativaDoEpic = new Map(data.iniciativas.map(i => [i.key, i.status]))
   const aguardandoInis = data.iniciativas.filter(i => etapaValidada(i.status) === 'aguardando')
   const pilotoInis = data.iniciativas.filter(i => etapaValidada(i.status) === 'piloto')
   const escalaInis = data.iniciativas.filter(i => etapaValidada(i.status) === 'escala')
@@ -640,12 +639,8 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   // Pela etapa da iniciativa (coluna do board de Ideação; lib/hipoteses.ts), a mesma das fases acima.
   const countEmPiloto = pilotoInis.length
   const countEmEscala = escalaInis.length
-  // Conversão em épicos (lib/hipoteses.ts, convertidos): concluídos com a iniciativa em piloto (aguardando, em piloto,
-  // em escala) e em escala, sobre o total de experimentos.
-  const conv = convertidos(data.allEpics, e => (e.parentKey ? iniciativaDoEpic.get(e.parentKey) : null))
-  const countChegouAPiloto = conv.piloto.length
-  const conversaoPiloto = pct(countChegouAPiloto, experimentosAprovados)
-  const conversaoEscala = pct(conv.escala.length, experimentosAprovados)
+  const conversaoPiloto = pct(countEmPiloto + countEmEscala, experimentosAprovados)
+  const conversaoEscala = pct(countEmEscala, experimentosAprovados)
 
   const totalEpics = experimentosAprovados
   // Universo do benefício potencial e dos indicadores de cadastro (regra única em lib/metricas/potencial.ts): tudo o
@@ -660,12 +655,13 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   const refutadosCount = data.allEpics.filter(e => classes.get(e.key)?.fora === 'refutado').length
   // O validado sai do potencial e entra no Validado; a validação vale a partir do ano em que aconteceu.
   const validados = validadosAte(data.periodo)
+  const validadoDe = validadosPorExperimento(data.allEpics, data.iniciativas, validados)
   const considerado = (e: EpicDetail): EpicConsiderado => {
     const mae = e.parentKey ? iniciativaPorKey.get(e.parentKey) : undefined
     const c = classes.get(e.key)!
     return {
       key: e.key, nome: e.nome, grupo: c.grupo!, status: e.status.name, nota: c.detalhe,
-      validado: validadoDoExperimento(e, validados)?.nome ?? null,
+      validado: validadoDe.get(e.key)?.nome ?? null,
       iniciativa: mae ? { key: mae.key, nome: mae.nome, status: mae.status.name } : null,
       beneficio: (e.beneficioQuantitativo ?? 0) > 0 ? e.beneficioQuantitativo : null,
       semBeneficio: semBeneficioPotencial(e),
@@ -712,8 +708,8 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
     taxaOportunidadesParaExperimentos,
     conversaoPiloto,
     conversaoEscala,
-    conversaoPilotoNumerador: countChegouAPiloto,
-    conversaoEscalaNumerador: conv.escala.length,
+    conversaoPilotoNumerador: countEmPiloto + countEmEscala,
+    conversaoEscalaNumerador: countEmEscala,
     conversaoDenominador: experimentosAprovados,
     semBeneficio: { count: semBeneficioCount, pct: pct(semBeneficioCount, epicsConsiderados.length), base: epicsConsiderados.length },
     semSponsor: { count: semSponsorCount, pct: pct(semSponsorCount, epicsConsiderados.length), base: epicsConsiderados.length },

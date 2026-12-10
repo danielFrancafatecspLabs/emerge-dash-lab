@@ -169,9 +169,9 @@ describe('o que fica fora do benefício potencial', () => {
     epic('GL-7', null, { beneficioQuantitativo: 5 }),                             // em andamento: conta
     // Refutada pela mãe, mas validada por ajuste manual (ajustes-hipoteses.ts): conta
     epic('GL-8', 'GL-200', { nome: 'Aceitação Remota de Elementos da Rede com Visão Computacional', status: CONCLUIDO, beneficioQuantitativo: 6 }),
-    // Smart Capex: o ciclo 1 terminou sem a mãe validada, mas o ciclo 2 segue em andamento: o ciclo 1 conta
-    epic('GL-9', 'GL-300', { nome: 'Smart Capex', status: CONCLUIDO, beneficioQuantitativo: 8 }),
-    epic('GL-10', 'GL-301', { nome: 'Smart Capex — Ciclo 2', beneficioQuantitativo: null }),
+    // O ciclo 1 terminou sem a mãe validada, mas o ciclo 2 segue em andamento: o ciclo 1 conta
+    epic('GL-9', 'GL-300', { nome: 'Roteirização de Campo', status: CONCLUIDO, beneficioQuantitativo: 8 }),
+    epic('GL-10', 'GL-301', { nome: 'Roteirização de Campo — Ciclo 2', beneficioQuantitativo: null }),
   ]
   const data = {
     allEpics: epics,
@@ -239,5 +239,23 @@ describe('etapas da iniciativa pela coluna do board de Ideação', () => {
     expect(etapaValidada(s('PRONTO PARA EXECUÇÃO', '10067', 'PRONTO PARA EXECUÇÃO'))).toBeNull()
     // O status tem o id de Em piloto, mas o time o deixou na coluna Concluído: vale a coluna
     expect(etapaValidada(s('Concluído', '12847', 'EM PILOTO'))).toBeNull()
+  })
+})
+
+describe('o validado sai do potencial em qualquer período, pela chave ou pelo nome', () => {
+  it('outro ciclo do validado, com outra chave e outra mãe, também sai do potencial', () => {
+    const ciclo2 = epic('GL-950', 'GL-949', { nome: 'Integridade do Produto — Ciclo 2', status: ANDAMENTO, beneficioQuantitativo: 254 })
+    const filho = epic('GL-960', 'GL-959', { nome: 'Assistente de faturas', status: ANDAMENTO, beneficioQuantitativo: 30 })
+    const outro = epic('GL-30', 'GL-300', { status: ANDAMENTO, beneficioQuantitativo: 40 })
+    const data = {
+      allEpics: [ciclo2, filho, outro],
+      iniciativas: [ini('GL-949', EXPERIMENTACAO, [ciclo2]), { ...ini('GL-959', EXPERIMENTACAO, [filho]), nome: 'Smart Capex' }, ini('GL-300', EXPERIMENTACAO, [outro])],
+      mercadosSegmento: [], pilotoStatusIds: [], escalaStatusIds: [],
+    } as unknown as DashboardData
+    for (const d of [data, filtrarDashboardData(data, { tipo: 'tudo' })]) {
+      const r = resultadosDaEstrategia(d)
+      expect(r.beneficio).toBe(40)
+      expect(buildWeeklyData(d).beneficioConsiderado).toBe(40)
+    }
   })
 })

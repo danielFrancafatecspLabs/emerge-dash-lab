@@ -3,7 +3,7 @@ import type { ChangelogEntry } from './jira'
 import type { DashboardData, EpicDetail, Iniciativa } from './types'
 import type { EpicConsiderado, WeeklyData } from './weekly'
 import { limparDescricao } from './report-utils'
-import { contarHipoteses, convertidos } from './hipoteses'
+import { contarHipoteses } from './hipoteses'
 import { entradaDeEpic, entradaDeIniciativa, montarGovernanca, type EntradaGov, type SemanalGovernanca } from './semanal-governanca'
 
 /**
@@ -434,9 +434,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const emValidacao = (e: EpicDetail) => ehStatusEmValidacao(e.status)
   const andamentoEpics = epicsDe('andamento')
 
-  const conv = convertidos(data.allEpics, e => (e.parentKey ? statusDaIniciativa.get(e.parentKey) : null))
   const resumo = montarResumo({
-    convertidosPiloto: conv.piloto.length, convertidosEscala: conv.escala.length,
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
@@ -502,9 +500,6 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
 
 interface ResumoInput {
   total: number
-  /** Conversões em épicos (lib/hipoteses.ts, convertidos): concluídos com a mãe em piloto (aguardando, em piloto, em escala) e em escala. */
-  convertidosPiloto: number
-  convertidosEscala: number
   backlog: SemanalRow[]
   andamento: SemanalRow[]
   aguardando: SemanalRow[]
@@ -560,11 +555,10 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     },
     escala: { experimentos: i.escala.length, beneficio: soma(i.escala) },
     metricas: [
-      // Conversão em épicos: experimentos concluídos cuja iniciativa foi para piloto (ou escala) ÷ total de experimentos.
-      { titulo: 'Conversão para piloto', pct: pct1(i.convertidosPiloto, totalFatias),
-        descricao: `${i.convertidosPiloto} de ${totalFatias} experimentos concluídos com a iniciativa em piloto ou escala` },
-      { titulo: 'Conversão para escala', pct: pct1(i.convertidosEscala, totalFatias),
-        descricao: `${i.convertidosEscala} de ${totalFatias} experimentos concluídos com a iniciativa em escala` },
+      { titulo: 'Conversão para piloto', pct: pct1(i.piloto.length + i.escala.length, totalFatias),
+        descricao: `${i.piloto.length + i.escala.length} de ${totalFatias} experimentos aprovados já realizaram piloto` },
+      { titulo: 'Conversão para escala', pct: pct1(i.escala.length, totalFatias),
+        descricao: `${i.escala.length} de ${totalFatias} experimentos aprovados já em escala` },
     ],
   }
 }
@@ -682,7 +676,6 @@ export const SAMPLE_SEMANAL_DATA: SemanalData = (() => {
   const sec = (id: SemanalSecaoId) => secoes.find(s => s.id === id)!.rows
   const ativos = [...sec('backlog'), ...sec('andamento')]
   const resumo = montarResumo({
-    convertidosPiloto: sec('aguardando').length + sec('piloto').length + sec('escala').length, convertidosEscala: sec('escala').length,
     total: 210, backlog: sec('backlog'), andamento: sec('andamento'), aguardando: sec('aguardando'),
     piloto: sec('piloto'), escala: sec('escala'), cancelados: 88, refutadas: 60, ideiasNaoAvaliadas: 45,
     validadas: sec('aguardando').length + sec('piloto').length + sec('escala').length, exploracao: sec('backlog').length,

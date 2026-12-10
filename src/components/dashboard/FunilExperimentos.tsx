@@ -1,6 +1,5 @@
 'use client'
 
-import { convertidos } from '@/lib/hipoteses'
 import { useState, useMemo } from 'react'
 import {
   MousePointer2, FlaskConical, CheckCircle2, Clock, Ban, FileSearch, Rocket, Target, AlertCircle, Layers,
@@ -51,11 +50,6 @@ export default function FunilExperimentos({ data, resultados }: Props) {
   const aguardandoPiloto = h.porEtapa['AGUARDANDO PILOTO'].length
   const emPiloto = h.porEtapa['EM PILOTO'].length
   const emEscala = h.porEtapa['EM ESCALA'].length
-  // Conversão em épicos (lib/hipoteses.ts, convertidos): concluídos com a iniciativa em piloto (aguardando, em piloto,
-  // em escala) e em escala, sobre o total de experimentos — a mesma conta do Semanal.
-  const statusDaMae = new Map(data.iniciativas.map(i => [i.key, i.status]))
-  const conv = convertidos(data.allEpics, e => (e.parentKey ? statusDaMae.get(e.parentKey) : null))
-  const chegouAPiloto = conv.piloto.length
   const iniciativasPorCamada: Record<string, Iniciativa[]> = {
     aguardando: h.porEtapa['AGUARDANDO PILOTO'], piloto: h.porEtapa['EM PILOTO'], escala: h.porEtapa['EM ESCALA'],
   }
@@ -194,8 +188,8 @@ export default function FunilExperimentos({ data, resultados }: Props) {
   // exatamente como no slide do Semanal (lib/semanal.ts, montarResumo).
   const pct1 = (n: number) => (totalExperimentos > 0 ? Math.round((n / totalExperimentos) * 1000) / 10 : 0)
   const conversoes = [
-    { rotulo: 'Para piloto', valor: pct1(chegouAPiloto), base: `${chegouAPiloto} de ${totalExperimentos} experimentos`, dica: 'Conversão para piloto: experimentos concluídos com a iniciativa em Aguardando piloto, Em piloto ou Em escala ÷ total de experimentos', cor: RED_700 },
-    { rotulo: 'Para escala', valor: pct1(conv.escala.length), base: `${conv.escala.length} de ${totalExperimentos} experimentos`, dica: 'Conversão para escala: experimentos concluídos com a iniciativa em Em escala ÷ total de experimentos', cor: RED_800 },
+    { rotulo: 'Para piloto', valor: pct1(emPiloto + emEscala), base: `${emPiloto + emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para piloto: iniciativas em piloto ou em escala ÷ total de experimentos', cor: RED_700 },
+    { rotulo: 'Para escala', valor: pct1(emEscala), base: `${emEscala} de ${totalExperimentos} experimentos`, dica: 'Conversão para escala: iniciativas em escala ÷ total de experimentos', cor: RED_800 },
     { rotulo: 'Validação', valor: pctDe(validadas, decididas), base: `${validadas} de ${decididas} concluídos`, dica: 'Taxa de validação: hipóteses validadas ÷ experimentos concluídos', cor: RED_400 },
   ]
 
