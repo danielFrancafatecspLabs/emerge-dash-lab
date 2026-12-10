@@ -58,10 +58,10 @@ export const METRICAS: Metrica[] = [
     ondeAparece: ['Semanal', 'Weekly', 'Estratégia'], melhor: null,
   },
   {
-    id: 'avaliados', grupo: 'funil', nome: 'Experimentos avaliados', curto: 'Avaliados no período',
-    oQueE: 'Quantos experimentos entraram no portfólio no período: cada ideia que virou experimento para ser avaliada.',
-    composicao: [BOARD_EXP, 'Data de criação de cada experimento'],
-    calculo: 'Contagem dos experimentos criados no período, mês a mês e acumulada. Mesma base do total do Semanal.',
+    id: 'avaliados', grupo: 'funil', nome: 'Experimentos no período', curto: 'Experimentos no período',
+    oQueE: 'Quantos experimentos o portfólio teve no período: os que terminaram nele e os que estão em aberto.',
+    composicao: [BOARD_EXP, 'Data de conclusão, de cancelamento ou de criação de cada experimento'],
+    calculo: 'Concluído conta pela data de conclusão; cancelado, pela de cancelamento; em aberto, pela de criação (lib/concluido.ts, dataDoExperimento). Contagem mês a mês e acumulada. É o mesmo total do Funil da Estratégia e do Semanal.',
     ondeAparece: ['Estratégia', 'Monitoramento', 'Mapa de Métricas'], melhor: 'maior',
   },
   {

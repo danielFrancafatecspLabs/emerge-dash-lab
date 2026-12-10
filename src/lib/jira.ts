@@ -73,6 +73,7 @@ const FIELDS_INICIATIVA = [
 const FIELDS_EPIC = [
   'summary', 'status', 'issuetype', 'parent', 'description', 'priority', 'created',
   'updated', // permite reaproveitar changelog e comentário de quem não mudou (atualização incremental)
+  'statuscategorychangedate', // data da conclusão/cancelamento quando o histórico não vem (período estável)
   'customfield_30014', // Domínio (Empresarial / PME / outros) (was customfield_11661)
   'customfield_13406', // Motivo de Bloqueio
   'customfield_10021', // Flagged (Impediment)
@@ -316,10 +317,16 @@ async function chavesNaBuscaDoFiltro(filterId: number | string): Promise<Set<str
  * mais. Se a busca discordar demais do board (filtro diferente, sem permissão), ela é ignorada: melhor não descartar
  * nada do que descartar errado.
  */
-export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null): { issues: JiraIssue[]; arquivadas: string[] } {
+export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null, agora = Date.now()): { issues: JiraIssue[]; arquivadas: string[] } {
   const marcadas = (i: JiraIssue) => !!(i.fields as unknown as { archiveddate?: unknown })?.archiveddate
   const buscaConfiavel = !!naBusca && naBusca.size > 0 && issues.filter(i => naBusca.has(i.key)).length >= issues.length * 0.8
-  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel && !naBusca!.has(i.key))
+  // O índice de busca do Jira atrasa para o que mudou há pouco: uma issue atualizada nos últimos 3 dias que não
+  // aparece na busca não é tratada como arquivada (senão ela some num dia e volta no outro).
+  const mudouHaPouco = (i: JiraIssue) => {
+    const t = Date.parse((i.fields as unknown as { updated?: string }).updated ?? '')
+    return Number.isFinite(t) && agora - t < 3 * 86_400_000
+  }
+  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel && !naBusca!.has(i.key) && !mudouHaPouco(i))
   return { issues: issues.filter(i => !arquivada(i)), arquivadas: issues.filter(arquivada).map(i => i.key) }
 }
 
@@ -564,10 +571,20 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
       if (reaproveitavel) result[i.key] = reaproveitavel
       return !reaproveitavel
     })
+    const falharam: JiraIssue[] = []
     await emParalelo(faltando, CONCORRENCIA, async issue => {
-      // Uma falha deixa a issue sem histórico nesta leitura; ela é buscada de novo na próxima.
-      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS) } catch { /* segue sem */ }
+      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS) } catch { falharam.push(issue) }
     })
+    // Quem falhou (tempo esgotado, limite do Jira) tenta de novo, um de cada vez e com mais tempo. Se ainda falhar,
+    // fica com o histórico da leitura anterior: sem ele, a data de conclusão some e o experimento muda de período,
+    // e o número muda de um dia para o outro sem nada mudar no Jira.
+    for (const issue of falharam) {
+      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS * 2) } catch {
+        if (logsAnteriores[issue.key]) result[issue.key] = logsAnteriores[issue.key]
+      }
+    }
+    const semHistorico = falharam.filter(i => !result[i.key]).map(i => i.key)
+    if (semHistorico.length) console.warn(`[jira] sem histórico nesta leitura: ${semHistorico.join(', ')}`)
     return { result, buscados: faltando.length }
   }
 

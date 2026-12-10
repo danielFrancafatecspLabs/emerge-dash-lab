@@ -25,7 +25,7 @@ import {
 } from './types'
 import type { ChangelogEntry } from './jira'
 import { CAMPOS_BLOQUEIO_PADRAO, ehCampoDeBloqueio, epicBloqueado, sinaisDeBloqueio } from './bloqueio'
-import { ehExperimentoConcluido, nomeDeCancelado } from './concluido'
+import { ehExperimentoConcluido, nomeDeCancelado, dataDoExperimento } from './concluido'
 import type { MetaCategoria } from './portfolio-classifier'
 import { metaDoCampoJira } from './meta-estrategica'
 import { media, normalizarStatus, porMes, semOutliers } from './metricas/regras'
@@ -180,6 +180,12 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     }
   }
 
+  // Sem o histórico (a busca falhou nesta leitura), a data em que o status mudou de categoria no Jira: para quem está
+  // em Concluído, é a conclusão. Assim o experimento não muda de período de uma leitura para outra.
+  const mudouDeCategoria = (f as unknown as { statuscategorychangedate?: string | null }).statuscategorychangedate ?? null
+  const STATUS_CONCLUIDO_ATUAL = f.status?.id === '10019' && !nomeDeCancelado(f.status?.name)
+  if (!concluidoEm && STATUS_CONCLUIDO_ATUAL && mudouDeCategoria) concluidoEm = mudouDeCategoria
+
   // Data do cancelamento: a última vez que o status foi para Cancelado (o filtro de período da Estratégia usa).
   let canceladoEm: string | null = null
   for (const entry of changelog ?? []) {
@@ -190,6 +196,8 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
       if ((toId === '10015' || nome.includes('CANCEL')) && (!canceladoEm || Date.parse(entry.created) > Date.parse(canceladoEm))) canceladoEm = entry.created
     }
   }
+
+  if (!canceladoEm && (f.status?.id === '10015' || nomeDeCancelado(f.status?.name)) && mudouDeCategoria) canceladoEm = mudouDeCategoria
 
   return {
     key: epic.key,
@@ -1723,10 +1731,10 @@ export function buildMonitoramentoData(data: DashboardData, periodo: PeriodoFilt
     acumuladoBeneficio += epicsNoMes.reduce((s, e) => s + (e.beneficioQuantitativo ?? 0), 0)
     beneficioAcumulado.push({ mes, ano, valor: acumuladoBeneficio })
   }
-  // Avaliados: todo experimento criado no board de Experimentação, pela data de criação (a mesma base do total do
-  // Semanal). Acumula só dentro do período; o que foi criado antes fica como referência.
-  const avaliadosMes = porMes(todosEpics, meses, e => e.criadoEm)
-  const avaliadosAnteriores = todosEpics.filter(e => !e.criadoEm || new Date(e.criadoEm).getTime() < inicio).length
+  // Experimentos do período: a mesma conta do total do Funil e do Semanal (lib/concluido.ts, dataDoExperimento):
+  // concluído pela conclusão, cancelado pelo cancelamento, em aberto pela criação. Acumula só dentro do período.
+  const avaliadosMes = porMes(todosEpics, meses, dataDoExperimento)
+  const avaliadosAnteriores = todosEpics.filter(e => { const d = dataDoExperimento(e); return !d || new Date(d).getTime() < inicio }).length
   const avaliados = avaliadosMes.map(m => ({ mes: m.mes, ano: m.ano, valor: m.acumulado, epics: avaliadosMes.filter(x => x.ano * 12 + x.mesIdx <= m.ano * 12 + m.mesIdx).flatMap(x => x.noMes) }))
   const burnup: SerieMensal = {
     realizado, beneficio: beneficioAcumulado, anteriores: anteriores.length, noPeriodo: doPeriodo.length,

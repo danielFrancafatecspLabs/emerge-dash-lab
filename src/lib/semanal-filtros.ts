@@ -59,7 +59,8 @@ export function ehBeonLabs(lab: string | null | undefined): boolean {
   return (lab ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '').startsWith('BEONLABS')
 }
 
-function filtrarPorLab(data: DashboardData, lab: LabSemanal): DashboardData {
+/** Só os experimentos (e iniciativas) do laboratório escolhido: a mesma regra na Semanal e na Estratégia. */
+export function filtrarPorLaboratorio(data: DashboardData, lab: LabSemanal): DashboardData {
   if (lab === 'todos') return data
   const beonIni = (i: Iniciativa) => ehBeonLabs(i.timeResponsavel) || i.epics.some(e => ehBeonLabs(e.timeResponsavel))
   const quer = (beon: boolean) => (lab === 'beon' ? beon : !beon)
@@ -73,7 +74,7 @@ function filtrarPorLab(data: DashboardData, lab: LabSemanal): DashboardData {
 export function aplicarFiltrosSemanal(data: DashboardData, f: FiltrosSemanal, idsExploracao?: string[]): DashboardData {
   if (!filtroAtivo(f)) return data
   const periodo = PERIODOS_SEMANAL.find(p => p.id === f.periodo)!.valor
-  return filtrarDashboardData(filtrarPorLab(data, f.lab), periodo, idsExploracao)
+  return filtrarDashboardData(filtrarPorLaboratorio(data, f.lab), periodo, idsExploracao)
 }
 
 /** Legenda do total no Painel de experimentos, conforme o laboratório. */

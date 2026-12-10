@@ -47,7 +47,7 @@ export async function rodarAgenteAnalitico(): Promise<RelatorioConsistencia> {
   // Como a Estratégia e o Portfólio montam:
   const data = buildDashboardData(raw.iniciativas, raw.epics, metasJaClassificadas(), segmentos, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
   // Como o Semanal monta:
-  const dataSemanal = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config)
+  const dataSemanal = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
   const weekly = buildWeeklyData(dataSemanal, raw.epicChangelogs, raw.board2735Config)
   // Como o Comparativo monta:
   const dataComp = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)

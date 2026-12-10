@@ -18,7 +18,7 @@ export default async function ExploracaoPage() {
   let erro: string | null = null
   try {
     const raw = await fetchDashboardRaw()
-    const data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config)
+    const data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
     painel = montarPainelExploracao(data, raw.board2735Config, hoje)
   } catch (e) {
     erro = String(e)

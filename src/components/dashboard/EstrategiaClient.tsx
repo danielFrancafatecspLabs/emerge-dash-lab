@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { PanelLeftOpen, Download, Loader2, Presentation } from 'lucide-react'
 import { PortalPage } from '@/components/shell/PortalPage'
 import { PeriodoSelect } from '@/components/shell/PeriodoSelect'
+import { LabSelect } from '@/components/shell/LabSelect'
+import { filtrarPorLaboratorio, type LabSemanal } from '@/lib/semanal-filtros'
 import ResumoExecutivo from '@/components/dashboard/ResumoExecutivo'
 import MapaDiretorias from '@/components/dashboard/MapaDiretorias'
 import Top5Experimentos from '@/components/dashboard/Top5Experimentos'
@@ -34,6 +36,20 @@ interface EstrategiaClientProps {
 
 export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExploracao }: EstrategiaClientProps) {
   const [periodoFiltro, setPeriodoFiltro] = useState<PeriodoFiltro>({ tipo: 'ultimos12' })
+  // Laboratório (os mesmos da Semanal): fica na URL (?lab=beon), para o link abrir na mesma visão.
+  const [lab, setLabEstado] = useState<LabSemanal>('todos')
+  useEffect(() => {
+    const l = new URLSearchParams(window.location.search).get('lab')
+    if (l === 'beon' || l === 'outros') setLabEstado(l)
+  }, [])
+  const setLab = useCallback((l: LabSemanal) => {
+    setLabEstado(l)
+    const q = new URLSearchParams(window.location.search)
+    if (l === 'todos') q.delete('lab'); else q.set('lab', l)
+    window.history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}${window.location.hash}`)
+  }, [])
+  // Os dados do laboratório escolhido: tudo na tela (funil, crescimento, benefício…) parte deles.
+  const dadosDoLab = useMemo(() => filtrarPorLaboratorio(data, lab), [data, lab])
   const [modoSlide, setModoSlide] = useState(() =>
     typeof document !== 'undefined' && document.body.classList.contains('modo-apresentacao')
   )
@@ -53,8 +69,8 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
   }, [modoSlide])
 
   const dadosFiltrados = useMemo(
-    () => filtrarDashboardData(data, periodoFiltro, idsExploracao),
-    [data, periodoFiltro, idsExploracao]
+    () => filtrarDashboardData(dadosDoLab, periodoFiltro, idsExploracao),
+    [dadosDoLab, periodoFiltro, idsExploracao]
   )
 
   // Benefício, cancelados e hipóteses do período (regras em lib/estrategia/resultados.ts).
@@ -68,8 +84,8 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
 
   const monitoramentoFiltrado = useMemo(
     // O burnup usa todos os Epics (data.allEpics): concluídos não podem sumir por terem sido criados antes do período.
-    () => buildMonitoramentoData(dadosFiltrados, periodoFiltro, data.allEpics),
-    [dadosFiltrados, periodoFiltro, data.allEpics]
+    () => buildMonitoramentoData(dadosFiltrados, periodoFiltro, dadosDoLab.allEpics),
+    [dadosFiltrados, periodoFiltro, dadosDoLab.allEpics]
   )
 
   // ── Dados de lead time (usa os dados originais sem filtro por domínio) ──
@@ -214,6 +230,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
       actions={
         <>
           <PeriodoSelect value={periodoFiltro} onChange={setPeriodoFiltro} />
+          <LabSelect value={lab} onChange={setLab} />
           <button
             type="button"
             onClick={() => {
@@ -242,7 +259,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
                 Resultados da Experimentação
               </h2>
               <p className="text-[11px] text-gray-500 mt-0.5">
-                Panorama estratégico do portfólio de inovação beOn Labs — de onde partimos ao valor entregue, em {data.allEpics.length} experimentos avaliados (a mesma base do Semanal).
+                Panorama estratégico do portfólio de inovação beOn Labs — de onde partimos ao valor entregue, em {dadosFiltrados.allEpics.length} experimentos no período (a mesma base do Funil e do Semanal).
               </p>
             </div>
             <button
@@ -280,7 +297,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
               <GraficoComInsight
                 step={2}
                 titulo="Crescimento da Experimentação"
-                subtitulo="Avaliados e concluídos no período, acumulado mês a mês (mesma base do Semanal)"
+                subtitulo="Experimentos e concluídos no período, acumulado mês a mês (mesma base do Funil e do Semanal)"
                 insight={insightsMap['burnup']}
                 loading={insightsLoading}
                 ocultarInsight

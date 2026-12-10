@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   try {
     const raw = await fetchDashboardRaw()
-    const data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config)
+    const data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
 
     return NextResponse.json({
       beneficioTotal: data.beneficioTotal,
