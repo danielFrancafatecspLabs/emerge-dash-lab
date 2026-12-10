@@ -9,6 +9,7 @@
  */
 
 import type { PeriodoFiltro } from '../periodo-filter'
+import { nomeBaseDoExperimento } from '../metricas/beneficio-repetido'
 
 export interface BeneficioValidado {
   nome: string
@@ -53,7 +54,30 @@ export function validadosAte(periodo?: PeriodoFiltro | null, lista: BeneficioVal
   return lista.filter(b => b.anoDaValidacao <= anoFim)
 }
 
-/** O validado a que o experimento pertence: pela chave do próprio épico ou da iniciativa-mãe. */
-export function validadoDoExperimento(e: { key: string; parentKey?: string | null }, lista: BeneficioValidado[]): BeneficioValidado | undefined {
-  return lista.find(b => !!b.chave && (b.chave === e.key || b.chave === e.parentKey))
+/** O mesmo nome (sem acento, caixa e "Ciclo N"), ou começando por ele: "Smart Capex" casa com "Smart Capex — Rede". */
+const mesmoNome = (nome: string | null | undefined, base: string) => {
+  const n = nomeBaseDoExperimento(nome ?? '')
+  return !!n && !!base && (n === base || n.startsWith(`${base} `))
+}
+
+/**
+ * Os experimentos de cada benefício validado (chave do épico → validado). O experimento é do validado pela chave do
+ * próprio épico ou da iniciativa-mãe, ou pelo nome do experimento ou da iniciativa-mãe (outros ciclos e cópias, com
+ * outra chave, também saem do potencial). Regra única: Estratégia e Semanal.
+ */
+export function validadosPorExperimento(
+  epics: { key: string; nome: string; parentKey?: string | null }[],
+  iniciativas: { key: string; nome: string }[],
+  lista: BeneficioValidado[],
+): Map<string, BeneficioValidado> {
+  const nomeDaMae = new Map(iniciativas.map(i => [i.key, i.nome]))
+  const bases = lista.map(b => ({ b, base: nomeBaseDoExperimento(b.nome) }))
+  const mapa = new Map<string, BeneficioValidado>()
+  for (const e of epics) {
+    const mae = e.parentKey ? nomeDaMae.get(e.parentKey) : null
+    const achado = bases.find(({ b, base }) =>
+      (!!b.chave && (b.chave === e.key || b.chave === e.parentKey)) || mesmoNome(e.nome, base) || mesmoNome(mae, base))
+    if (achado) mapa.set(e.key, achado.b)
+  }
+  return mapa
 }

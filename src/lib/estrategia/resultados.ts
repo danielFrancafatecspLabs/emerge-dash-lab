@@ -4,7 +4,7 @@ import { getPeriodoIntervalo, isDataNoPeriodo, type PeriodoFiltro } from '@/lib/
 import { epicBloqueado } from '@/lib/bloqueio'
 import { ehExperimentoConcluido } from '@/lib/concluido'
 import { contarHipoteses, ESTAGIO_DA_ETAPA, etapaValidada } from '@/lib/hipoteses'
-import { totalValidado, validadoDoExperimento, validadosAte, type BeneficioValidado } from './validados'
+import { totalValidado, validadosAte, validadosPorExperimento, type BeneficioValidado } from './validados'
 import { classificarNoPotencial, IDS_EXPLORACAO_PADRAO, type ClasseNoPotencial, type GrupoNoPotencial } from '../metricas/potencial'
 import type {
   DashboardData, EpicDetail, Iniciativa, MercadoAgregado, MetaCategoria, PipelineCount,
@@ -125,8 +125,8 @@ export function classesDoPotencial(data: DashboardData, idsExploracao: string[] 
  * Os experimentos que entram no benefício potencial: os da regra do potencial que ainda não foram validados (o
  * validado sai do potencial e entra no Validado; lib/estrategia/validados.ts).
  */
-export function epicsDoPotencial(epics: EpicDetail[], classes: Record<string, ClasseNoPotencial>, validados: BeneficioValidado[] = []): EpicDetail[] {
-  return epics.filter(e => classes[e.key]?.grupo && !validadoDoExperimento(e, validados))
+export function epicsDoPotencial(epics: EpicDetail[], classes: Record<string, ClasseNoPotencial>, validadoDe: Map<string, BeneficioValidado> = new Map()): EpicDetail[] {
+  return epics.filter(e => classes[e.key]?.grupo && !validadoDe.has(e.key))
 }
 
 // ── O que fica fora do benefício potencial, e por quê ────────────────────────────────────────────
@@ -161,14 +161,14 @@ export interface ItemPorRegraEspecial {
  * Todo experimento do período com benefício informado que NÃO entra no benefício potencial, com o motivo. Somado ao
  * potencial, dá todo o benefício cadastrado no Jira para o período.
  */
-export function foraDoPotencial(data: DashboardData, classes: Record<string, ClasseNoPotencial>, validados: BeneficioValidado[] = []): ItemForaDoPotencial[] {
+export function foraDoPotencial(data: DashboardData, classes: Record<string, ClasseNoPotencial>, validadoDe: Map<string, BeneficioValidado> = new Map()): ItemForaDoPotencial[] {
   const nomeDe = new Map(data.allEpics.map(e => [e.key, e.nome]))
   const itens: ItemForaDoPotencial[] = []
   for (const e of data.allEpics) {
     const valor = beneficioDe(e) || (e.beneficioInformado ?? 0)
     if (valor <= 0) continue
     const c = classes[e.key]
-    const validado = c?.grupo ? validadoDoExperimento(e, validados) : undefined
+    const validado = c?.grupo ? validadoDe.get(e.key) : undefined
     if (validado && beneficioDe(e) > 0) { itens.push({ epic: e, motivo: 'validado', valor, detalhe: `Conta no Validado: ${validado.nome}, validado pelo Financeiro em ${validado.anoDaValidacao}` }); continue }
     if (beneficioDe(e) > 0 && c?.grupo) continue
     if (ehCancelado(e)) itens.push({ epic: e, motivo: 'cancelado', valor, detalhe: `Status no Jira: ${e.status?.name}` })
@@ -202,13 +202,14 @@ export function resultadosDaEstrategia(data: DashboardData, idsExploracao: strin
   const canceladosComBeneficio = data.allEpics.filter(e => ehCancelado(e) && beneficioDe(e) > 0)
   const classes = classesDoPotencial(data, idsExploracao)
   const validados = validadosAte(data.periodo)
-  const doPotencial = epicsDoPotencial(data.allEpics, classes, validados)
+  const validadoDe = validadosPorExperimento(data.allEpics, data.iniciativas, validados)
+  const doPotencial = epicsDoPotencial(data.allEpics, classes, validadoDe)
   return {
     validado: { total: totalValidado(validados), itens: validados },
     beneficio: doPotencial.reduce((s, e) => s + beneficioDe(e), 0),
     comBeneficio: doPotencial.filter(e => beneficioDe(e) > 0),
     beneficioSemCancelados: beneficioPotencial(data.allEpics),
-    foraDoPotencial: foraDoPotencial(data, classes, validados),
+    foraDoPotencial: foraDoPotencial(data, classes, validadoDe),
     porRegraEspecial: doPotencial
       .filter(e => beneficioDe(e) > 0 && classes[e.key]?.detalhe)
       .map(e => ({ epic: e, grupo: classes[e.key].grupo!, valor: beneficioDe(e), detalhe: classes[e.key].detalhe! }))
@@ -330,7 +331,7 @@ export function filtrarDashboardData(data: DashboardData, periodo: PeriodoFiltro
     mercados,
     mercadosSegmento: (data.mercadosSegmento ?? []).map(ms => agregarMercado(ms, ms.epics.filter(e => doPeriodo.has(e.key)))),
     // Top 5 do benefício potencial: o mesmo universo do Impacto Entregue (regra do Semanal).
-    top5Epics: epicsDoPotencial(allEpics, classesNoPotencial, validadosAte(periodo)).filter(e => beneficioDe(e) > 0).sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
+    top5Epics: epicsDoPotencial(allEpics, classesNoPotencial, validadosPorExperimento(allEpics, data.iniciativas, validadosAte(periodo))).filter(e => beneficioDe(e) > 0).sort((a, b) => beneficioDe(b) - beneficioDe(a)).slice(0, 5),
     topSponsors: [...sponsorCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nome, count]) => ({ nome, count })),
     statusDistribuicao: STATUS_DONUT_ORDER
       .map(key => ({
