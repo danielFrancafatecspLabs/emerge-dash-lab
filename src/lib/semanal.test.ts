@@ -102,8 +102,7 @@ describe('buildSemanalData', () => {
     expect(r.fatias.map(f => f.pct)).toEqual([2, 9, 19, 28, 42])
     expect(Math.round(r.piloto.execucao.beneficio / 1e5) / 10).toBe(266.6)
     expect(r.piloto.execucao.destaque?.nome).toBe('Integridade do Produto')
-    // Conversão para piloto: aguardando (18) + em execução (5) + em escala (16) = 39 de 210
-    expect(r.metricas.map(m => m.pct)).toEqual([18.6, 7.6])
+    expect(r.metricas.map(m => m.pct)).toEqual([10, 7.6])
   })
 })
 

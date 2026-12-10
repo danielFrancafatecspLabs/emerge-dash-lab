@@ -191,16 +191,16 @@ export const METRICAS: Metrica[] = [
   },
   {
     id: 'conversaoPiloto', grupo: 'conversao', nome: 'Conversão para piloto', curto: 'Conversão para piloto',
-    oQueE: 'Quanto do portfólio de experimentos já chegou a piloto: aguardando piloto, em piloto ou em escala.',
+    oQueE: 'Quanto do portfólio de experimentos já chegou a piloto ou escala.',
     composicao: [STATUS_INI, 'Total de experimentos no portfólio'],
-    calculo: 'Iniciativas em Aguardando piloto, Em piloto ou Em escala (colunas do board de Ideação) ÷ experimentos no portfólio, em %, com os mesmos filtros de período e laboratório da tela.',
+    calculo: 'Iniciativas em Em piloto ou Em escala ÷ experimentos no portfólio, em %.',
     ondeAparece: ['Weekly', 'Semanal', 'Estratégia'], melhor: 'maior',
   },
   {
     id: 'conversaoEscala', grupo: 'conversao', nome: 'Conversão para escala', curto: 'Conversão para escala',
     oQueE: 'Quanto do portfólio virou solução em escala na operação.',
     composicao: [STATUS_INI, 'Total de experimentos no portfólio'],
-    calculo: 'Iniciativas Em escala (colunas Em escala e Finalizado do board de Ideação) ÷ experimentos no portfólio, em %, com os mesmos filtros de período e laboratório da tela.',
+    calculo: 'Iniciativas Em escala ÷ experimentos no portfólio, em %.',
     ondeAparece: ['Weekly', 'Semanal', 'Estratégia'], melhor: 'maior',
   },
   {
@@ -331,7 +331,7 @@ export const FORMULAS: Record<string, string> = {
   emEstruturacao: 'Σ iniciativas em análise sem experimento',
   direcionadas: 'Σ experimentos em Backlog',
   taxaValidacao: 'validadas ÷ ( validadas + refutadas )',
-  conversaoPiloto: '( aguardando piloto + em piloto + em escala ) ÷ experimentos no portfólio',
+  conversaoPiloto: '( em piloto + em escala ) ÷ experimentos no portfólio',
   conversaoEscala: 'em escala ÷ experimentos no portfólio',
   taxaCancelamento: 'cancelados ÷ experimentos no portfólio',
   motivoCancelamento: 'moda( campo Saída dos cancelados )',

@@ -210,7 +210,7 @@ export interface WeeklyData {
   taxaOportunidadesParaExperimentos: number
   conversaoPiloto: number
   conversaoEscala: number
-  conversaoPilotoNumerador: number   // iniciativas que chegaram a piloto: Aguardando piloto, Em piloto ou Em escala
+  conversaoPilotoNumerador: number   // iniciativas já em Piloto ou Em escala (numerador da conversaoPiloto)
   conversaoEscalaNumerador: number   // iniciativas já em Em escala (numerador da conversaoEscala)
   conversaoDenominador: number       // total de experimentos aprovados (mesmo total do slide 1 — total de Epics)
   /** Indicadores de cadastro sobre os Epics considerados (ver EpicConsiderado); `base` é quantos são. */
@@ -639,9 +639,7 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
   // Pela etapa da iniciativa (coluna do board de Ideação; lib/hipoteses.ts), a mesma das fases acima.
   const countEmPiloto = pilotoInis.length
   const countEmEscala = escalaInis.length
-  // Chegou a piloto: Aguardando piloto, Em piloto ou Em escala.
-  const countChegouAPiloto = aguardandoInis.length + countEmPiloto + countEmEscala
-  const conversaoPiloto = pct(countChegouAPiloto, experimentosAprovados)
+  const conversaoPiloto = pct(countEmPiloto + countEmEscala, experimentosAprovados)
   const conversaoEscala = pct(countEmEscala, experimentosAprovados)
 
   const totalEpics = experimentosAprovados
@@ -709,7 +707,7 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
     taxaOportunidadesParaExperimentos,
     conversaoPiloto,
     conversaoEscala,
-    conversaoPilotoNumerador: countChegouAPiloto,
+    conversaoPilotoNumerador: countEmPiloto + countEmEscala,
     conversaoEscalaNumerador: countEmEscala,
     conversaoDenominador: experimentosAprovados,
     semBeneficio: { count: semBeneficioCount, pct: pct(semBeneficioCount, epicsConsiderados.length), base: epicsConsiderados.length },
