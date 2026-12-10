@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import { buildWeeklyData } from '@/lib/weekly'
 import { buildSemanalData } from '@/lib/semanal'
-import { aplicarFiltrosSemanal, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
+import { aplicarFiltrosSemanal, ehAreaDeNegocio, ehBeonLabs, filtrosNaUrl, LABS_SEMANAL, lerFiltrosSemanal } from './semanal-filtros'
 
 const CONCLUIDO = { id: '10019', name: 'Concluído' }
 const ANDAMENTO = { id: '3', name: 'Em andamento' }
@@ -94,5 +94,37 @@ describe('filtros da Semanal', () => {
     expect(listas.potencial.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioTotal)
     expect(listas.validado.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioValidado)
     for (const ks of Object.values(listas)) for (const k of ks) expect(itens[k]).toBeDefined()
+  })
+
+  describe('beOn Labs + Áreas de Negócio', () => {
+    // GL-5: iniciativa com Lab Responsável = Área de Negócio (apoio técnico do beOn Labs), herdado pelo épico.
+    const e5 = epic('GL-5', 'GL-500', { timeResponsavel: 'Área de Negócio', criadoEm: '2026-03-01T10:00:00.000-0300', beneficioQuantitativo: 7 })
+    const comArea = {
+      ...data,
+      allEpics: [...data.allEpics, e5],
+      iniciativas: [...data.iniciativas, ini('GL-500', [e5], { timeResponsavel: 'Área de Negócio' })],
+    } as DashboardData
+
+    it('reconhece a Área de Negócio em qualquer grafia', () => {
+      for (const l of ['Área de Negócio', 'Area de Negocio', 'ÁREA DE NEGÓCIO']) expect(ehAreaDeNegocio(l)).toBe(true)
+      for (const l of ['Beon Labs', 'Outros Laboratórios', 'COE Digital', null, '']) expect(ehAreaDeNegocio(l)).toBe(false)
+    })
+
+    it('é o beOn Labs mais as áreas de negócio, e fecha com as outras opções', () => {
+      const so = chaves(aplicarFiltrosSemanal(comArea, { periodo: 'tudo', lab: 'beon' }))
+      const soma = aplicarFiltrosSemanal(comArea, { periodo: 'tudo', lab: 'beon-areas' })
+      expect(so).toEqual(['GL-1', 'GL-3'])
+      expect(chaves(soma)).toEqual(['GL-1', 'GL-3', 'GL-5'])
+      expect(soma.iniciativas.map(i => i.key)).toEqual(['GL-100', 'GL-300', 'GL-500'])
+      // A área de negócio continua em "todos, exceto o beOn Labs": as opções só beOn + exceto beOn = todos.
+      expect(chaves(aplicarFiltrosSemanal(comArea, { periodo: 'tudo', lab: 'outros' }))).toEqual(['GL-2', 'GL-4', 'GL-5'])
+    })
+
+    it('combina com o período e aparece na lista e na URL', () => {
+      expect(chaves(aplicarFiltrosSemanal(comArea, { periodo: '2026', lab: 'beon-areas' }))).toEqual(['GL-3', 'GL-5'])
+      expect(LABS_SEMANAL.map(l => l.id)).toEqual(['todos', 'beon', 'beon-areas', 'outros'])
+      expect(lerFiltrosSemanal(new URLSearchParams('lab=beon-areas')).lab).toBe('beon-areas')
+      expect(buildWeeklyData(aplicarFiltrosSemanal(comArea, { periodo: 'tudo', lab: 'beon-areas' })).beneficioConsiderado).toBe(20)
+    })
   })
 })

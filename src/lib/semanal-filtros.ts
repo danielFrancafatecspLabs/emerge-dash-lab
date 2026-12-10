@@ -6,13 +6,16 @@
 //   período (sem experimento, pela data de criação).
 // - Laboratório: o Lab Responsável do experimento (épico) ou, vazio, o da iniciativa-mãe (já propagado na montagem
 //   dos dados, lib/mappers.ts). A iniciativa é do laboratório pelo próprio campo ou pelos experimentos dela.
+//   "beOn Labs + Áreas de Negócio" soma ao beOn Labs as iniciativas com Lab Responsável = "Área de Negócio" no Jira:
+//   a área conduz o experimento e o beOn Labs dá o apoio técnico. As quatro opções usam o mesmo campo, então os
+//   números fecham entre si: beOn + Áreas = só beOn + as de Área de Negócio; todos = só beOn + todos exceto o beOn.
 
 import type { DashboardData, Iniciativa } from './types'
 import type { PeriodoFiltro } from './periodo-filter'
 import { filtrarDashboardData } from './estrategia/resultados'
 
 export type PeriodoSemanal = 'tudo' | '2025-1' | '2025-2' | '2026-1' | '2026-2' | '2025' | '2026'
-export type LabSemanal = 'todos' | 'beon' | 'outros'
+export type LabSemanal = 'todos' | 'beon' | 'beon-areas' | 'outros'
 
 export const PERIODOS_SEMANAL: { id: PeriodoSemanal; label: string; valor: PeriodoFiltro }[] = [
   { id: 'tudo', label: 'Todo o período', valor: { tipo: 'tudo' } },
@@ -27,6 +30,7 @@ export const PERIODOS_SEMANAL: { id: PeriodoSemanal; label: string; valor: Perio
 export const LABS_SEMANAL: { id: LabSemanal; label: string; descricao: string }[] = [
   { id: 'todos', label: 'Todos os laboratórios', descricao: 'Visão de governança: todos os laboratórios' },
   { id: 'beon', label: 'Só o beOn Labs', descricao: 'Visão do beOn Labs: só os experimentos com o beOn Labs como laboratório responsável' },
+  { id: 'beon-areas', label: 'beOn Labs + Áreas de Negócio', descricao: 'O beOn Labs e os experimentos conduzidos pelas áreas de negócio com apoio técnico do beOn Labs (Lab Responsável = Área de Negócio)' },
   { id: 'outros', label: 'Todos, exceto o beOn Labs', descricao: 'Os demais laboratórios e os experimentos sem laboratório responsável' },
 ]
 
@@ -59,14 +63,32 @@ export function ehBeonLabs(lab: string | null | undefined): boolean {
   return (lab ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '').startsWith('BEONLABS')
 }
 
+/** Lab Responsável = "Área de Negócio": a área conduz e o beOn Labs apoia tecnicamente. */
+export function ehAreaDeNegocio(lab: string | null | undefined): boolean {
+  return (lab ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '') === 'AREADENEGOCIO'
+}
+
+/** O laboratório (Lab Responsável) entra na opção escolhida? */
+export function labNaOpcao(lab: string | null | undefined, opcao: LabSemanal): boolean {
+  switch (opcao) {
+    case 'todos': return true
+    case 'beon': return ehBeonLabs(lab)
+    case 'beon-areas': return ehBeonLabs(lab) || ehAreaDeNegocio(lab)
+    case 'outros': return !ehBeonLabs(lab)
+  }
+}
+
 /** Só os experimentos (e iniciativas) do laboratório escolhido: a mesma regra na Semanal e na Estratégia. */
 export function filtrarPorLaboratorio(data: DashboardData, lab: LabSemanal): DashboardData {
   if (lab === 'todos') return data
-  const beonIni = (i: Iniciativa) => ehBeonLabs(i.timeResponsavel) || i.epics.some(e => ehBeonLabs(e.timeResponsavel))
-  const quer = (beon: boolean) => (lab === 'beon' ? beon : !beon)
-  const allEpics = data.allEpics.filter(e => quer(ehBeonLabs(e.timeResponsavel)))
+  const quer = (l: string | null | undefined) => labNaOpcao(l, lab)
+  const allEpics = data.allEpics.filter(e => quer(e.timeResponsavel))
   const ficam = new Set(allEpics.map(e => e.key))
-  const iniciativas = data.iniciativas.filter(i => quer(beonIni(i))).map(i => ({ ...i, epics: i.epics.filter(e => ficam.has(e.key)) }))
+  // A iniciativa fica pelo próprio Lab Responsável ou por algum experimento dela que ficou.
+  const ficaIni = (i: Iniciativa) => (lab === 'outros'
+    ? !(ehBeonLabs(i.timeResponsavel) || i.epics.some(e => ehBeonLabs(e.timeResponsavel)))
+    : quer(i.timeResponsavel) || i.epics.some(e => ficam.has(e.key)))
+  const iniciativas = data.iniciativas.filter(ficaIni).map(i => ({ ...i, epics: i.epics.filter(e => ficam.has(e.key)) }))
   return { ...data, allEpics, iniciativas }
 }
 
@@ -80,6 +102,7 @@ export function aplicarFiltrosSemanal(data: DashboardData, f: FiltrosSemanal, id
 /** Legenda do total no Painel de experimentos, conforme o laboratório. */
 export function legendaDoTotal(f?: FiltrosSemanal): string {
   if (f?.lab === 'beon') return 'experimentos do beOn Labs'
+  if (f?.lab === 'beon-areas') return 'experimentos do beOn Labs e das áreas de negócio'
   if (f?.lab === 'outros') return 'experimentos dos demais labs'
   return 'experimentos no beOn Labs'
 }
