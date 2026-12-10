@@ -17,9 +17,8 @@ import { entradaDeEpic, entradaDeIniciativa, montarGovernanca, type EntradaGov, 
  * Mapeamento das 5 fatias do total de experimentos (slide "beOn Labs"):
  * - Em Exploração: Epics no Backlog do board de Experimentação.
  * - Em andamento: Epics em refinamento + em andamento + em validação (regra única em lib/metricas/regras.ts).
- * - Hipóteses validadas: Epics concluídos com a Iniciativa em Aguardando piloto,
- *   Em piloto ou Em escala (lib/hipoteses.ts).
- * - Hipóteses refutadas: os demais Epics concluídos.
+ * - Hipóteses validadas: Epics concluídos com o campo Hipótese = Validada no Jira (lib/hipoteses.ts).
+ * - Hipóteses refutadas: Epics concluídos com o campo Hipótese = Refutada.
  * - Cancelados: Epics cancelados.
  * - Em Exploração: o restante (backlog, pronto) — as 5 fatias somam o total.
  */
@@ -169,8 +168,8 @@ export const LISTAS_DO_PAINEL: Record<ListaDoPainel, { titulo: string; regra: st
   total: { titulo: 'Experimentos', regra: 'Todos os experimentos (épicos) do board de Experimentação, com os filtros do painel.' },
   exploracao: { titulo: 'Em exploração', regra: 'Experimentos que não estão em andamento, concluídos nem cancelados: a coluna Backlog e as outras fases em aberto, como Pronto para execução.' },
   andamento: { titulo: 'Em andamento', regra: 'Experimentos nas colunas Em refinamento, Em andamento e Em validação do board de Experimentação.' },
-  validadas: { titulo: 'Hipóteses validadas', regra: 'Experimentos concluídos cuja iniciativa está em Aguardando piloto, Em piloto ou Em escala (ou validados por ajuste). Conta experimentos, não iniciativas: uma iniciativa em piloto com o experimento ainda em aberto não entra aqui.' },
-  refutadas: { titulo: 'Hipóteses refutadas', regra: 'Experimentos concluídos cuja iniciativa não seguiu para Aguardando piloto, Em piloto ou Em escala.' },
+  validadas: { titulo: 'Hipóteses validadas', regra: 'Experimentos concluídos com o campo Hipótese = Validada no Jira. Com o campo vazio, vale a etapa da iniciativa (Aguardando piloto, Em piloto ou Em escala). Conta experimentos, não iniciativas: uma iniciativa em piloto com o experimento ainda em aberto não entra aqui.' },
+  refutadas: { titulo: 'Hipóteses refutadas', regra: 'Experimentos concluídos com o campo Hipótese = Refutada no Jira. Com o campo vazio, a iniciativa que não seguiu para Aguardando piloto, Em piloto ou Em escala.' },
   cancelados: { titulo: 'Cancelados', regra: 'Experimentos cancelados no board de Experimentação.' },
   potencial: { titulo: 'Benefício potencial', regra: 'O que ainda não foi validado: experimentos em aberto, hipóteses validadas e os que continuam em outro ciclo, sem cancelados, refutados e o já validado. O mesmo experimento repetido em ciclos conta uma vez só.' },
   validado: { titulo: 'Benefício validado', regra: 'Validado pelo Financeiro (a mesma lista da Estratégia), a partir do ano da validação. Sponsor = diretor; BO = ponto focal.', iniciativas: true },

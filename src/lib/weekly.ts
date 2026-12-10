@@ -176,8 +176,8 @@ export interface WeeklyRanking {
 
 /**
  * Epic que entra no benefício potencial e nos indicadores de cadastro: em exploração (Backlog/Refinamento),
- * em andamento (inclui Em validação) ou concluído com hipótese validada (iniciativa-mãe em Aguardando piloto,
- * Em piloto ou Em escala/Finalizado). Cancelados e concluídos com hipótese refutada ficam de fora.
+ * em andamento (inclui Em validação) ou concluído com hipótese validada (campo Hipótese do
+ * Jira, lib/hipoteses.ts). Cancelados e concluídos com hipótese refutada ficam de fora.
  */
 export interface EpicConsiderado {
   key: string
@@ -189,6 +189,8 @@ export interface EpicConsiderado {
   /** Nome do benefício validado pelo Financeiro a que pertence: sai do potencial e conta no Validado. */
   validado?: string | null
   iniciativa: { key: string; nome: string; status: string } | null
+  /** Campo Hipótese do experimento no Jira (Validada / Refutada), quando preenchido. */
+  hipotese?: 'Validada' | 'Refutada' | null
   beneficio: number | null
   semBeneficio: boolean
   sponsor: string | null
@@ -663,6 +665,7 @@ export function buildWeeklyData(data: DashboardData, epicChangelogs: Record<stri
       key: e.key, nome: e.nome, grupo: c.grupo!, status: e.status.name, nota: c.detalhe,
       validado: validadoDe.get(e.key)?.nome ?? null,
       iniciativa: mae ? { key: mae.key, nome: mae.nome, status: mae.status.name } : null,
+      hipotese: e.hipotese ?? null,
       beneficio: (e.beneficioQuantitativo ?? 0) > 0 ? e.beneficioQuantitativo : null,
       semBeneficio: semBeneficioPotencial(e),
       sponsor: e.sponsor?.trim() || null,

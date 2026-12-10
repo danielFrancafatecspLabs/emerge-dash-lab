@@ -71,7 +71,7 @@ const FICHAS: Record<string, Ficha> = {
   },
   validadas: {
     pergunta: 'Quantas hipóteses foram validadas, e são as mesmas em todas as telas?',
-    porQueImporta: 'É o principal resultado do lab. A regra oficial: experimento concluído cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala (Finalizado conta como Em escala).',
+    porQueImporta: 'É o principal resultado do lab. A regra oficial: experimento concluído com o campo Hipótese = Validada no Jira (campo vazio: a iniciativa-mãe em Aguardando piloto, Em piloto ou Em escala).',
     afeta: 'Afeta "Hipóteses validadas", a taxa de validação e o benefício das validadas no Semanal, na Estratégia, no Portfólio e no Comparativo.',
     unidade: EXPERIMENTOS,
     regraNoApp: REGRA_HIPOTESES,
@@ -84,7 +84,7 @@ const FICHAS: Record<string, Ficha> = {
   },
   refutadas: {
     pergunta: 'Quantas hipóteses foram refutadas, e são as mesmas em todas as telas?',
-    porQueImporta: 'Refutada é o experimento concluído cuja iniciativa não seguiu para piloto. Junto com as validadas, tem de fechar com os concluídos.',
+    porQueImporta: 'Refutada é o experimento concluído com o campo Hipótese = Refutada no Jira. Junto com as validadas, tem de fechar com os concluídos.',
     afeta: 'Afeta "Hipóteses refutadas" e a taxa de validação em todas as telas.',
     unidade: EXPERIMENTOS,
     regraNoApp: REGRA_HIPOTESES,
@@ -347,7 +347,7 @@ export interface FichaDeAlerta { gravidade: Gravidade; porQueImporta: string; oQ
 const FICHAS_DE_ALERTA: Record<string, FichaDeAlerta> = {
   'sem-iniciativa': {
     gravidade: 'corrigir',
-    porQueImporta: 'Sem iniciativa-mãe o experimento nunca pode ser hipótese validada (a regra olha a etapa da iniciativa): se for concluído, conta como refutada. Também fica fora da visão de iniciativas do Portfólio.',
+    porQueImporta: 'Sem iniciativa-mãe o experimento fica fora da visão de iniciativas do Portfólio e, se o campo Hipótese estiver vazio, conta como refutada quando concluído.',
     oQueFazer: { onde: 'Jira', texto: 'Abrir cada experimento e preencher o campo Pai (Parent) com a iniciativa correspondente.' },
   },
   'mae-inexistente': {

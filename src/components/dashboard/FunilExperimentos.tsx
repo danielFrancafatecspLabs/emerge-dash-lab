@@ -19,8 +19,8 @@ const CAMADA_META: Record<string, { icon: React.ReactNode; desc: string }> = {
   'Concluídos':              { icon: <CheckCircle2 size={11} />, desc: 'Experimentos finalizados' },
   'Cancelados':              { icon: <Ban size={11} />, desc: 'Experimentos cancelados' },
   'Em Validação':            { icon: <FileSearch size={11} />, desc: 'Experimentos em validação de resultados' },
-  'Hipóteses validadas':     { icon: <CheckCircle2 size={11} />, desc: 'Experimentos concluídos com a iniciativa em aguardando piloto, piloto ou escala' },
-  'Hipóteses refutadas':     { icon: <AlertCircle size={11} />, desc: 'Experimentos concluídos com a iniciativa fora de piloto e escala' },
+  'Hipóteses validadas':     { icon: <CheckCircle2 size={11} />, desc: 'Experimentos concluídos com o campo Hipótese = Validada no Jira' },
+  'Hipóteses refutadas':     { icon: <AlertCircle size={11} />, desc: 'Experimentos concluídos com o campo Hipótese = Refutada no Jira' },
   'Em Piloto':               { icon: <Target size={11} />, desc: 'Iniciativas validadas em piloto' },
   'Aguardando Piloto':       { icon: <Clock size={11} />, desc: 'Iniciativas prontas para iniciar piloto' },
   'Pilotos Executados':      { icon: <Target size={11} />, desc: 'Iniciativas em fase de piloto' },
@@ -42,7 +42,7 @@ export default function FunilExperimentos({ data, resultados }: Props) {
   const { total: totalExperimentos, emValidacao, concluidos, cancelados, emAndamento } = contagensDoFunil(data.allEpics)
   const emAndamentoTotal = emAndamento + emValidacao
 
-  // ── Hipóteses: sempre em épicos (lib/hipoteses.ts). As etapas de piloto e escala contam iniciativas, como no Semanal ──
+  // ── Hipóteses: sempre em épicos, pelo campo Hipótese do Jira (lib/hipoteses.ts). As etapas de piloto e escala contam iniciativas, como no Semanal ──
   const h = resultados.hipoteses
   const validadas = h.validadas.length
   const refutadas = h.refutadas.length

@@ -13,8 +13,8 @@ export type SituacaoExperimento = 'exploracao' | 'andamento' | 'validada' | 'ref
 // Paleta validada (dataviz/validate_palette, modo claro: faixa de luminosidade, croma, daltonismo e separação OK).
 // Matizes diferentes do azul (período base) e do vermelho (período atual); "Outros status" fica em cinza, sempre com o número.
 export const SITUACOES: { id: SituacaoExperimento; label: string; cor: string; descricao: string }[] = [
-  { id: 'validada', label: 'Hipótese validada', cor: '#0F8A6C', descricao: 'Concluído, com a iniciativa em Aguardando piloto, Piloto ou Escala' },
-  { id: 'refutada', label: 'Hipótese refutada', cor: '#D49A0A', descricao: 'Concluído, sem a iniciativa seguir para piloto' },
+  { id: 'validada', label: 'Hipótese validada', cor: '#0F8A6C', descricao: 'Concluído, com o campo Hipótese = Validada no Jira' },
+  { id: 'refutada', label: 'Hipótese refutada', cor: '#D49A0A', descricao: 'Concluído, com o campo Hipótese = Refutada no Jira' },
   { id: 'cancelada', label: 'Cancelado', cor: '#B5461E', descricao: 'Encerrado antes de concluir' },
   { id: 'andamento', label: 'Em andamento', cor: '#2B88C8', descricao: 'Em refinamento, em andamento ou em validação' },
   { id: 'exploracao', label: 'Em exploração', cor: '#6F8F12', descricao: 'Backlog ou em refinamento' },

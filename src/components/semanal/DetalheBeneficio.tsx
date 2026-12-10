@@ -92,7 +92,8 @@ export default function DetalheBeneficio({ aberto, onFechar, total, detalhe }: {
                       <p className="truncate text-beon-ink">{e.nome}</p>
                       <p className="truncate text-[11px] text-beon-muted">
                         {e.key} · {e.status}
-                        {g.id === 'validada' && e.iniciativa && !e.nota && <> · Iniciativa {e.iniciativa.key} em {e.iniciativa.status}</>}
+                        {g.id === 'validada' && e.hipotese === 'Validada' && <> · Hipótese validada no Jira</>}
+                        {g.id === 'validada' && !e.hipotese && e.iniciativa && !e.nota && <> · Iniciativa {e.iniciativa.key} em {e.iniciativa.status}</>}
                       </p>
                       {e.nota && <p className="text-[11px] text-beon-red">{e.nota}</p>}
                     </div>

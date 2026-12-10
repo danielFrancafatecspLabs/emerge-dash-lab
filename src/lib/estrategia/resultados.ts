@@ -21,8 +21,8 @@ import type {
  *
  * Benefício potencial: nunca soma experimentos cancelados. O que foi cancelado com benefício aparece à parte.
  *
- * Hipóteses: sempre em épicos (lib/hipoteses.ts). Validada: épico concluído no período com a iniciativa em
- * Aguardando piloto, Em piloto ou Em escala. Refutada: os demais épicos concluídos no período.
+ * Hipóteses: sempre em épicos, pelo campo Hipótese do Jira (lib/hipoteses.ts). Validada: épico concluído no período
+ * com Hipótese = Validada. Refutada: concluído com Hipótese = Refutada (campo vazio: a etapa da iniciativa-mãe).
  */
 
 /** Experimento cancelado: a mesma regra do resto do app (lib/mappers.ts). */
@@ -134,7 +134,7 @@ export type MotivoForaDoPotencial = 'validado' | 'cancelado' | 'refutado' | 'rep
 export const MOTIVOS_FORA_DO_POTENCIAL: Record<MotivoForaDoPotencial, { titulo: string; regra: string }> = {
   validado: { titulo: 'Já validados', regra: 'O Financeiro já validou o benefício: sai do potencial e conta no Validado, com o valor validado.' },
   cancelado: { titulo: 'Cancelados', regra: 'O experimento foi cancelado no Jira.' },
-  refutado: { titulo: 'Hipóteses refutadas', regra: 'Concluído, a iniciativa-mãe não seguiu para Aguardando piloto, Em piloto ou Em escala e nenhum outro ciclo do experimento continua.' },
+  refutado: { titulo: 'Hipóteses refutadas', regra: 'Concluído com o campo Hipótese = Refutada no Jira (vazio: a iniciativa-mãe não seguiu para piloto ou escala) e nenhum outro ciclo do experimento continua.' },
   repetido: { titulo: 'Repetidos', regra: 'O mesmo experimento em outro épico (ciclo ou cópia): o benefício conta uma vez só, no épico de maior valor.' },
 }
 
