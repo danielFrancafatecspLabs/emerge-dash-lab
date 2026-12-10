@@ -493,7 +493,11 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     geradoEm: weekly.geradoEm,
     isSample: weekly.isSample,
     detalhes,
-    onde: montarOnde(data, weekly.epicsConsiderados, weekly.validados ?? []),
+    // Os ativos do slide "Onde" são os itens destes cartões (a soma bate com o painel).
+    onde: montarOnde(data, [
+      { estagio: 'exploração', rows: backlog }, { estagio: 'experimentação', rows: andamento },
+      { estagio: 'aguardando piloto', rows: aguardando }, { estagio: 'piloto', rows: piloto }, { estagio: 'em escala', rows: escala },
+    ], weekly.validados ?? []),
     resumo,
     governanca: montarGovernanca(resumo.totalExperimentos, {
       exploracao: exploracaoEpics.map(e => entradaDeEpic(e, false)),

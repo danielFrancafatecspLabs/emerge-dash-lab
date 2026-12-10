@@ -252,8 +252,8 @@ export const METRICAS: Metrica[] = [
   {
     id: 'beneficioPorPilar', grupo: 'valor', nome: 'Benefício por pilar e por área', curto: 'Pilar 70-70-50 e áreas',
     oQueE: 'Quantos experimentos ativos e quanto benefício cada pilar da ambição 70-70-50 e cada grupo de áreas tem.',
-    composicao: ['Experimentos ativos (os mesmos do benefício potencial)', 'Benefício validado pelo Financeiro', 'Campo Meta Estratégica (NPS, Receita, Margem)', 'Campo Domínio'],
-    calculo: 'Ativos: os experimentos que contam no benefício potencial (sem cancelados e sem hipótese refutada). Benefício: o potencial deles mais o validado pelo Financeiro, que entra no pilar e na área do experimento ligado (esse experimento conta como ativo, mas o valor vem do validado, uma vez só). Pilar pela Meta Estratégica do experimento ou da iniciativa (sem a classificação por IA); área pelo Domínio, agrupado em Digital, Atendimento e Comercial, Operações Técnicas, Financeiro e GE e Demais áreas. Regra em lib/semanal-onde.ts.',
+    composicao: ['Itens dos cartões Exploração, Experimentação, Piloto e Escala do painel da Semanal', 'Benefício de cada item no cartão', 'Campo Meta Estratégica (NPS, Receita, Margem)', 'Campo Domínio'],
+    calculo: 'Ativos: exatamente os itens dos quatro cartões do painel (experimentos em Exploração e Experimentação; iniciativas em Aguardando piloto, Piloto e Escala, como os cartões contam), então a soma bate com o painel. Benefício: o mesmo valor do item no cartão, com ✓ quando validado pelo Financeiro. Pilar pela Meta Estratégica do experimento ou da iniciativa (sem a classificação por IA); área pelo Domínio, agrupado em Digital, Atendimento e Comercial, Operações Técnicas, Financeiro e GE e Demais áreas. Regra em lib/semanal-onde.ts.',
     ondeAparece: ['Semanal'], melhor: 'maior',
   },
   {

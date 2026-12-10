@@ -121,9 +121,9 @@ export default function OndeSlide({ onde: o, dataLabel, filtros }: { onde: Seman
         </div>
       )}
       <div style={{ position: 'absolute', left: O.margem, top: O.rodapeY, width: 1180, fontSize: 10.5, color: C.apagado, lineHeight: 1.5 }}>
-        {o.total.comBeneficio} de {o.total.ativos} ativos com benefício mapeado · {reaisMi(o.total.beneficio)} · pilar pelo campo Meta Estratégica do Jira
+        Ativos: os itens dos cartões Exploração, Experimentação, Piloto e Escala do painel · {o.total.comBeneficio} de {o.total.ativos} com benefício mapeado · {reaisMi(o.total.beneficio)} · pilar pelo campo Meta Estratégica do Jira
         {o.semPilar.ativos > 0 ? ` · ${o.semPilar.ativos} ativos sem Meta Estratégica${o.semPilar.beneficio > 0 ? ` (${reaisMi(o.semPilar.beneficio)})` : ''} fora dos pilares` : ''}
-        <br />✓ ganho validado pelo Financeiro · demais valores: benefício potencial informado pelas áreas
+        <br />✓ ganho validado pelo Financeiro · demais valores: benefício potencial informado pelas áreas (o mesmo valor dos cartões)
       </div>
       <div style={{ position: 'absolute', left: O.margem, top: 686, fontSize: 10.5, color: '#A39C9B' }}>beOn Labs · Comitê · {dataLabel}</div>
     </div>

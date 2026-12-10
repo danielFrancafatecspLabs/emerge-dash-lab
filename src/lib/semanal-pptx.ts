@@ -583,8 +583,8 @@ function onde(slide: Slide, o: SemanalOnde, dataLabel: string, filtros?: Filtros
   const semPilar = o.semPilar.ativos > 0
     ? ` · ${o.semPilar.ativos} ativos sem Meta Estratégica${o.semPilar.beneficio > 0 ? ` (${reaisMi(o.semPilar.beneficio)})` : ''} fora dos pilares` : ''
   texto(slide, [
-    { text: `${o.total.comBeneficio} de ${o.total.ativos} ativos com benefício mapeado · ${reaisMi(o.total.beneficio)} · pilar pelo campo Meta Estratégica do Jira${semPilar}`, options: { breakLine: true } },
-    { text: '✓ ganho validado pelo Financeiro · demais valores: benefício potencial informado pelas áreas' },
+    { text: `Ativos: os itens dos cartões Exploração, Experimentação, Piloto e Escala do painel · ${o.total.comBeneficio} de ${o.total.ativos} com benefício mapeado · ${reaisMi(o.total.beneficio)} · pilar pelo campo Meta Estratégica do Jira${semPilar}`, options: { breakLine: true } },
+    { text: '✓ ganho validado pelo Financeiro · demais valores: benefício potencial informado pelas áreas (o mesmo valor dos cartões)' },
   ], ONDE.margem, ONDE.rodapeY, 1180, 34, { fontSize: P(10.5), color: PC.apagado })
   texto(slide, `beOn Labs · Comitê · ${dataLabel}`, ONDE.margem, 686, 400, 16, { fontSize: P(10.5), color: 'A39C9B' })
 }
