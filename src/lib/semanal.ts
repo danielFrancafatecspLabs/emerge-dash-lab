@@ -44,6 +44,20 @@ export interface SemanalRow {
   conectadas?: string[]
   /** Quanto do prazo já passou (só nos experimentos em andamento com início conhecido). */
   progresso?: ProgressoPrazo | null
+  /** Ativo hoje no board, mas criado antes do período: entra no cartão sem o valor (ver AtivosDeAntes). */
+  antesDoPeriodo?: boolean
+}
+
+/**
+ * Exceção dos cartões Exploração, Experimentação e Piloto: o que está ativo HOJE nessas colunas do board e foi criado
+ * antes do período escolhido (que inclui hoje) também entra no cartão, para o número bater com o board. Entra na
+ * quantidade e na lista, sem o valor: o benefício dele fica no período em que contou (não soma em dois anos). As
+ * fatias do topo e o resto do painel seguem a regra do período. Em escala não tem exceção.
+ */
+export interface AtivosDeAntes {
+  rows: Partial<Record<'backlog' | 'andamento' | 'aguardando' | 'piloto', SemanalRow[]>>
+  /** Os itens das listas (para o DETALHES). */
+  itens: Record<string, EpicDetail>
 }
 
 export type SituacaoPrazo = 'no-prazo' | 'atencao' | 'atrasado' | 'sem-previsao'
@@ -397,7 +411,7 @@ function rowFromIniciativa(i: Iniciativa): RowComVinculos {
   }
 }
 
-export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicChangelogs: Record<string, ChangelogEntry[]> = {}): SemanalData {
+export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicChangelogs: Record<string, ChangelogEntry[]> = {}, ativosDeAntes?: AtivosDeAntes): SemanalData {
   const iniByKey = new Map(data.iniciativas.map(i => [i.key, i]))
   const epicByKey = new Map(data.allEpics.map(e => [e.key, e]))
   const labDaIniciativa = new Map(data.iniciativas.map(i => [i.key, i.timeResponsavel ?? null]))
@@ -430,6 +444,12 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const piloto = juntarConectadas(ordenarRows(iniRows('piloto')))
   const escala = juntarConectadas(ordenarRows(iniRows('escala')))
   const cancelados = stage('cancelados')?.quantidade ?? 0
+  // Exceção dos cartões (AtivosDeAntes): os ativos de hoje criados antes do período, sem o valor.
+  const deAntes = (id: keyof AtivosDeAntes['rows'], rows: SemanalRow[]): SemanalRow[] => {
+    const ja = new Set(rows.map(r => r.key))
+    return (ativosDeAntes?.rows[id] ?? []).filter(r => !ja.has(r.key)).map(r => ({ ...r, beneficio: null, antesDoPeriodo: true }))
+  }
+  const antes = { backlog: deAntes('backlog', backlog), andamento: deAntes('andamento', andamento), aguardando: deAntes('aguardando', aguardando), piloto: deAntes('piloto', piloto) }
 
   // Hipóteses sempre em épicos (lib/hipoteses.ts): concluídos com a iniciativa em aguardando piloto, piloto ou escala
   // são validadas; os demais concluídos, refutadas.
@@ -446,6 +466,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
 
   const resumo = montarResumo({
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
+    antes: { backlog: antes.backlog.length, andamento: antes.andamento.length, aguardando: antes.aguardando.length, piloto: antes.piloto.length },
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
     beneficioValidado: weekly.beneficioValidado ?? 0,
@@ -460,6 +481,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const chavesDeEpics = (es: EpicDetail[]) => es.map(e => { itens[e.key] = itemDoPainel(e); return e.key })
   const chavesDeInis = (is: Iniciativa[]) => is.map(i => { itens[i.key] = itemDeIniciativa(i); return i.key })
   const keysDe = (rows: SemanalRow[]) => rows.map(r => r.key)
+  const chavesDeAntes = (rows: SemanalRow[]) => rows.map(r => { const it = ativosDeAntes?.itens[r.key]; if (it) itens[r.key] = it; return r.key })
   const chavesAndamento = chavesDeEpics(andamentoEpics)
   const chavesCancelados = chavesDeEpics(epicsDe('cancelados'))
   const chavesValidadas = chavesDeEpics(hipoteses.validadas)
@@ -479,11 +501,11 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
       cancelados: chavesCancelados,
       potencial: chavesDeEpics(potencialEpics),
       validado: validadosItens.map(v => `validado:${v.key}`),
-      'meio-exploracao': chavesDeEpics(exploracaoEpics),
-      'meio-experimentacao': chavesAndamento,
-      'meio-piloto': chavesDeInis([...inisDe('aguardando'), ...inisDe('piloto')]),
-      'meio-aguardando': keysDe(aguardando),
-      'meio-execucao': keysDe(piloto).filter(k => k !== destaqueKey),
+      'meio-exploracao': [...chavesDeEpics(exploracaoEpics), ...chavesDeAntes(antes.backlog)],
+      'meio-experimentacao': [...chavesAndamento, ...chavesDeAntes(antes.andamento)],
+      'meio-piloto': [...chavesDeInis([...inisDe('aguardando'), ...inisDe('piloto')]), ...chavesDeAntes([...antes.aguardando, ...antes.piloto])],
+      'meio-aguardando': [...keysDe(aguardando), ...chavesDeAntes(antes.aguardando)],
+      'meio-execucao': [...keysDe(piloto).filter(k => k !== destaqueKey), ...chavesDeAntes(antes.piloto)],
       'meio-outlier': destaqueKey ? [destaqueKey] : [],
       'meio-escala': chavesDeInis(inisDe('escala')),
     },
@@ -495,8 +517,8 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     detalhes,
     // Os ativos do slide "Onde" são os itens destes cartões (a soma bate com o painel).
     onde: montarOnde(data, [
-      { estagio: 'exploração', rows: backlog }, { estagio: 'experimentação', rows: andamento },
-      { estagio: 'aguardando piloto', rows: aguardando }, { estagio: 'piloto', rows: piloto }, { estagio: 'em escala', rows: escala },
+      { estagio: 'exploração', rows: [...backlog, ...antes.backlog] }, { estagio: 'experimentação', rows: [...andamento, ...antes.andamento] },
+      { estagio: 'aguardando piloto', rows: [...aguardando, ...antes.aguardando] }, { estagio: 'piloto', rows: [...piloto, ...antes.piloto] }, { estagio: 'em escala', rows: escala },
     ], weekly.validados ?? []),
     resumo,
     governanca: montarGovernanca(resumo.totalExperimentos, {
@@ -508,7 +530,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
       execucao: inisDe('piloto').map(entradaDeIniciativa),
       escala: inisDe('escala').map(entradaDeIniciativa),
     }),
-    secoes: montarSecoes({ escala, aguardando, piloto, andamento, backlog }),
+    secoes: montarSecoes({ escala, aguardando: [...aguardando, ...antes.aguardando], piloto: [...piloto, ...antes.piloto], andamento: [...andamento, ...antes.andamento], backlog: [...backlog, ...antes.backlog] }),
     cancelamento: montarCancelamento(weekly.motivosCancelamento ?? [], { fonte: weekly.motivosCancelamentoFonte, totalExperimentos: resumo.totalExperimentos }),
   }
 }
@@ -520,6 +542,8 @@ interface ResumoInput {
   aguardando: SemanalRow[]
   piloto: SemanalRow[]
   escala: SemanalRow[]
+  /** Quantos ativos de antes do período entram em cada cartão (AtivosDeAntes), sem valor. */
+  antes?: { backlog: number; andamento: number; aguardando: number; piloto: number }
   cancelados: number
   /** Épicos concluídos com hipótese validada e refutada (lib/hipoteses.ts). */
   validadas: number
@@ -548,7 +572,8 @@ function montarResumo(i: ResumoInput): SemanalResumo {
   const execBeneficio = soma(i.piloto)
   const topo = [...i.piloto].sort((a, b) => (b.beneficio ?? 0) - (a.beneficio ?? 0))[0]
   const temDestaque = i.piloto.length > 1 && !!topo?.beneficio && topo.beneficio > execBeneficio / 2
-  const pilotoTotal = i.aguardando.length + i.piloto.length
+  const ex = i.antes ?? { backlog: 0, andamento: 0, aguardando: 0, piloto: 0 }
+  const pilotoTotal = i.aguardando.length + i.piloto.length + ex.aguardando + ex.piloto
 
   return {
     totalExperimentos: totalFatias,
@@ -556,16 +581,16 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     beneficioTotal: i.beneficioTotal,
     beneficioValidado: i.beneficioValidado,
     beneficioDetalhe: i.beneficioDetalhe,
-    exploracao: { oportunidades: i.backlog.length, ideiasNaoAvaliadas: i.ideiasNaoAvaliadas, beneficio: soma(i.backlog) },
-    experimentacao: { experimentos: i.andamento.length, beneficio: soma(i.andamento) },
+    exploracao: { oportunidades: i.backlog.length + ex.backlog, ideiasNaoAvaliadas: i.ideiasNaoAvaliadas, beneficio: soma(i.backlog) },
+    experimentacao: { experimentos: i.andamento.length + ex.andamento, beneficio: soma(i.andamento) },
     piloto: {
       total: pilotoTotal,
-      aguardando: { quantidade: i.aguardando.length, beneficio: soma(i.aguardando) },
+      aguardando: { quantidade: i.aguardando.length + ex.aguardando, beneficio: soma(i.aguardando) },
       execucao: {
-        quantidade: i.piloto.length,
+        quantidade: i.piloto.length + ex.piloto,
         beneficio: execBeneficio,
         destaque: temDestaque ? { key: topo.key, nome: topo.nome, beneficio: topo.beneficio ?? 0 } : null,
-        demais: temDestaque ? { quantidade: i.piloto.length - 1, beneficio: execBeneficio - (topo.beneficio ?? 0) } : null,
+        demais: temDestaque ? { quantidade: i.piloto.length - 1 + ex.piloto, beneficio: execBeneficio - (topo.beneficio ?? 0) } : null,
       },
     },
     escala: { experimentos: i.escala.length, beneficio: soma(i.escala) },
