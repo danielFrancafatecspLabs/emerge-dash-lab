@@ -1,4 +1,4 @@
-import { ESTAGIO_DA_ETAPA, etapaValidada } from './hipoteses'
+import { ESTAGIO_DA_ETAPA, etapaValidada, hipoteseDoCampo } from './hipoteses'
 import {
   JiraIssue,
   JiraStatus,
@@ -229,6 +229,7 @@ function mapEpicToDetail(epic: JiraIssue, changelog?: ChangelogEntry[]): EpicDet
     sinaisBloqueio: bloqueio.sinais,
     statusDetalhado: f.lastComment ?? null,
     saida: f.saida ?? null,
+    hipotese: hipoteseDoCampo((f as unknown as Record<string, unknown>).customfield_33647),
     conectadas: chavesVinculadas(f),
     prioridade: f.priority?.name ?? null,
     duedate: f.duedate ?? null,

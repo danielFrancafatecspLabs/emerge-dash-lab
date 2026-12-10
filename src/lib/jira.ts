@@ -94,6 +94,7 @@ const FIELDS_EPIC = [
   'customfield_30110', // Portfólio (was customfield_15919)
   'customfield_21499', // Diretoria (was customfield_10904)
   'customfield_32432', // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
+  'customfield_33647', // Hipótese (option: Validada / Refutada): a fonte das hipóteses (lib/hipoteses.ts)
   'duedate',             // Data limite
   'attachment',          // Anexos
   'archiveddate',        // Preenchido quando a issue foi arquivada (fica fora de todas as contas)

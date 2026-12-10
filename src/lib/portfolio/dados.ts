@@ -131,6 +131,7 @@ function experimentoItem(e: EpicDetail, colunaDe: (s: JiraStatus) => string): Ex
     bloqueado: (situacao === 'em-execucao' || EM_EXPERIMENTACAO.test(e.status?.name ?? '')) && epicBloqueado(e),
     sinaisBloqueio: encerrado(situacao) ? [] : e.sinaisBloqueio ?? [],
     iniciativaKey: e.parentKey,
+    hipotese: e.hipotese ?? null,
     bo: e.bo,
     complexidade: e.complexidade,
     segmento: e.segmento,

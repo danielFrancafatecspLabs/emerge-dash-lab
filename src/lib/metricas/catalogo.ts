@@ -82,14 +82,14 @@ export const METRICAS: Metrica[] = [
     id: 'validadas', grupo: 'funil', nome: 'Hipóteses validadas', curto: 'Hipóteses validadas',
     oQueE: 'Experimentos concluídos cuja hipótese se confirmou e a iniciativa seguiu adiante.',
     composicao: [STATUS_EXP, STATUS_INI],
-    calculo: 'Experimentos concluídos cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala.',
+    calculo: 'Experimentos concluídos com o campo "Hipótese" do experimento = Validada no Jira. Com o campo vazio, vale a regra antiga: a iniciativa-mãe em Aguardando piloto, Em piloto ou Em escala.',
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo', 'Portfólio'], melhor: 'maior',
   },
   {
     id: 'refutadas', grupo: 'funil', nome: 'Hipóteses refutadas', curto: 'Hipóteses refutadas',
     oQueE: 'Experimentos concluídos que geraram aprendizado, mas não avançaram para piloto.',
     composicao: [STATUS_EXP, STATUS_INI],
-    calculo: 'Experimentos concluídos cuja iniciativa-mãe não está em Aguardando piloto, Em piloto nem Em escala.',
+    calculo: 'Experimentos concluídos com o campo "Hipótese" do experimento = Refutada no Jira. Com o campo vazio, vale a regra antiga: a iniciativa-mãe fora de Aguardando piloto, Em piloto e Em escala.',
     ondeAparece: ['Semanal', 'Comparativo'], melhor: null,
   },
   {
