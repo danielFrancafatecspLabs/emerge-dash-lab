@@ -10,7 +10,7 @@ import { aplicarFiltrosSemanal, FILTROS_PADRAO, type FiltrosSemanal } from './se
  */
 export async function carregarSemanal(filtros: FiltrosSemanal = FILTROS_PADRAO): Promise<SemanalData> {
   const raw = await fetchDashboardRaw()
-  const todos = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config)
+  const todos = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
   const ids = statusIdsDeExploracao(raw.board2735Config)
   const montar = (f: FiltrosSemanal) => {
     const data = aplicarFiltrosSemanal(todos, f, ids)

@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
       classifyPortfolios(raw.epics.map(e => ({ key: e.key, summary: e.fields.summary, dominio: e.fields.customfield_11987?.value ?? null }))),
       classifySegmentos(raw.epics.map(e => ({ key: e.key, summary: e.fields.summary, dominio: e.fields.customfield_30014 ?? null }))),
     ])
-    const data = buildDashboardData(raw.iniciativas, raw.epics, cls, seg, raw.board2734Config)
+    const data = buildDashboardData(raw.iniciativas, raw.epics, cls, seg, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
 
     const systemPrompt = buildContext(data)
 

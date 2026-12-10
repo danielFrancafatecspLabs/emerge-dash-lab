@@ -73,6 +73,7 @@ const FIELDS_INICIATIVA = [
 const FIELDS_EPIC = [
   'summary', 'status', 'issuetype', 'parent', 'description', 'priority', 'created',
   'updated', // permite reaproveitar changelog e comentário de quem não mudou (atualização incremental)
+  'statuscategorychangedate', // data da conclusão/cancelamento quando o histórico não vem (período estável)
   'customfield_30014', // Domínio (Empresarial / PME / outros) (was customfield_11661)
   'customfield_13406', // Motivo de Bloqueio
   'customfield_10021', // Flagged (Impediment)
@@ -312,14 +313,17 @@ async function chavesNaBuscaDoFiltro(filterId: number | string): Promise<Set<str
 }
 
 /**
- * Tira as issues arquivadas no Jira: as que trazem `archiveddate` e as que estão no board mas a busca do Jira não acha
- * mais. Se a busca discordar demais do board (filtro diferente, sem permissão), ela é ignorada: melhor não descartar
- * nada do que descartar errado.
+ * Tira as issues arquivadas no Jira, sempre (arquivada não entra em conta nenhuma):
+ * - as que trazem `archiveddate`;
+ * - as que estão no board mas a busca do Jira (que nunca devolve arquivadas) não acha;
+ * - se a busca falhar ou discordar demais do board (filtro diferente, sem permissão), as arquivadas da leitura
+ *   anterior continuam fora. Assim uma arquivada nunca volta para a conta numa leitura e sai na outra.
  */
-export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null): { issues: JiraIssue[]; arquivadas: string[] } {
+export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null, arquivadasAntes: Iterable<string> = []): { issues: JiraIssue[]; arquivadas: string[] } {
   const marcadas = (i: JiraIssue) => !!(i.fields as unknown as { archiveddate?: unknown })?.archiveddate
   const buscaConfiavel = !!naBusca && naBusca.size > 0 && issues.filter(i => naBusca.has(i.key)).length >= issues.length * 0.8
-  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel && !naBusca!.has(i.key))
+  const antes = new Set(arquivadasAntes)
+  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel ? !naBusca!.has(i.key) : antes.has(i.key))
   return { issues: issues.filter(i => !arquivada(i)), arquivadas: issues.filter(arquivada).map(i => i.key) }
 }
 
@@ -440,8 +444,9 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     board2734Config.filter?.id ? chavesNaBuscaDoFiltro(board2734Config.filter.id) : Promise.resolve(null),
     board2735Config.filter?.id ? chavesNaBuscaDoFiltro(board2735Config.filter.id) : Promise.resolve(null),
   ])
-  const ini = semArquivadas(iniciativasDoBoard, buscaIni)
-  const exp = semArquivadas(epicsDoBoard, buscaExp)
+  const arquivadasAntes = anterior?.arquivadas ?? []
+  const ini = semArquivadas(iniciativasDoBoard, buscaIni, arquivadasAntes)
+  const exp = semArquivadas(epicsDoBoard, buscaExp, arquivadasAntes)
   const iniciativas = ini.issues
   const epicsRaw = exp.issues
   const arquivadas = [...ini.arquivadas, ...exp.arquivadas]
@@ -454,7 +459,9 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     epicsRaw.map(e => e.fields.parent?.key).filter((k): k is string => !!k && !chavesDoBoard.has(k)),
   )]
   if (maesAusentes.length) {
-    const extras = await buscarIniciativasForaDoBoard(maesAusentes, fieldsIniciativaComEntrada)
+    // Arquivada também fica de fora aqui (o campo archiveddate vem junto).
+    const extras = (await buscarIniciativasForaDoBoard(maesAusentes, fieldsIniciativaComEntrada))
+      .filter(i => !(i.fields as unknown as { archiveddate?: unknown })?.archiveddate)
     if (extras.length) {
       console.info(`[jira] ${extras.length} iniciativa(s)-mãe fora do board recuperada(s): ${extras.map(i => i.key).join(', ')}`)
       iniciativas.push(...extras)
@@ -564,10 +571,20 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
       if (reaproveitavel) result[i.key] = reaproveitavel
       return !reaproveitavel
     })
+    const falharam: JiraIssue[] = []
     await emParalelo(faltando, CONCORRENCIA, async issue => {
-      // Uma falha deixa a issue sem histórico nesta leitura; ela é buscada de novo na próxima.
-      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS) } catch { /* segue sem */ }
+      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS) } catch { falharam.push(issue) }
     })
+    // Quem falhou (tempo esgotado, limite do Jira) tenta de novo, um de cada vez e com mais tempo. Se ainda falhar,
+    // fica com o histórico da leitura anterior: sem ele, a data de conclusão some e o experimento muda de período,
+    // e o número muda de um dia para o outro sem nada mudar no Jira.
+    for (const issue of falharam) {
+      try { result[issue.key] = await getIssueChangelog(issue.key, CHANGELOG_TIMEOUT_MS * 2) } catch {
+        if (logsAnteriores[issue.key]) result[issue.key] = logsAnteriores[issue.key]
+      }
+    }
+    const semHistorico = falharam.filter(i => !result[i.key]).map(i => i.key)
+    if (semHistorico.length) console.warn(`[jira] sem histórico nesta leitura: ${semHistorico.join(', ')}`)
     return { result, buscados: faltando.length }
   }
 

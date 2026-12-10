@@ -29,7 +29,7 @@ export default async function IndicadoresPage() {
   try {
     const raw = await fetchDashboardRaw()
     // Direcionador: a meta já classificada de cada experimento (a mesma da Estratégia), sem chamar a IA aqui.
-    const data = buildDashboardData(raw.iniciativas, raw.epics, metasJaClassificadas(), {}, raw.board2734Config)
+    const data = buildDashboardData(raw.iniciativas, raw.epics, metasJaClassificadas(), {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
     visao = montarVisaoCdo(data, raw.board2734Config, agora)
   } catch (e) {
     erro = String(e)

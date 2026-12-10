@@ -1,7 +1,7 @@
 'use client'
 
 // Crescimento da Experimentação: burn-up do período. Duas linhas acumuladas mês a mês, no mesmo eixo:
-// Avaliados (experimentos criados, a mesma base do total do Semanal) e Concluídos (pela data de conclusão,
+// Experimentos do período (o mesmo total do Funil e do Semanal: lib/concluido.ts, dataDoExperimento) e Concluídos (pela data de conclusão,
 // lib/concluido.ts). Sem a série de avaliados, mostra só os concluídos.
 
 import { useMemo } from 'react'
@@ -46,7 +46,7 @@ function Dica({ active, payload, label, comAvaliados }: { active?: boolean; payl
     <div className="min-w-[200px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-[11px] shadow-lg">
       <p className="mb-1.5 font-semibold text-gray-900">{label}</p>
       <div className="flex flex-col gap-1">
-        {comAvaliados && linha(COR.avaliados, 'Avaliados', p.avaliados ?? 0, p.novosAvaliados ?? 0)}
+        {comAvaliados && linha(COR.avaliados, 'Experimentos', p.avaliados ?? 0, p.novosAvaliados ?? 0)}
         {linha(COR.concluidos, 'Concluídos', p.concluidos, p.novosConcluidos)}
       </div>
       <p className="mt-1.5 border-t border-gray-100 pt-1 text-[10px] text-gray-400">acumulado no período · novos no mês</p>
@@ -93,7 +93,7 @@ export default function BurnupChart({ data }: Props) {
       {/* Os números do período, que também servem de legenda das linhas */}
       <div className="flex flex-shrink-0 flex-wrap items-end gap-x-6 gap-y-2">
         {comAvaliados && (
-          <Numero cor={COR.avaliados} valor={avaliadosNoPeriodo} rotulo="avaliados no período" dica="Experimentos criados no período, pela data de criação" />
+          <Numero cor={COR.avaliados} valor={avaliadosNoPeriodo} rotulo="experimentos no período" dica="O mesmo total do Funil e do Semanal: concluídos e cancelados pela data em que terminaram; em aberto, pela criação" />
         )}
         <Numero cor={COR.concluidos} valor={concluidosNoPeriodo} rotulo="concluídos no período" dica="Experimentos concluídos no período, pela data de conclusão" />
         {comAvaliados && taxa != null && (

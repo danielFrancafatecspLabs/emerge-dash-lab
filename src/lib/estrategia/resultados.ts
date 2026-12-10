@@ -2,7 +2,7 @@ import { epicCancelado, getPipelineStage } from '@/lib/mappers'
 import { ehStatusEmExecucao, ehStatusEmRefinamento, ehStatusEmValidacao } from '../metricas/regras'
 import { getPeriodoIntervalo, isDataNoPeriodo, type PeriodoFiltro } from '@/lib/periodo-filter'
 import { epicBloqueado } from '@/lib/bloqueio'
-import { ehExperimentoConcluido } from '@/lib/concluido'
+import { dataDoExperimento, ehExperimentoConcluido } from '@/lib/concluido'
 import { contarHipoteses, ESTAGIO_DA_ETAPA, etapaValidada } from '@/lib/hipoteses'
 import { totalValidado, validadosAte, validadosPorExperimento, type BeneficioValidado } from './validados'
 import { classificarNoPotencial, IDS_EXPLORACAO_PADRAO, type ClasseNoPotencial, type GrupoNoPotencial } from '../metricas/potencial'
@@ -39,9 +39,7 @@ export const beneficioPotencial = (epics: EpicDetail[]) => epics.reduce((s, e) =
  * esta mesma data no benefício potencial.
  */
 export function dataDoExperimentoNoPeriodo(e: EpicDetail): string | null {
-  if (ehExperimentoConcluido(e)) return e.concluidoEm ?? e.criadoEm ?? null
-  if (ehCancelado(e)) return e.canceladoEm ?? e.criadoEm ?? null
-  return e.criadoEm ?? null
+  return dataDoExperimento(e)
 }
 
 /** O experimento conta no período? (ver a regra no topo) */

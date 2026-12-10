@@ -18,3 +18,14 @@ export const nomeDeCancelado = (nome: string | null | undefined) => {
 /** Concluído pelo id, desde que o nome não diga cancelado. */
 export const ehExperimentoConcluido = (e: Pick<EpicDetail, 'status'>) =>
   e.status?.id === STATUS_EPIC_CONCLUIDO && !nomeDeCancelado(e.status?.name)
+
+/**
+ * A data que decide em que período o experimento conta (regra única: Estratégia, Semanal, Crescimento da
+ * Experimentação e o agente de analytics): concluído, pela data de conclusão; cancelado, pela de cancelamento; em
+ * aberto, pela de criação. Sem a data de conclusão ou cancelamento, vale a de criação.
+ */
+export function dataDoExperimento(e: Pick<EpicDetail, 'status' | 'criadoEm' | 'concluidoEm' | 'canceladoEm'>): string | null {
+  if (ehExperimentoConcluido(e)) return e.concluidoEm ?? e.criadoEm ?? null
+  if (e.status?.id === '10015' || nomeDeCancelado(e.status?.name)) return e.canceladoEm ?? e.criadoEm ?? null
+  return e.criadoEm ?? null
+}

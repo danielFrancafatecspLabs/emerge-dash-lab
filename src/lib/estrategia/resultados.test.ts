@@ -259,3 +259,49 @@ describe('o validado sai do potencial em qualquer período, pela chave ou pelo n
     }
   })
 })
+
+describe('o mesmo total de experimentos no Crescimento, no Funil e no Semanal', () => {
+  it('experimentos no período do Crescimento = total do Funil (concluído pela conclusão, cancelado pelo cancelamento, aberto pela criação)', async () => {
+    const { buildMonitoramentoData } = await import('@/lib/mappers')
+    const epics = [
+      epic('GL-1', null, { status: CONCLUIDO, criadoEm: '2025-05-01T10:00:00.000-0300', concluidoEm: '2026-03-10T10:00:00.000-0300' }), // criado em 2025, concluído em 2026: conta em 2026
+      epic('GL-2', null, { status: CANCELADO, criadoEm: '2025-02-01T10:00:00.000-0300', canceladoEm: '2026-04-10T10:00:00.000-0300' }), // cancelado em 2026
+      epic('GL-3', null, { status: ANDAMENTO, criadoEm: '2026-02-01T10:00:00.000-0300' }),                                               // aberto, criado em 2026
+      epic('GL-4', null, { status: CONCLUIDO, criadoEm: '2026-01-05T10:00:00.000-0300', concluidoEm: '2025-12-20T10:00:00.000-0300' }), // concluído em 2025: fora
+      epic('GL-5', null, { status: ANDAMENTO, criadoEm: '2025-06-01T10:00:00.000-0300' }),                                               // aberto, criado em 2025: fora
+    ]
+    const data = { allEpics: epics, iniciativas: [], mercadosSegmento: [], pilotoStatusIds: [], escalaStatusIds: [] } as unknown as DashboardData
+    const periodo = { tipo: 'ano' as const, ano: 2026 }
+    const filtrado = filtrarDashboardData(data, periodo)
+    const mon = buildMonitoramentoData(filtrado, periodo, data.allEpics)
+    expect(filtrado.allEpics.map(e => e.key).sort()).toEqual(['GL-1', 'GL-2', 'GL-3'])
+    expect(mon.burnup.avaliadosNoPeriodo).toBe(filtrado.allEpics.length)
+    expect(mon.burnup.noPeriodo).toBe(1)
+  })
+})
+
+describe('arquivadas ficam fora de todas as contas, sempre', () => {
+  it('fora da busca do Jira = arquivada; se a busca falhar, as arquivadas da leitura anterior continuam fora', async () => {
+    const { semArquivadas } = await import('@/lib/jira')
+    const issue = (key: string, extra: Record<string, unknown> = {}) => ({ key, fields: { updated: '2026-12-09T10:00:00Z', ...extra } }) as never
+    const issues = [issue('GL-1'), issue('GL-2'), issue('GL-3', { archiveddate: '2026-11-01' }), ...Array.from({ length: 20 }, (_, i) => issue(`GL-${10 + i}`))]
+    const chaves = (issues as { key: string }[]).map(i => i.key)
+    // Busca ok: GL-2 não aparece (arquivada); GL-3 tem archiveddate
+    expect(semArquivadas(issues, new Set(chaves.filter(k => k !== 'GL-2'))).arquivadas).toEqual(['GL-2', 'GL-3'])
+    // Busca falhou: vale a lista da leitura anterior
+    expect(semArquivadas(issues, null, ['GL-2']).arquivadas).toEqual(['GL-2', 'GL-3'])
+  })
+})
+
+describe('data de conclusão estável sem o histórico', () => {
+  it('sem o histórico do Jira, a conclusão vem da data em que o status mudou de categoria', async () => {
+    const { buildDashboardData } = await import('@/lib/mappers')
+    const raw = {
+      key: 'GL-77', id: '77',
+      fields: { summary: 'Teste', status: { id: '10019', name: 'Concluído' }, issuetype: { name: 'Epic' }, created: '2025-05-01T10:00:00.000-0300',
+        statuscategorychangedate: '2026-03-02T10:00:00.000-0300' },
+    }
+    const d = buildDashboardData([], [raw as never], {}, {}, undefined, {})
+    expect(d.allEpics[0].concluidoEm).toBe('2026-03-02T10:00:00.000-0300')
+  })
+})

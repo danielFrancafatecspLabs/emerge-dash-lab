@@ -28,7 +28,7 @@ export default async function BeneficiosPage() {
 
   try {
     const raw = await fetchDashboardRaw()
-    data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config)
+    data = buildDashboardData(raw.iniciativas, raw.epics, {}, {}, raw.board2734Config, raw.epicChangelogs, raw.iniciativaChangelogs)
   } catch (e) {
     error = String(e)
   }
