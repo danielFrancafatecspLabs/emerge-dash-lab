@@ -5,7 +5,7 @@ import { ArrowRight, CalendarDays, ChevronDown, Crosshair, FlaskConical, FlaskRo
 import type { ListaDoPainel, SemanalResumo, SemanalSecaoId } from '@/lib/semanal'
 import { formatMilhoes, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, reaisMi, segmentosDaBarra, setaDoPainel } from '@/lib/semanal-deck'
 import { SLIDE_H, SLIDE_W } from './SlideArt'
-import { AVISO_PORTFOLIO_ATUAL, filtroAtivo, LABS_SEMANAL, legendaDoTotal, PERIODOS_SEMANAL, rotuloLab, rotuloPeriodo, type FiltrosSemanal, type LabSemanal, type PeriodoSemanal } from '@/lib/semanal-filtros'
+import { filtroAtivo, LABS_SEMANAL, legendaDoTotal, PERIODOS_SEMANAL, rotuloLab, rotuloPeriodo, type FiltrosSemanal, type LabSemanal, type PeriodoSemanal } from '@/lib/semanal-filtros'
 
 // Slide "beOn Labs — Painel de experimentos": o total de experimentos e a composição, o benefício potencial total,
 // o funil Exploração → Experimentação → Piloto → Em escala (setas encaixadas, com um cartão debaixo de cada uma) e as
@@ -207,14 +207,6 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
           <div style={{ fontSize: 11.5, color: C.apagado, lineHeight: 1.25, marginTop: 4 }}>{f.label}</div>
         </Caixa>
       ))}
-
-      {/* Com filtro de período, avisa que o meio do painel é a foto de hoje */}
-      {filtros && filtros.periodo !== 'tudo' && (
-        <Caixa x={P.margem} y={P.topoCartoes + P.alturaTopo + 1} w={P.direita - P.margem} h={14}
-          style={{ fontSize: 10.5, color: C.apagado, textAlign: 'right', lineHeight: '14px', fontStyle: 'italic' }}>
-          {AVISO_PORTFOLIO_ATUAL}
-        </Caixa>
-      )}
 
       {/* Benefício: potencial (ainda não validado) à esquerda e validado pelo Financeiro à direita */}
       <Caixa x={P.beneficio.x} y={P.topoCartoes} w={P.beneficio.w} h={P.alturaTopo}

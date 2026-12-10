@@ -2,7 +2,7 @@ import { fetchDashboardRaw } from './jira'
 import { buildDashboardData } from './mappers'
 import { buildWeeklyData, statusIdsDeExploracao } from './weekly'
 import { buildSemanalData, type SemanalData } from './semanal'
-import { aplicarFiltrosSemanal, comPortfolioAtual, FILTROS_PADRAO, type FiltrosSemanal } from './semanal-filtros'
+import { aplicarFiltrosSemanal, FILTROS_PADRAO, type FiltrosSemanal } from './semanal-filtros'
 
 /**
  * Dados do deck do Comitê, da leitura diária do Jira, com os filtros de período e laboratório (lib/semanal-filtros.ts).
@@ -16,8 +16,6 @@ export async function carregarSemanal(filtros: FiltrosSemanal = FILTROS_PADRAO):
     const data = aplicarFiltrosSemanal(todos, f, ids)
     return buildSemanalData(data, buildWeeklyData(data, raw.epicChangelogs, raw.board2735Config), raw.epicChangelogs)
   }
-  const filtrada = montar(filtros)
-  // O portfólio atual (meio do Painel e listas do DETALHES) não muda com o período: só com o laboratório.
-  if (filtros.periodo === 'tudo') return { ...filtrada, filtros }
-  return { ...comPortfolioAtual(filtrada, montar({ ...filtros, periodo: 'tudo' })), filtros }
+  // O período e o laboratório valem para o painel inteiro (topo, meio, métricas e listas).
+  return { ...montar(filtros), filtros }
 }
