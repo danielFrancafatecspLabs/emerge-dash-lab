@@ -61,7 +61,7 @@ export const METRICAS: Metrica[] = [
     id: 'avaliados', grupo: 'funil', nome: 'Experimentos no período', curto: 'Experimentos no período',
     oQueE: 'Quantos experimentos o portfólio teve no período: os que terminaram nele e os que estão em aberto.',
     composicao: [BOARD_EXP, 'Data de conclusão, de cancelamento ou de criação de cada experimento'],
-    calculo: 'Concluído conta pela data de conclusão; cancelado, pela de cancelamento; em aberto, pela de criação (lib/concluido.ts, dataDoExperimento). Contagem mês a mês e acumulada. É o mesmo total do Funil da Estratégia e do Semanal.',
+    calculo: 'Concluído conta pela data de conclusão; cancelado, pela de cancelamento; em aberto, pela de criação (lib/concluido.ts, dataDoExperimento). Exceção: os itens da lista em lib/metricas/periodo-ajustado.ts (ativos hoje no board, criados ou concluídos num ano anterior) contam inteiros no ano indicado e saem do original, em todas as telas. Contagem mês a mês e acumulada. É o mesmo total do Funil da Estratégia e do Semanal.',
     ondeAparece: ['Estratégia', 'Monitoramento', 'Mapa de Métricas'], melhor: 'maior',
   },
   {

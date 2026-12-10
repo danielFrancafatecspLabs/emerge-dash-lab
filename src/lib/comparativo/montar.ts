@@ -115,7 +115,7 @@ function temposExperimentacao(epics: JiraIssue[], logs: Record<string, Changelog
 }
 
 /** Epic do board de Experimentação com a situação do Semanal; as datas dos eventos vêm do histórico. */
-export type ExperimentoEntrada = Omit<Experimento, 'concluidoEm' | 'canceladoEm'> & { concluidoEm?: string | null }
+export type ExperimentoEntrada = Omit<Experimento, 'concluidoEm' | 'canceladoEm'> & { concluidoEm?: string | null; dataNoPeriodo?: string | null }
 
 /**
  * Todos os Epics do board de Experimentação com a situação de hoje, na mesma classificação do Semanal: as fases da
@@ -129,7 +129,7 @@ export function experimentosDoSemanal(data: DashboardData, weekly: WeeklyData): 
   const labDaIniciativa = new Map(data.iniciativas.map(i => [i.key, i.timeResponsavel ?? null]))
   const texto = (v: string | null | undefined) => v?.trim() || null
   return data.allEpics.map(e => ({
-    key: e.key, nome: e.nome, status: e.status.name, criadoEm: e.criadoEm ?? null, concluidoEm: e.concluidoEm ?? null,
+    key: e.key, nome: e.nome, status: e.status.name, criadoEm: e.criadoEm ?? null, concluidoEm: e.concluidoEm ?? null, dataNoPeriodo: e.dataNoPeriodo ?? null,
     // Benefício potencial: a mesma data e a mesma exclusão de cancelados da Estratégia (os números fecham entre as abas).
     dataBeneficio: epicCancelado(e) ? null : (dataDoExperimentoNoPeriodo(e) ?? null),
     area: texto(e.dominio), lab: texto((e.parentKey ? labDaIniciativa.get(e.parentKey) : null) ?? e.timeResponsavel), diretoria: texto(e.diretoria),
@@ -143,14 +143,16 @@ export function experimentosDoSemanal(data: DashboardData, weekly: WeeklyData): 
 function comDatas(entradas: ExperimentoEntrada[], logs: Record<string, ChangelogEntry[]>, c: Classificador): Experimento[] {
   return entradas.map(e => {
     const ts = transicoes(logs[e.key], c.epic)
+    // Exceção de período (lib/metricas/periodo-ajustado.ts): a conclusão e o cancelamento contam no ano ajustado.
+    const ajustada = e.dataNoPeriodo ? dia(e.dataNoPeriodo) : null
     const concluiu = ts.find(t => t.para === 'concluido')?.data ?? e.concluidoEm ?? null
     const cancelou = ts.find(t => t.para === 'cancelado')?.data ?? null
     return {
       ...e,
       criadoEm: e.criadoEm ? dia(e.criadoEm) : null,
       dataBeneficio: e.dataBeneficio ? diaLocal(e.dataBeneficio) : null,
-      concluidoEm: concluiu ? dia(concluiu) : null,
-      canceladoEm: cancelou ? dia(cancelou) : null,
+      concluidoEm: concluiu ? (ajustada ?? dia(concluiu)) : null,
+      canceladoEm: cancelou ? (ajustada ?? dia(cancelou)) : null,
     }
   })
 }
