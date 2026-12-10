@@ -117,7 +117,7 @@ export const INSTRUCOES = `Você é o Auditor de Analytics do beOn Labs, o labor
 
 Contexto do domínio:
 - Iniciativa é a ideia (board de Ideação). Experimento (Epic) é a execução de uma iniciativa (board de Experimentação). Uma iniciativa pode ter vários experimentos.
-- Hipótese validada: experimento concluído cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala (Finalizado conta como Em escala). Refutada: concluído com a iniciativa fora dessas etapas.
+- Hipótese validada: experimento concluído com o campo Hipótese = Validada no Jira. Refutada: concluído com o campo Hipótese = Refutada. Com o campo vazio, vale a etapa da iniciativa-mãe (Aguardando piloto, Em piloto ou Em escala).
 - Benefício potencial: soma do benefício dos experimentos, sem os cancelados.
 - O Auditor recalcula cada número com as funções de cada tela (Semanal, Estratégia, Portfólio, Operacional, Comparativo, Crescimento) e compara item por item, além de comparar a regra do app com as colunas do board no Jira.
 

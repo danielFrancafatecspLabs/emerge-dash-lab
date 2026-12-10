@@ -119,8 +119,8 @@ export type ExperimentoEntrada = Omit<Experimento, 'concluidoEm' | 'canceladoEm'
 
 /**
  * Todos os Epics do board de Experimentação com a situação de hoje, na mesma classificação do Semanal: as fases da
- * Weekly (Backlog, Em andamento, Cancelados, Concluídos) e, entre os concluídos, as hipóteses validadas (iniciativa em
- * Aguardando piloto, Piloto ou Escala) e as refutadas (o resto). O que não cai em nenhuma fase fica como "outro".
+ * Weekly (Backlog, Em andamento, Cancelados, Concluídos) e, entre os concluídos, as hipóteses validadas (campo Hipótese do
+ * Jira, lib/hipoteses.ts) e as refutadas (o resto). O que não cai em nenhuma fase fica como "outro".
  */
 export function experimentosDoSemanal(data: DashboardData, weekly: WeeklyData): ExperimentoEntrada[] {
   const chaves = (id: string) => new Set((weekly.stages.find(s => s.id === id)?.experimentos ?? []).map(r => r.key))

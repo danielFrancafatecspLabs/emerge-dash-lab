@@ -129,7 +129,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
         {
           id: 'funil',
           titulo: 'Funil de Experimentos',
-          descricao: 'Funil: experimentos → concluídos → hipóteses validadas (iniciativas em aguardando piloto, piloto ou escala) e refutadas (iniciativas concluídas).',
+          descricao: 'Funil: experimentos → concluídos → hipóteses validadas e refutadas (campo Hipótese do experimento no Jira); aguardando piloto, piloto e escala contam iniciativas.',
           dados: {
             total: dadosFiltrados.allEpics.filter(e => !ehCancelado(e)).length,
             concluidos: dadosFiltrados.allEpics.filter(e => e.status?.id === '10019').length,

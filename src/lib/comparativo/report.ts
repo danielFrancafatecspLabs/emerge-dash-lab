@@ -83,7 +83,7 @@ export function montarReport(dados: ComparativoDados, c: Comparacao): ReportExec
     { id: 'ideias', titulo: 'Ideias registradas', descricao: 'Criadas no board de Ideação', valores: registradas },
     { id: 'experimento', titulo: 'Viraram experimento', descricao: 'Entraram em Experimentação', valores: contar(inis, i => i.experimentacaoEm, c) },
     { id: 'concluidos', titulo: 'Experimentos concluídos', descricao: 'Validadas ou refutadas', valores: concluidos },
-    { id: 'validadas', titulo: 'Hipóteses validadas', descricao: 'A iniciativa seguiu adiante', valores: validadas },
+    { id: 'validadas', titulo: 'Hipóteses validadas', descricao: 'Campo Hipótese = Validada no Jira', valores: validadas },
     { id: 'piloto', titulo: 'Foram para piloto', descricao: 'Entraram em Piloto', valores: contar(inis, i => i.pilotoEm, c) },
     { id: 'escala', titulo: 'Chegaram à escala', descricao: 'Entraram em Escala', valores: contar(inis, i => i.escalaEm, c) },
   ]

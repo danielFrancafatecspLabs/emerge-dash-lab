@@ -5,8 +5,8 @@
 // - Em exploração: status da coluna Backlog do board de Experimentação.
 // - Em andamento: Em refinamento, Em andamento ou Em validação.
 // - Outras fases: qualquer outro status em aberto (por exemplo, Pronto para execução).
-// - Hipótese validada: concluído com a iniciativa-mãe em Aguardando piloto, Em piloto ou Em escala, ou validado por
-//   ajuste manual (ajustes-hipoteses.ts).
+// - Hipótese validada: concluído com o campo Hipótese = Validada no Jira (lib/hipoteses.ts); com o campo vazio, a
+//   iniciativa-mãe em Aguardando piloto, Em piloto ou Em escala, ou o ajuste manual (ajustes-hipoteses.ts).
 // - Continua em outro ciclo: concluído sem validação, mas o mesmo experimento segue em outro ciclo (mesmo nome sem o
 //   "Ciclo N", ou mesma iniciativa-mãe) que entra na conta. Não é hipótese refutada: o experimento continua.
 // Fica fora: cancelado e concluído com hipótese refutada. O benefício repetido (ciclos e cópias) já vem zerado da
