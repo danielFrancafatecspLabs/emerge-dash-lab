@@ -106,7 +106,7 @@ export default function MapaDiretorias({ epics, dominioReserva, noPotencial }: P
       <div className="grid flex-shrink-0 grid-cols-3 gap-2">
         {([
           [String(linhas.length), 'diretorias'],
-          [String(totalQtd), 'experimentos'],
+          [String(totalQtd), 'experimentos, desconsiderando os cancelados'],
           [formatBRL(totalBeneficio), 'benefício potencial'],
         ] as const).map(([v, r]) => (
           <div key={r} className="rounded-xl bg-gray-50 px-3 py-2">

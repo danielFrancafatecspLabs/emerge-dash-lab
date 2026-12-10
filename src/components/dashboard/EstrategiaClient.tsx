@@ -5,7 +5,7 @@ import { PanelLeftOpen, Download, Loader2, Presentation } from 'lucide-react'
 import { PortalPage } from '@/components/shell/PortalPage'
 import { PeriodoSelect } from '@/components/shell/PeriodoSelect'
 import { LabSelect } from '@/components/shell/LabSelect'
-import { filtrarPorLaboratorio, type LabSemanal } from '@/lib/semanal-filtros'
+import { filtrarPorLaboratorio, LABS_SEMANAL, type LabSemanal } from '@/lib/semanal-filtros'
 import ResumoExecutivo from '@/components/dashboard/ResumoExecutivo'
 import MapaDiretorias from '@/components/dashboard/MapaDiretorias'
 import Top5Experimentos from '@/components/dashboard/Top5Experimentos'
@@ -40,7 +40,8 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
   const [lab, setLabEstado] = useState<LabSemanal>('todos')
   useEffect(() => {
     const l = new URLSearchParams(window.location.search).get('lab')
-    if (l === 'beon' || l === 'outros') setLabEstado(l)
+    const opcao = LABS_SEMANAL.find(o => o.id === l)?.id
+    if (opcao) setLabEstado(opcao)
   }, [])
   const setLab = useCallback((l: LabSemanal) => {
     setLabEstado(l)
@@ -355,7 +356,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
               <GraficoComInsight
                 step={6}
                 titulo="Diretorias por Experimentos"
-                subtitulo={`Experimentos e benefício potencial · ${getPeriodoLabel(periodoFiltro)}`}
+                subtitulo={`Experimentos (desconsiderando os cancelados) e benefício potencial · ${getPeriodoLabel(periodoFiltro)}`}
                 insight={insightsMap['portfolio']}
                 loading={insightsLoading}
                 ocultarInsight
