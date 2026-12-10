@@ -6,7 +6,7 @@ import { Download, Maximize2, Presentation } from 'lucide-react'
 import { LISTAS_DO_PAINEL, type ListaDoPainel, type SemanalData, type SemanalSecaoId } from '@/lib/semanal'
 import EpicModal from '@/components/dashboard/EpicModal'
 import { FILTROS_PADRAO, filtroAtivo, filtrosNaUrl, lerFiltrosSemanal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from '@/lib/semanal-filtros'
-import { montarPaginas } from '@/lib/semanal-deck'
+import { montarPaginas, type FasePptx } from '@/lib/semanal-deck'
 import PresentationOverlay from '@/components/weekly/PresentationOverlay'
 import FitSlide from '@/components/weekly/FitSlide'
 import ResumoSlide from './ResumoSlide'
@@ -35,13 +35,20 @@ interface Navegacao {
   lista: (id: ListaDoPainel) => void
 }
 
+/** O PowerPoint de uma fase do painel, com o período e o laboratório do deck. */
+function pptxDaFase(data: SemanalData, fase: FasePptx): string {
+  const q = new URLSearchParams(data.filtros ? filtrosNaUrl(data.filtros).slice(1) : '')
+  q.set('fase', fase)
+  return `/jira/api/semanal/pptx?${q}`
+}
+
 function montarSlides(data: SemanalData): SlideDef[] {
   return montarPaginas(data).map((pg): SlideDef => {
     const base = { key: pg.key, label: pg.label, anchor: pg.anchor }
     switch (pg.tipo) {
       case 'capa': return { ...base, render: () => <CapaSlide periodo={pg.periodo} /> }
       case 'objetivo': return { ...base, render: () => <ObjetivoSlide /> }
-      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} onLista={data.detalhes ? nav.lista : undefined} /> }
+      case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} onLista={data.detalhes ? nav.lista : undefined} pptxDaFase={fase => pptxDaFase(data, fase)} /> }
       case 'governanca': return { ...base, render: () => <GovernancaSemanalSlide governanca={data.governanca} geradoEm={data.geradoEm} /> }
       case 'cancelamento': return { ...base, render: () => <CancelamentoSlide cancelamento={pg.cancelamento} dataLabel={pg.dataLabel} filtros={data.filtros} /> }
       case 'divisor': return { ...base, render: () => <DivisorSlide linhas={pg.linhas} icone={pg.icone} /> }
