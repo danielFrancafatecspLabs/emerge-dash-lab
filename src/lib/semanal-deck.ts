@@ -178,6 +178,32 @@ export function montarPaginas(data: SemanalData): PaginaDeck[] {
   return paginas
 }
 
+// ── PowerPoint de uma fase do painel ──────────────────────────────────────────────────────────────────────
+
+export type FasePptx = 'exploracao' | 'experimentacao' | 'piloto' | 'escala'
+
+/**
+ * As quatro fases do Painel de experimentos e os slides (seções do deck) de cada uma. O ícone ao lado do DETALHES de
+ * cada cartão baixa o PowerPoint só com esses slides, com o período e o laboratório filtrados na tela.
+ */
+export const FASES_PPTX: Record<FasePptx, { nome: string; secoes: SemanalSecaoId[] }> = {
+  exploracao: { nome: 'Exploração', secoes: ['backlog'] },
+  experimentacao: { nome: 'Experimentação', secoes: ['andamento'] },
+  piloto: { nome: 'Piloto', secoes: ['aguardando', 'piloto'] },
+  escala: { nome: 'Em escala', secoes: ['escala'] },
+}
+
+/** A fase pedida na URL (?fase=piloto); o que não reconhece é null (o deck inteiro). */
+export function lerFasePptx(valor: string | null | undefined): FasePptx | null {
+  return valor && Object.hasOwn(FASES_PPTX, valor) ? (valor as FasePptx) : null
+}
+
+/** Só os slides da fase: o divisor e as listas de cada seção dela, na ordem do deck. */
+export function paginasDaFase(paginas: PaginaDeck[], fase: FasePptx): PaginaDeck[] {
+  const secoes = new Set<string>(FASES_PPTX[fase].secoes)
+  return paginas.filter(pg => (pg.tipo === 'lista' && secoes.has(pg.secao)) || (pg.tipo === 'divisor' && secoes.has(pg.key.replace(/^div-/, ''))))
+}
+
 // ── Painel de experimentos (visão geral) e motivos de cancelamento: layout de 2026-11 ─────────────────────
 
 /** "16/11/2026": a data da leitura do Jira, no fuso de Brasília (selo do cabeçalho). */

@@ -8,7 +8,7 @@ import {
 } from './semanal-governanca'
 import {
   CANCELAMENTO_PAINEL, chipCor, COR_PRAZO, colunasDa, contagemPorLab, corDoLab, diretorEPontoFocal, formatBeneficioMM, formatData,
-  formatMilhoes, fraseDestaque, larguraPrazo, legendaPrazo, LINHAS_POR_PAGINA, montarPaginas, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, paresConectados,
+  formatMilhoes, fraseDestaque, larguraPrazo, legendaPrazo, LINHAS_POR_PAGINA, montarPaginas, paginasDaFase, FASES_PPTX, type FasePptx, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, paresConectados,
   pctUmaCasa, reaisMi, segmentosDaBarra, sequenciasDeLab, setaDoPainel, type PaginaDeck,
 } from './semanal-deck'
 
@@ -670,13 +670,14 @@ function lista(slide: Slide, pg: Extract<PaginaDeck, { tipo: 'lista' }>, voltar:
 }
 
 /** Gera o deck completo da Semanal em PPTX editável. */
-export async function gerarPptxSemanal(data: SemanalData): Promise<Buffer> {
+/** O deck da Semanal em PPTX; com `fase`, só os slides daquela fase do painel (lib/semanal-deck.ts, FASES_PPTX). */
+export async function gerarPptxSemanal(data: SemanalData, fase: FasePptx | null = null): Promise<Buffer> {
   const pres = new PptxGenJS()
   pres.layout = 'LAYOUT_WIDE'
-  pres.title = 'Report beOn Labs — Comitê'
+  pres.title = fase ? `Report beOn Labs — ${FASES_PPTX[fase].nome}` : 'Report beOn Labs — Comitê'
   pres.company = 'beOn Labs'
 
-  const paginas = montarPaginas(data)
+  const paginas = fase ? paginasDaFase(montarPaginas(data), fase) : montarPaginas(data)
   // Número (1…n) do slide de cada âncora, para os links DETALHES e "voltar".
   const slideDe = new Map(paginas.flatMap((p, i) => (p.anchor ? [[p.anchor, i + 1] as const] : [])))
 

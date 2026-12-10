@@ -1,9 +1,9 @@
 'use client'
 
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowRight, CalendarDays, ChevronDown, Crosshair, FlaskConical, FlaskRound, Rocket, Target, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronDown, Crosshair, FlaskConical, FlaskRound, Presentation, Rocket, Target, type LucideIcon } from 'lucide-react'
 import type { ListaDoPainel, SemanalResumo, SemanalSecaoId } from '@/lib/semanal'
-import { formatMilhoes, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, reaisMi, segmentosDaBarra, setaDoPainel } from '@/lib/semanal-deck'
+import { FASES_PPTX, formatMilhoes, PAINEL, type FasePptx, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, reaisMi, segmentosDaBarra, setaDoPainel } from '@/lib/semanal-deck'
 import { SLIDE_H, SLIDE_W } from './SlideArt'
 import { filtroAtivo, LABS_SEMANAL, legendaDoTotal, PERIODOS_SEMANAL, rotuloLab, rotuloPeriodo, type FiltrosSemanal, type LabSemanal, type PeriodoSemanal } from '@/lib/semanal-filtros'
 
@@ -89,6 +89,17 @@ export function CabecalhoPainel({ titulo, data, filtros, onFiltros }: {
   )
 }
 
+/** Ícone pequeno ao lado do DETALHES: baixa o PowerPoint só com os slides da fase, nos filtros da tela. */
+function PptxDaFase({ href, fase }: { href: string; fase: FasePptx }) {
+  const titulo = `Baixar o PowerPoint de ${FASES_PPTX[fase].nome} (com os filtros da tela)`
+  return (
+    <a href={href} download title={titulo} aria-label={titulo} className="semanal-clicavel"
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, borderRadius: 3, color: C.vermelho }}>
+      <Presentation size={12} strokeWidth={2.4} aria-hidden />
+    </a>
+  )
+}
+
 function Detalhes({ onClick }: { onClick?: () => void }) {
   return (
     <button type="button" onClick={onClick} style={{ border: 'none', background: 'none', padding: 0, cursor: onClick ? 'pointer' : 'default',
@@ -133,7 +144,7 @@ function LinhaPiloto({ n, rotulo, nome, valor, destaque, onClick, y, h }: {
   )
 }
 
-export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina, filtros, onFiltros, onLista }: {
+export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalhesBeneficio, pagina, filtros, onFiltros, onLista, pptxDaFase }: {
   resumo: SemanalResumo
   /** Abre, por cima do painel, a lista do que o número conta (na tela). Sem ele, os números não são clicáveis. */
   onLista?: (lista: ListaDoPainel) => void
@@ -145,6 +156,8 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
   /** Abre a lista dos experimentos que compõem o benefício potencial total. */
   onDetalhesBeneficio?: () => void
   pagina?: number
+  /** Endereço do PowerPoint de cada fase (com os filtros da tela). Sem ele, o ícone ao lado do DETALHES não aparece. */
+  pptxDaFase?: (fase: FasePptx) => string
 }) {
   // Com a lista (na tela), os DETALHES e os números abrem a lista por cima do painel; sem ela, o DETALHES leva ao slide.
   const MEIO: Record<SemanalSecaoId, ListaDoPainel> = { backlog: 'meio-exploracao', andamento: 'meio-experimentacao', aguardando: 'meio-piloto', piloto: 'meio-execucao', escala: 'meio-escala' }
@@ -153,8 +166,8 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
   const P = PAINEL
   const segs = segmentosDaBarra(r.fatias.map(f => f.quantidade))
   const { destaque, demais } = r.piloto.execucao
-  const cartoes: { numero: number; rotulo: string; conteudo: ReactNode; detalhes: SemanalSecaoId }[] = [
-    { numero: r.exploracao.oportunidades, rotulo: 'oportunidades', detalhes: 'backlog', conteudo: (
+  const cartoes: { numero: number; rotulo: string; conteudo: ReactNode; detalhes: SemanalSecaoId; fase: FasePptx }[] = [
+    { numero: r.exploracao.oportunidades, rotulo: 'oportunidades', detalhes: 'backlog', fase: 'exploracao', conteudo: (
       <>
         {r.exploracao.ideiasNaoAvaliadas > 0 && (
           <div style={{ position: 'absolute', left: 17, top: 72, height: 21, padding: '0 12px', borderRadius: 4, background: C.areia,
@@ -165,8 +178,8 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
         <Beneficio texto="Em análise" />
       </>
     ) },
-    { numero: r.experimentacao.experimentos, rotulo: 'experimentos', detalhes: 'andamento', conteudo: <Beneficio texto={reaisMi(r.experimentacao.beneficio)} /> },
-    { numero: r.piloto.total, rotulo: 'experimentos', detalhes: 'aguardando', conteudo: (
+    { numero: r.experimentacao.experimentos, rotulo: 'experimentos', detalhes: 'andamento', fase: 'experimentacao', conteudo: <Beneficio texto={reaisMi(r.experimentacao.beneficio)} /> },
+    { numero: r.piloto.total, rotulo: 'experimentos', detalhes: 'aguardando', fase: 'piloto', conteudo: (
       <>
         <LinhaPiloto y={73} h={42} n={r.piloto.aguardando.quantidade} rotulo="AGUARDANDO" valor={r.piloto.aguardando.beneficio} onClick={onLista ? lista('meio-aguardando') : det('aguardando')} />
         {destaque && demais ? (
@@ -179,7 +192,7 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
         )}
       </>
     ) },
-    { numero: r.escala.experimentos, rotulo: 'experimentos', detalhes: 'escala', conteudo: <Beneficio texto={reaisMi(r.escala.beneficio)} /> },
+    { numero: r.escala.experimentos, rotulo: 'experimentos', detalhes: 'escala', fase: 'escala', conteudo: <Beneficio texto={reaisMi(r.escala.beneficio)} /> },
   ]
 
   return (
@@ -269,12 +282,16 @@ export default function ResumoSlide({ resumo: r, dataLabel, onDetalhes, onDetalh
               <span style={{ fontSize: 13.5, color: C.apagado }}>{k.rotulo}</span>
             </div>
             {k.conteudo}
-            <div style={{ position: 'absolute', left: 17, right: 17, top: 238, borderTop: `1px solid ${C.linha}`, paddingTop: 12,
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, color: C.tinta }}>
-                <Icone size={14} color={C.vermelhoForte} />{PAINEL_ETAPAS[i].rodape}
+            {/* Com o ícone do PowerPoint, o rodapé sobe um pouco: um rótulo longo pode quebrar em duas linhas dentro do cartão. */}
+            <div style={{ position: 'absolute', left: 17, right: 17, top: pptxDaFase ? 232 : 238, borderTop: `1px solid ${C.linha}`, paddingTop: pptxDaFase ? 10 : 12,
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, lineHeight: 1.25, color: C.tinta, minWidth: 0 }}>
+                <Icone size={14} color={C.vermelhoForte} style={{ flexShrink: 0 }} />{PAINEL_ETAPAS[i].rodape}
               </span>
-              <Detalhes onClick={det(k.detalhes)} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+                {pptxDaFase && <PptxDaFase href={pptxDaFase(k.fase)} fase={k.fase} />}
+                <Detalhes onClick={det(k.detalhes)} />
+              </span>
             </div>
           </Caixa>
         )
