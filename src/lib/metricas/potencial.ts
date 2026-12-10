@@ -14,7 +14,7 @@
 
 import type { EpicDetail, Iniciativa } from '../types'
 import { ehExperimentoConcluido, nomeDeCancelado } from '../concluido'
-import { etapaValidada } from '../hipoteses'
+import { etapaValidada, hipoteseValidadaDoEpic } from '../hipoteses'
 import { ehStatusEmExecucao, ehStatusEmRefinamento, ehStatusEmValidacao } from './regras'
 import { nomeBaseDoExperimento } from './beneficio-repetido'
 import { ajusteDeHipotese } from './ajustes-hipoteses'
@@ -28,7 +28,7 @@ export const GRUPOS_DO_POTENCIAL: { id: GrupoNoPotencial; titulo: string; descri
   { id: 'exploracao', titulo: 'Em exploração', descricao: 'Backlog' },
   { id: 'andamento', titulo: 'Em andamento', descricao: 'Em refinamento, Em andamento e Em validação' },
   { id: 'outras_fases', titulo: 'Outras fases', descricao: 'Em aberto fora dessas colunas, como Pronto para execução' },
-  { id: 'validada', titulo: 'Hipóteses validadas', descricao: 'Concluídos com a iniciativa em Aguardando piloto, Piloto ou Escala, ou validados por ajuste' },
+  { id: 'validada', titulo: 'Hipóteses validadas', descricao: 'Concluídos com o campo Hipótese = Validada no Jira (vazio: a iniciativa em Aguardando piloto, Piloto ou Escala, ou ajuste)' },
   { id: 'outro_ciclo', titulo: 'Continuam em outro ciclo', descricao: 'Concluídos cujo experimento segue em outro ciclo' },
 ]
 
@@ -41,14 +41,14 @@ export interface ClasseNoPotencial {
   detalhe: string | null
 }
 
-type Epic = Pick<EpicDetail, 'key' | 'nome' | 'status' | 'parentKey'>
+type Epic = Pick<EpicDetail, 'key' | 'nome' | 'status' | 'parentKey' | 'hipotese'>
 type StatusDaMae = Iniciativa['status'] | null | undefined
 
 const cancelado = (e: Pick<EpicDetail, 'status'>) => e.status?.id === '10015' || nomeDeCancelado(e.status?.name)
 
-/** Hipótese validada: a mãe numa etapa validada ou o ajuste manual. */
-export function hipoteseValidada(e: Pick<EpicDetail, 'nome'>, statusDaMae: StatusDaMae): boolean {
-  return !!etapaValidada(statusDaMae) || !!ajusteDeHipotese(e.nome)
+/** Hipótese validada: o campo "Hipótese" do Jira; vazio, a mãe numa etapa validada ou o ajuste (lib/hipoteses.ts). */
+export function hipoteseValidada(e: Pick<EpicDetail, 'nome' | 'hipotese'>, statusDaMae: StatusDaMae): boolean {
+  return hipoteseValidadaDoEpic(e, statusDaMae)
 }
 
 /** O grupo pelo status do próprio experimento, sem olhar os outros ciclos. */
@@ -75,7 +75,7 @@ export function classificarNoPotencial(epics: Epic[], iniciativas: Pick<Iniciati
   const cicloQueContinua = (e: Epic): Epic | null => {
     const chaves = chavesDe(e)
     // Conta o ciclo em aberto ou validado pela própria mãe; o validado só por ajuste não puxa os outros.
-    const segue = (o: Epic) => { const g = proprio.get(o.key); return !!g && (g !== 'validada' || !!etapaValidada(o.parentKey ? maes.get(o.parentKey)?.status : null)) }
+    const segue = (o: Epic) => { const g = proprio.get(o.key); return !!g && (g !== 'validada' || o.hipotese === 'Validada' || !!etapaValidada(o.parentKey ? maes.get(o.parentKey)?.status : null)) }
     const outros = chaves.flatMap(c => porChave.get(c) ?? []).filter(o => o.key !== e.key && segue(o))
     return outros.sort((a, b) => (b.key > a.key ? 1 : -1))[0] ?? null
   }
@@ -85,7 +85,7 @@ export function classificarNoPotencial(epics: Epic[], iniciativas: Pick<Iniciati
     const grupo = proprio.get(e.key) ?? null
     const mae = e.parentKey ? maes.get(e.parentKey) : undefined
     if (grupo) {
-      const ajuste = grupo === 'validada' && !etapaValidada(mae?.status) ? ajusteDeHipotese(e.nome) : null
+      const ajuste = grupo === 'validada' && !e.hipotese && !etapaValidada(mae?.status) ? ajusteDeHipotese(e.nome) : null
       classes.set(e.key, { grupo, fora: null, detalhe: ajuste ? `Ajuste: ${ajuste.motivo}` : null })
     } else if (cancelado(e)) {
       classes.set(e.key, { grupo: null, fora: 'cancelado', detalhe: `Status no Jira: ${e.status?.name}` })

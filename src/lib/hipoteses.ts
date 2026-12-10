@@ -1,10 +1,10 @@
 /**
  * Hipóteses: a regra oficial do beOn Labs, a mesma em todas as telas (Semanal, Estratégia, Portfólio, Operacional,
- * Comparativo e o agente de analytics). Sempre contada em ÉPICOS (experimentos):
+ * Comparativo e o agente de analytics). Sempre contada em ÉPICOS (experimentos) concluídos:
  *
- * - Hipótese validada: épico concluído cuja iniciativa-mãe está em Aguardando piloto, Em piloto ou Em escala, ou
- *   validado por ajuste manual (metricas/ajustes-hipoteses.ts).
- * - Hipótese refutada: épico concluído cuja iniciativa-mãe não está nessas colunas (ou que não tem iniciativa).
+ * - A fonte é o campo "Hipótese" do épico no Jira (customfield_33647: Validada / Refutada), preenchido pelo time.
+ * - Só quando o campo está vazio vale a regra antiga: validada se a iniciativa-mãe está em Aguardando piloto, Em
+ *   piloto ou Em escala (ou por ajuste manual, metricas/ajustes-hipoteses.ts); refutada nos demais casos.
  *
  * "Finalizado" é o status antigo de Em escala e conta como Em escala enquanto ainda houver iniciativa com ele.
  */
@@ -52,6 +52,26 @@ const STATUS_CONCLUIDO = '10019'
 /** Concluído pelo id, desde que o nome do status não diga cancelado. */
 export const epicConcluido = (e: { status: Status }) => e.status?.id === STATUS_CONCLUIDO && !nomeDeCancelado(e.status?.name)
 
+/** O valor do campo "Hipótese" do Jira (option ou texto), normalizado; vazio ou desconhecido = null. */
+export function hipoteseDoCampo(valor: unknown): 'Validada' | 'Refutada' | null {
+  const v = typeof valor === 'object' && valor !== null ? (valor as { value?: unknown }).value : valor
+  const n = normal(String(v ?? ''))
+  if (n.startsWith('VALIDAD')) return 'Validada'
+  if (n.startsWith('REFUTAD')) return 'Refutada'
+  return null
+}
+
+type ComHipotese = { nome?: string | null; hipotese?: 'Validada' | 'Refutada' | null }
+
+/**
+ * A hipótese do experimento foi validada? O campo "Hipótese" do Jira decide; vazio, a regra antiga (a etapa da
+ * iniciativa-mãe ou o ajuste manual). Única regra: Semanal, Estratégia, potencial e Portfólio passam por aqui.
+ */
+export function hipoteseValidadaDoEpic(e: ComHipotese, statusDaMae: Status | null | undefined): boolean {
+  if (e.hipotese) return e.hipotese === 'Validada'
+  return !!etapaValidada(statusDaMae) || !!ajusteDeHipotese(e.nome)
+}
+
 export interface ContagemHipoteses<E> {
   /** Épicos concluídos com a iniciativa em Aguardando piloto, Em piloto ou Em escala. */
   validadas: E[]
@@ -62,12 +82,12 @@ export interface ContagemHipoteses<E> {
 /**
  * Classifica os épicos concluídos. `statusDaMae` devolve o status da iniciativa-mãe do épico (ou null sem mãe).
  */
-export function contarHipoteses<E extends { status: Status; nome?: string | null }>(epics: E[], statusDaMae: (e: E) => Status | null | undefined): ContagemHipoteses<E> {
+export function contarHipoteses<E extends { status: Status } & ComHipotese>(epics: E[], statusDaMae: (e: E) => Status | null | undefined): ContagemHipoteses<E> {
   const validadas: E[] = []
   const refutadas: E[] = []
   for (const e of epics) {
     if (!epicConcluido(e)) continue
-    if (etapaValidada(statusDaMae(e)) || ajusteDeHipotese(e.nome)) validadas.push(e)
+    if (hipoteseValidadaDoEpic(e, statusDaMae(e))) validadas.push(e)
     else refutadas.push(e)
   }
   return { validadas, refutadas }

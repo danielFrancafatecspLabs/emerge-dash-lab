@@ -130,6 +130,8 @@ export interface EpicDetail {
   statusDetalhado?: string | null
   /** Campo "Saída": por que o experimento saiu (motivo do cancelamento). */
   saida?: string | null
+  /** Campo "Hipótese" do épico no Jira (customfield_33647): a fonte de validada/refutada (lib/hipoteses.ts). */
+  hipotese?: 'Validada' | 'Refutada' | null
   /** Issues vinculadas a este Epic no Jira (chaves). */
   conectadas?: string[]
   prioridade?: string | null

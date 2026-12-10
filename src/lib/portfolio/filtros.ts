@@ -4,7 +4,7 @@ import {
 } from './tipos'
 import { ajusteDeHipotese } from '../metricas/ajustes-hipoteses'
 import { categoriaDoSinal } from '../bloqueio'
-import { etapaValidada } from '../hipoteses'
+import { etapaValidada, hipoteseValidadaDoEpic } from '../hipoteses'
 
 /**
  * Motor da aba Portfólio (puro, roda na tela): os campos filtráveis dos dois boards, a busca, as facetas
@@ -138,17 +138,18 @@ export function iniciativaValidada(i: IniciativaItem): boolean {
   return etapaValidada({ id: i.statusId, name: i.status, coluna: i.colunaJira }) !== null
 }
 
-/** Na iniciativa: a hipótese dos experimentos concluídos dela (todos têm a mesma mãe, então a mesma hipótese). */
+/** Na iniciativa: validada se algum experimento concluído dela teve a hipótese validada (campo Hipótese do Jira). */
 export function hipoteseDaIniciativa(i: IniciativaItem, ctx: Contexto): Hipotese | typeof SEM_CONCLUIDO {
-  if (!filhosDe(i, ctx).some(e => e.situacao === 'concluido')) return SEM_CONCLUIDO
-  return iniciativaValidada(i) ? HIPOTESES[0] : HIPOTESES[1]
+  const concluidos = filhosDe(i, ctx).filter(e => e.situacao === 'concluido')
+  if (!concluidos.length) return SEM_CONCLUIDO
+  return concluidos.some(e => hipoteseDe(e, ctx) === HIPOTESES[0]) ? HIPOTESES[0] : HIPOTESES[1]
 }
 
-/** Hipótese do experimento concluído: validada quando a iniciativa-mãe está em piloto ou escala. */
+/** Hipótese do experimento concluído: o campo Hipótese do Jira; vazio, a mãe em piloto ou escala (lib/hipoteses.ts). */
 export function hipoteseDe(e: ExperimentoItem, ctx: Contexto): Hipotese | typeof NAO_CONCLUIDO {
   if (e.situacao !== 'concluido') return NAO_CONCLUIDO
   const mae = maeDe(e, ctx)
-  return (mae && iniciativaValidada(mae)) || ajusteDeHipotese(e.nome) ? HIPOTESES[0] : HIPOTESES[1]
+  return hipoteseValidadaDoEpic(e, mae ? { id: mae.statusId, name: mae.status, coluna: mae.colunaJira } : null) ? HIPOTESES[0] : HIPOTESES[1]
 }
 
 // ── Campos ────────────────────────────────────────────────────────────────────────────────────

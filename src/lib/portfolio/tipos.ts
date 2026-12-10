@@ -61,6 +61,8 @@ export interface IniciativaItem extends ItemComum {
 
 export interface ExperimentoItem extends ItemComum {
   tipo: 'experimento'
+  /** Campo "Hipótese" do épico no Jira (Validada / Refutada); vazio = a regra antiga (lib/hipoteses.ts). */
+  hipotese?: 'Validada' | 'Refutada' | null
   iniciativaKey: string | null
   bo: string | null
   complexidade: string | null
