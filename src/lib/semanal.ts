@@ -555,8 +555,10 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     },
     escala: { experimentos: i.escala.length, beneficio: soma(i.escala) },
     metricas: [
-      { titulo: 'Conversão para piloto', pct: pct1(i.piloto.length + i.escala.length, totalFatias),
-        descricao: `${i.piloto.length + i.escala.length} de ${totalFatias} experimentos aprovados já realizaram piloto` },
+      // Conversão para piloto: iniciativas que chegaram a Aguardando piloto, Em piloto ou Em escala ÷ total de experimentos
+      // (as mesmas do meio do painel, com os mesmos filtros).
+      { titulo: 'Conversão para piloto', pct: pct1(i.aguardando.length + i.piloto.length + i.escala.length, totalFatias),
+        descricao: `${i.aguardando.length + i.piloto.length + i.escala.length} de ${totalFatias} experimentos aprovados já chegaram a piloto` },
       { titulo: 'Conversão para escala', pct: pct1(i.escala.length, totalFatias),
         descricao: `${i.escala.length} de ${totalFatias} experimentos aprovados já em escala` },
     ],
