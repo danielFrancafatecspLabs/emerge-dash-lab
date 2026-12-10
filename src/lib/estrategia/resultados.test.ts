@@ -280,16 +280,16 @@ describe('o mesmo total de experimentos no Crescimento, no Funil e no Semanal', 
   })
 })
 
-describe('arquivadas: o atraso do índice de busca do Jira não derruba issues', () => {
-  it('uma issue que mudou há pouco e não aparece na busca continua na conta', async () => {
+describe('arquivadas ficam fora de todas as contas, sempre', () => {
+  it('fora da busca do Jira = arquivada; se a busca falhar, as arquivadas da leitura anterior continuam fora', async () => {
     const { semArquivadas } = await import('@/lib/jira')
-    const agora = Date.parse('2026-12-10T12:00:00Z')
-    const issue = (key: string, updated: string) => ({ key, fields: { updated } }) as never
-    const issues = [issue('GL-1', '2026-12-09T10:00:00Z'), issue('GL-2', '2026-10-01T10:00:00Z'),
-      ...Array.from({ length: 20 }, (_, i) => issue(`GL-${10 + i}`, '2026-10-01T10:00:00Z'))]
-    const naBusca = new Set(issues.map(i => (i as { key: string }).key).filter(k => k !== 'GL-1' && k !== 'GL-2'))
-    const r = semArquivadas(issues, naBusca, agora)
-    expect(r.arquivadas).toEqual(['GL-2'])
+    const issue = (key: string, extra: Record<string, unknown> = {}) => ({ key, fields: { updated: '2026-12-09T10:00:00Z', ...extra } }) as never
+    const issues = [issue('GL-1'), issue('GL-2'), issue('GL-3', { archiveddate: '2026-11-01' }), ...Array.from({ length: 20 }, (_, i) => issue(`GL-${10 + i}`))]
+    const chaves = (issues as { key: string }[]).map(i => i.key)
+    // Busca ok: GL-2 não aparece (arquivada); GL-3 tem archiveddate
+    expect(semArquivadas(issues, new Set(chaves.filter(k => k !== 'GL-2'))).arquivadas).toEqual(['GL-2', 'GL-3'])
+    // Busca falhou: vale a lista da leitura anterior
+    expect(semArquivadas(issues, null, ['GL-2']).arquivadas).toEqual(['GL-2', 'GL-3'])
   })
 })
 

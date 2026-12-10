@@ -313,20 +313,17 @@ async function chavesNaBuscaDoFiltro(filterId: number | string): Promise<Set<str
 }
 
 /**
- * Tira as issues arquivadas no Jira: as que trazem `archiveddate` e as que estão no board mas a busca do Jira não acha
- * mais. Se a busca discordar demais do board (filtro diferente, sem permissão), ela é ignorada: melhor não descartar
- * nada do que descartar errado.
+ * Tira as issues arquivadas no Jira, sempre (arquivada não entra em conta nenhuma):
+ * - as que trazem `archiveddate`;
+ * - as que estão no board mas a busca do Jira (que nunca devolve arquivadas) não acha;
+ * - se a busca falhar ou discordar demais do board (filtro diferente, sem permissão), as arquivadas da leitura
+ *   anterior continuam fora. Assim uma arquivada nunca volta para a conta numa leitura e sai na outra.
  */
-export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null, agora = Date.now()): { issues: JiraIssue[]; arquivadas: string[] } {
+export function semArquivadas(issues: JiraIssue[], naBusca: Set<string> | null, arquivadasAntes: Iterable<string> = []): { issues: JiraIssue[]; arquivadas: string[] } {
   const marcadas = (i: JiraIssue) => !!(i.fields as unknown as { archiveddate?: unknown })?.archiveddate
   const buscaConfiavel = !!naBusca && naBusca.size > 0 && issues.filter(i => naBusca.has(i.key)).length >= issues.length * 0.8
-  // O índice de busca do Jira atrasa para o que mudou há pouco: uma issue atualizada nos últimos 3 dias que não
-  // aparece na busca não é tratada como arquivada (senão ela some num dia e volta no outro).
-  const mudouHaPouco = (i: JiraIssue) => {
-    const t = Date.parse((i.fields as unknown as { updated?: string }).updated ?? '')
-    return Number.isFinite(t) && agora - t < 3 * 86_400_000
-  }
-  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel && !naBusca!.has(i.key) && !mudouHaPouco(i))
+  const antes = new Set(arquivadasAntes)
+  const arquivada = (i: JiraIssue) => marcadas(i) || (buscaConfiavel ? !naBusca!.has(i.key) : antes.has(i.key))
   return { issues: issues.filter(i => !arquivada(i)), arquivadas: issues.filter(arquivada).map(i => i.key) }
 }
 
@@ -447,8 +444,9 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     board2734Config.filter?.id ? chavesNaBuscaDoFiltro(board2734Config.filter.id) : Promise.resolve(null),
     board2735Config.filter?.id ? chavesNaBuscaDoFiltro(board2735Config.filter.id) : Promise.resolve(null),
   ])
-  const ini = semArquivadas(iniciativasDoBoard, buscaIni)
-  const exp = semArquivadas(epicsDoBoard, buscaExp)
+  const arquivadasAntes = anterior?.arquivadas ?? []
+  const ini = semArquivadas(iniciativasDoBoard, buscaIni, arquivadasAntes)
+  const exp = semArquivadas(epicsDoBoard, buscaExp, arquivadasAntes)
   const iniciativas = ini.issues
   const epicsRaw = exp.issues
   const arquivadas = [...ini.arquivadas, ...exp.arquivadas]
@@ -461,7 +459,9 @@ async function buscarDashboardRaw(anterior?: DashboardRaw): Promise<DashboardRaw
     epicsRaw.map(e => e.fields.parent?.key).filter((k): k is string => !!k && !chavesDoBoard.has(k)),
   )]
   if (maesAusentes.length) {
-    const extras = await buscarIniciativasForaDoBoard(maesAusentes, fieldsIniciativaComEntrada)
+    // Arquivada também fica de fora aqui (o campo archiveddate vem junto).
+    const extras = (await buscarIniciativasForaDoBoard(maesAusentes, fieldsIniciativaComEntrada))
+      .filter(i => !(i.fields as unknown as { archiveddate?: unknown })?.archiveddate)
     if (extras.length) {
       console.info(`[jira] ${extras.length} iniciativa(s)-mãe fora do board recuperada(s): ${extras.map(i => i.key).join(', ')}`)
       iniciativas.push(...extras)
