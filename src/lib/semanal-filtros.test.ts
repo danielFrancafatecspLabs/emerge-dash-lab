@@ -96,23 +96,3 @@ describe('filtros da Semanal', () => {
     for (const ks of Object.values(listas)) for (const k of ks) expect(itens[k]).toBeDefined()
   })
 })
-
-describe('conversões em experimentos', () => {
-  it('cada experimento concluído com a mãe em piloto conta 1; com a mãe em escala, conta também na escala', async () => {
-    const { convertidos } = await import('@/lib/hipoteses')
-    const st = (id: string, name: string) => ({ id, name })
-    const mae: Record<string, { id: string; name: string }> = {
-      A: st('13045', 'Aguardando Piloto'), P: st('12847', 'EM PILOTO'), E: st('13562', 'EM ESCALA'), X: st('14460', 'Em experimentação'),
-    }
-    const conc = st('10019', 'Concluído')
-    const epics = [
-      { key: '1', status: conc, mae: 'A' }, { key: '2', status: conc, mae: 'A' }, // dois experimentos da mesma iniciativa: contam 2
-      { key: '3', status: conc, mae: 'P' }, { key: '4', status: conc, mae: 'E' },
-      { key: '5', status: conc, mae: 'X' },                                       // refutado: não conta
-      { key: '6', status: st('3', 'Em andamento'), mae: 'P' },                   // não concluído: não conta
-    ]
-    const c = convertidos(epics, e => mae[e.mae])
-    expect(c.piloto.map(e => e.key)).toEqual(['1', '2', '3', '4'])
-    expect(c.escala.map(e => e.key)).toEqual(['4'])
-  })
-})

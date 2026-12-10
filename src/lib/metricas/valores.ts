@@ -188,7 +188,7 @@ export function valoresDasMetricas(o: {
     legenda: `${qt.validadas} de ${concluidosTotal} concluídos`, partes: [{ rotulo: 'Validadas', valor: qt.validadas }, { rotulo: 'Refutadas', valor: qt.refutadas }],
     leitura: `De cada 10 experimentos concluídos, ${Math.round(pct(qt.validadas, concluidosTotal) / 10)} confirmam a hipótese.`,
   }
-  v.conversaoPiloto = { valor: `${weekly.conversaoPiloto}%`, numero: weekly.conversaoPiloto, medidor: weekly.conversaoPiloto, legenda: `${weekly.conversaoPilotoNumerador} experimentos chegaram a piloto` }
+  v.conversaoPiloto = { valor: `${weekly.conversaoPiloto}%`, numero: weekly.conversaoPiloto, medidor: weekly.conversaoPiloto, legenda: `${weekly.conversaoPilotoNumerador} chegaram a piloto` }
   v.conversaoEscala = { valor: `${weekly.conversaoEscala}%`, numero: weekly.conversaoEscala, medidor: weekly.conversaoEscala, legenda: `${weekly.conversaoEscalaNumerador} em escala` }
   v.taxaCancelamento = { valor: `${pct(qt.cancelados, total)}%`, numero: pct(qt.cancelados, total), medidor: pct(qt.cancelados, total), legenda: `${qt.cancelados} de ${total} experimentos` }
   const motivos = weekly.motivosCancelamento ?? []

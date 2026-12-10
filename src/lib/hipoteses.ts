@@ -72,21 +72,3 @@ export function contarHipoteses<E extends { status: Status; nome?: string | null
   }
   return { validadas, refutadas }
 }
-
-/**
- * Conversão, sempre em ÉPICOS: cada experimento concluído cuja iniciativa-mãe foi para Aguardando piloto, Em piloto ou
- * Em escala conta 1 na conversão para piloto; com a mãe em Em escala, conta 1 também na conversão para escala.
- * O denominador (na tela) é o total de experimentos. Regra única: Semanal, Weekly e Estratégia.
- */
-export function convertidos<E extends { status: Status }>(epics: E[], statusDaMae: (e: E) => Status | null | undefined): { piloto: E[]; escala: E[] } {
-  const piloto: E[] = []
-  const escala: E[] = []
-  for (const e of epics) {
-    if (!epicConcluido(e)) continue
-    const etapa = etapaValidada(statusDaMae(e))
-    if (!etapa) continue
-    piloto.push(e)
-    if (etapa === 'escala') escala.push(e)
-  }
-  return { piloto, escala }
-}
