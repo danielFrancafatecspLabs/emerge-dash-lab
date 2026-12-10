@@ -359,15 +359,23 @@ function rowFromEpic(e: EpicDetail, labDaIniciativa: Map<string, string | null>)
   }
 }
 
+/**
+ * Benefício de uma iniciativa nos cartões e listas (Aguardando piloto, Piloto, Em escala): o dos ÉPICOS dela (soma dos
+ * experimentos do período, sem cancelados e sem o benefício repetido) e, só quando nenhum épico tem benefício, o campo
+ * da própria iniciativa. Um ou outro, nunca os dois somados. É a mesma base do benefício potencial, que soma os épicos.
+ */
+export function beneficioDaIniciativa(i: Pick<Iniciativa, 'beneficioQuantitativo' | 'beneficioQuantitativoTotal'>): number | null {
+  if (i.beneficioQuantitativoTotal > 0) return i.beneficioQuantitativoTotal
+  return i.beneficioQuantitativo && i.beneficioQuantitativo > 0 ? i.beneficioQuantitativo : null
+}
+
 function rowFromIniciativa(i: Iniciativa): RowComVinculos {
   // Situação/pendência (e a Observação de Em escala): o último comentário da própria Iniciativa; sem ele, o do Epic
   // filho mais recente que tiver, com o Motivo de Bloqueio como pendência.
   const epicsRecentes = [...i.epics].sort((a, b) => (b.criadoEm ?? '').localeCompare(a.criadoEm ?? ''))
   const daIniciativa = separarSituacao(i.statusDetalhado)
   const doEpic = separarSituacao(epicsRecentes.find(e => texto(e.statusDetalhado))?.statusDetalhado)
-  const beneficio = i.beneficioQuantitativo && i.beneficioQuantitativo > 0
-    ? i.beneficioQuantitativo
-    : i.beneficioQuantitativoTotal > 0 ? i.beneficioQuantitativoTotal : null
+  const beneficio = beneficioDaIniciativa(i)
   return {
     key: i.key,
     nome: i.nome,
