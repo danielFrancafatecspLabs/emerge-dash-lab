@@ -61,7 +61,7 @@ export const METRICAS: Metrica[] = [
     id: 'avaliados', grupo: 'funil', nome: 'Experimentos no período', curto: 'Experimentos no período',
     oQueE: 'Quantos experimentos o portfólio teve no período: os que terminaram nele e os que estão em aberto.',
     composicao: [BOARD_EXP, 'Data de conclusão, de cancelamento ou de criação de cada experimento'],
-    calculo: 'Concluído conta pela data de conclusão; cancelado, pela de cancelamento; em aberto, pela de criação (lib/concluido.ts, dataDoExperimento). Contagem mês a mês e acumulada. É o mesmo total do Funil da Estratégia e do Semanal.',
+    calculo: 'Concluído conta pela data de conclusão; cancelado, pela de cancelamento; em aberto, pela de criação (lib/concluido.ts, dataDoExperimento). Exceção: os itens da lista em lib/metricas/periodo-ajustado.ts (ativos hoje no board, criados ou concluídos num ano anterior) contam inteiros no ano indicado e saem do original, em todas as telas. Contagem mês a mês e acumulada. É o mesmo total do Funil da Estratégia e do Semanal.',
     ondeAparece: ['Estratégia', 'Monitoramento', 'Mapa de Métricas'], melhor: 'maior',
   },
   {
@@ -248,6 +248,20 @@ export const METRICAS: Metrica[] = [
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],
     calculo: 'O potencial é o que ainda não foi validado: experimentos validados pelo Financeiro (lib/estrategia/validados.ts) saem do potencial e entram no Validado, a partir do ano da validação (antes dele, ainda eram potencial). Soma do benefício de tudo o que não foi cancelado nem teve a hipótese refutada: exploração, andamento, outras fases em aberto (como Pronto para execução), hipóteses validadas (inclusive por ajuste confirmado pelo time) e concluídos cujo experimento continua em outro ciclo. Regra única em lib/metricas/potencial.ts. O mesmo experimento repetido em vários ciclos ou cópias conta uma vez só (beneficio-repetido.ts). Na Estratégia, "Fora do potencial" lista o que ficou de fora e o motivo (cancelado, refutado, repetido) e o que entra por regra especial.',
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
+  },
+  {
+    id: 'beneficioPorPilar', grupo: 'valor', nome: 'Benefício por pilar e por área', curto: 'Pilar 70-70-50 e áreas',
+    oQueE: 'Quantos experimentos ativos e quanto benefício cada pilar da ambição 70-70-50 e cada grupo de áreas tem.',
+    composicao: ['Itens dos cartões Exploração, Experimentação, Piloto e Escala do painel da Semanal', 'Benefício de cada item no cartão', 'Campo Meta Estratégica (NPS, Receita, Margem)', 'Campo Domínio'],
+    calculo: 'Ativos: exatamente os itens dos quatro cartões do painel (experimentos em Exploração e Experimentação; iniciativas em Aguardando piloto, Piloto e Escala, como os cartões contam), então a soma bate com o painel. Benefício: o mesmo valor do item no cartão, com ✓ quando validado pelo Financeiro. Pilar pela Meta Estratégica do experimento ou da iniciativa (sem a classificação por IA); área pelo Domínio, agrupado em Digital, Atendimento e Comercial, Operações Técnicas, Financeiro e GE e Demais áreas. Regra em lib/semanal-onde.ts.',
+    ondeAparece: ['Semanal'], melhor: 'maior',
+  },
+  {
+    id: 'culturaArea', grupo: 'valor', nome: 'Cultura de experimentação da área', curto: 'Cultura da área',
+    oQueE: 'Em que estágio cada grupo de áreas está: autônomo, em adoção ou inicial.',
+    composicao: ['Laboratório responsável dos experimentos ativos', 'Benefício mapeado dos experimentos ativos'],
+    calculo: 'Autônoma: metade ou mais dos experimentos ativos do grupo conduzidos por um laboratório próprio da área (não o beOn Labs nem Área de Negócio). Em adoção: pelo menos 2 experimentos com benefício mapeado e pelo menos 1 em cada 4. Inicial: o resto. Regra em lib/semanal-onde.ts (culturaDoGrupo).',
+    ondeAparece: ['Semanal'], melhor: null,
   },
   {
     id: 'potencialControle', grupo: 'valor', nome: 'Potencial no controle financeiro', curto: 'Potencial (Financeiro)',

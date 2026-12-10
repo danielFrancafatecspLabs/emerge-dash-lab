@@ -4,6 +4,7 @@ import type { DashboardData, EpicDetail, Iniciativa } from './types'
 import type { EpicConsiderado, WeeklyData } from './weekly'
 import { limparDescricao } from './report-utils'
 import { contarHipoteses } from './hipoteses'
+import { montarOnde, type SemanalOnde } from './semanal-onde'
 import { entradaDeEpic, entradaDeIniciativa, montarGovernanca, type EntradaGov, type SemanalGovernanca } from './semanal-governanca'
 
 /**
@@ -198,6 +199,8 @@ export interface SemanalData {
   isSample: boolean
   /** Quem compõe cada número do Painel de experimentos (para a lista que abre ao clicar). */
   detalhes?: DetalhesDoPainel
+  /** Slide "Onde o beOn Labs está presente na Claro" (lib/semanal-onde.ts). */
+  onde?: SemanalOnde
   /** Filtros de período e laboratório aplicados (lib/semanal-filtros.ts); sem o campo, sem filtro. */
   filtros?: import('./semanal-filtros').FiltrosSemanal
 }
@@ -490,6 +493,11 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     geradoEm: weekly.geradoEm,
     isSample: weekly.isSample,
     detalhes,
+    // Os ativos do slide "Onde" são os itens destes cartões (a soma bate com o painel).
+    onde: montarOnde(data, [
+      { estagio: 'exploração', rows: backlog }, { estagio: 'experimentação', rows: andamento },
+      { estagio: 'aguardando piloto', rows: aguardando }, { estagio: 'piloto', rows: piloto }, { estagio: 'em escala', rows: escala },
+    ], weekly.validados ?? []),
     resumo,
     governanca: montarGovernanca(resumo.totalExperimentos, {
       exploracao: exploracaoEpics.map(e => entradaDeEpic(e, false)),

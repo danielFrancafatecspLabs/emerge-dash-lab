@@ -2,12 +2,13 @@ import { join } from 'path'
 import { filtroAtivo, legendaDoTotal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from './semanal-filtros'
 import JSZip from 'jszip'
 import PptxGenJS from 'pptxgenjs'
+import { DEMAIS_AREAS, type SemanalOnde } from './semanal-onde'
 import { PRAZO_ATENCAO_PCT, type SemanalCancelamento, type SemanalData, type SemanalResumo, type SemanalRow, type SemanalSecaoId, type SituacaoPrazo } from './semanal'
 import {
   dataAtualizacao, GOV_BOLINHA_EXPLORACAO, GOV_GRAFITE, GOV_LAYOUT, layoutGovernanca, TECNOLOGIAS_GOV, type SemanalGovernanca,
 } from './semanal-governanca'
 import {
-  CANCELAMENTO_PAINEL, chipCor, COR_PRAZO, colunasDa, contagemPorLab, corDoLab, diretorEPontoFocal, formatBeneficioMM, formatData,
+  CANCELAMENTO_PAINEL, ONDE, chipCor, COR_PRAZO, colunasDa, contagemPorLab, corDoLab, diretorEPontoFocal, formatBeneficioMM, formatData,
   formatMilhoes, fraseDestaque, larguraPrazo, legendaPrazo, LINHAS_POR_PAGINA, montarPaginas, paginasDaFase, FASES_PPTX, type FasePptx, PAINEL, PAINEL_COR, PAINEL_ETAPAS, PAINEL_FATIA, paresConectados,
   pctUmaCasa, reaisMi, segmentosDaBarra, sequenciasDeLab, setaDoPainel, type PaginaDeck,
 } from './semanal-deck'
@@ -287,7 +288,8 @@ function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id:
       }
       slide.addShape('line', { x: I(cx + 17), y: I(top + 104), w: I(L.larguraColuna - 34), h: 0, line: { color: PC.linha, width: 0.75 } })
       texto(slide, 'Benefício potencial', cx + 17, top + 124, 200, 18, { fontSize: P(12), color: PC.apagado })
-      const valor = i === 0 ? 'Em análise' : reaisMi(i === 1 ? r.experimentacao.beneficio : r.escala.beneficio)
+      // Exploração: o valor quando algum item tem benefício; sem nenhum, "Em análise".
+      const valor = i === 0 ? (r.exploracao.beneficio > 0 ? reaisMi(r.exploracao.beneficio) : 'Em análise') : reaisMi(i === 1 ? r.experimentacao.beneficio : r.escala.beneficio)
       texto(slide, valor, cx + 17, top + 146, L.larguraColuna - 34, 40, { fontSize: P(28), bold: true, color: PC.vermelho, valign: 'middle' })
     }
     slide.addShape('line', { x: I(cx + 17), y: I(top + 238), w: I(L.larguraColuna - 34), h: 0, line: { color: PC.linha, width: 0.75 } })
@@ -484,6 +486,108 @@ function cancelamento(slide: Slide, k: SemanalCancelamento, dataLabel: string, f
   const fonte = k.fonte === 'bloqueio' ? 'Motivo de Bloqueio do épico no Jira (nenhum épico cancelado tem a Saída preenchida)' : 'campo Saída do épico no Jira'
   texto(slide, `Base: ${k.total} experimentos cancelados. Motivo pelo ${fonte}. Percentuais com uma casa decimal.`, 82, L.tabela.y + L.tabela.h - 36, 1000, 18,
     { fontSize: P(11), color: PC.apagado })
+}
+
+// ── Onde o beOn Labs está presente na Claro (lib/semanal-onde.ts; a mesma geometria da tela, ONDE) ──────
+
+const ICONES_PILAR = ['sorriso', 'tendencia-alta', 'moedas']
+
+function onde(slide: Slide, o: SemanalOnde, dataLabel: string, filtros?: FiltrosSemanal) {
+  const T = ONDE.tabela
+  slide.background = { color: 'FFFFFF' }
+  const estrela = (sim: boolean) => (sim ? '*' : '')
+
+  // Cabeçalho
+  texto(slide, 'ONDE', ONDE.margem, 34, 200, 16, { fontSize: P(12), bold: true, color: PC.vermelho, charSpacing: P(3.2) })
+  texto(slide, 'Onde o beOn Labs está presente na Claro', ONDE.margem, 52, 1000, 44, { fontSize: P(32), bold: true, color: PC.tinta, valign: 'middle' })
+  const filtro = filtros && filtroAtivo(filtros) ? ` · ${rotuloPeriodo(filtros.periodo)} · ${rotuloLab(filtros.lab)}` : ''
+  texto(slide, `Experimentos ativos e benefício por pilar da ambição 70-70-50, por área e estágio da cultura${filtro}.`, ONDE.margem, 100, 1000, 20,
+    { fontSize: P(14.5), color: PC.apagado })
+  imagem(slide, join(ASSETS, 'logo.png'), 1232 - 76, 36, 76, 36)
+  texto(slide, [
+    { text: 'AMBIÇÃO 70-70-50', options: { color: PC.vermelho } }, { text: '   ·   ', options: { color: PC.apagado } },
+    { text: 'PRINCIPAIS EXPERIMENTOS', options: { color: PC.vermelho } },
+  ], ONDE.margem, 134, 700, 16, { fontSize: P(11), bold: true, charSpacing: P(2.2) })
+
+  // Pilares
+  o.pilares.forEach((p, i) => {
+    const x = ONDE.pilar.x, y = ONDE.pilar.y + i * (ONDE.pilar.h + ONDE.pilar.gap), h = ONDE.pilar.h, b = ONDE.pilar.bloco
+    slide.addShape('roundRect', { x: I(x), y: I(y), w: I(b), h: I(h), rectRadius: I(12), fill: { color: ONDE.corPilar[i] }, line: { type: 'none' } })
+    imagem(slide, icone(ICONES_PILAR[i]), x + (b - 34) / 2, y + 22, 34, 34)
+    texto(slide, p.rotulo, x, y + 66, b, 16, { fontSize: P(11), bold: true, color: 'FFFFFF', align: 'center', charSpacing: P(1.6) })
+    texto(slide, String(p.meta), x, y + 84, b, 34, { fontSize: P(26), bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' })
+    const cx = x + b + 10, cw = ONDE.pilar.w - b - 10
+    slide.addShape('roundRect', { x: I(cx), y: I(y), w: I(cw), h: I(h), rectRadius: I(12), fill: { color: PC.fundo }, line: { type: 'none' } })
+    texto(slide, String(p.ativos), cx + 18, y + 12, 120, 48, { fontSize: P(40), bold: true, color: PC.vermelho, valign: 'middle' })
+    texto(slide, 'experimentos', cx + 18, y + 62, 120, 18, { fontSize: P(12.5), color: PC.tinta })
+    if (p.beneficio > 0) texto(slide, `${reaisMi(p.beneficio)}${estrela(p.incluiValidado)}`, cx + 18, y + 84, 124, 22, { fontSize: P(15), bold: true, color: PC.tinta })
+    slide.addShape('line', { x: I(cx + 140), y: I(y + 14), w: 0, h: I(h - 28), line: { color: PC.linha, width: 0.75 } })
+    const lx = cx + 156, lw = cw - 156 - 14
+    texto(slide, p.grupo.toUpperCase(), lx, y + 12, lw, 14, { fontSize: P(9.5), bold: true, color: PC.apagado, charSpacing: P(1.6) })
+    if (!p.principais.length) texto(slide, 'Nenhum experimento ativo neste pilar.', lx, y + 40, lw, 18, { fontSize: P(12.5), color: PC.apagado })
+    p.principais.forEach((it, k) => {
+      const ly = y + 38 + k * 30
+      if (k > 0) slide.addShape('line', { x: I(lx), y: I(ly - 4), w: I(lw), h: 0, line: { color: PC.linha, width: 0.75 } })
+      const direita = it.valor > 0 ? reaisMi(it.valor) : it.estagio
+      texto(slide, caber(`${it.validado ? '✓ ' : ''}${it.nome}`, lw - 96, 13, 1), lx, ly, lw - 96, 24,
+        { fontSize: P(13), bold: it.validado, color: it.validado ? PC.vermelho : PC.tinta, valign: 'middle' })
+      texto(slide, direita, lx + lw - 110, ly, 110, 24, it.valor > 0
+        ? { fontSize: P(12.5), bold: true, color: PC.vermelho, align: 'right', valign: 'middle' }
+        : { fontSize: P(11), italic: true, color: PC.apagado, align: 'right', valign: 'middle' })
+    })
+  })
+
+  // Grupos de áreas
+  slide.addShape('rect', { x: I(T.x), y: I(T.y), w: I(T.w), h: I(T.cab), fill: { color: PC.escuro }, line: { type: 'none' } })
+  const cab = { fontSize: P(12.5), bold: true, color: 'FFFFFF', valign: 'middle' as const }
+  texto(slide, 'Grupo de áreas', T.x + 14, T.y, 240, T.cab, cab)
+  texto(slide, 'Ativos', T.colAtivos - 40, T.y, 80, T.cab, { ...cab, align: 'center' })
+  texto(slide, 'Benefício', T.colBeneficio - 140, T.y, 140, T.cab, { ...cab, align: 'right' })
+  texto(slide, 'Cultura', T.colCultura, T.y, 140, T.cab, cab)
+  const linhas = [
+    ...o.areas.map(a => ({ ...a, total: false })),
+    { nome: 'Total', ativos: o.total.ativos, beneficio: o.total.beneficio, incluiValidado: o.validados.some(v => v.valor > 0), cultura: null, labProprio: null, total: true },
+  ]
+  linhas.forEach((a, k) => {
+    const y = T.y + T.cab + k * T.linha
+    if (a.total) slide.addShape('rect', { x: I(T.x), y: I(y), w: I(T.w), h: I(T.linha), fill: { color: PC.fundo }, line: { type: 'none' } })
+    else slide.addShape('line', { x: I(T.x), y: I(y + T.linha), w: I(T.w), h: 0, line: { color: PC.linha, width: 0.75 } })
+    const cor = a.total ? PC.vermelho : PC.tinta
+    texto(slide, a.nome, T.x + 14, y, 240, T.linha, { fontSize: P(13.5), bold: a.total, color: cor, valign: 'middle' })
+    texto(slide, String(a.ativos), T.colAtivos - 40, y, 80, T.linha, { fontSize: P(13.5), bold: a.total, color: cor, align: 'center', valign: 'middle' })
+    texto(slide, `${reaisMi(a.beneficio)}${estrela(a.incluiValidado)}`, T.colBeneficio - 160, y, 160, T.linha, { fontSize: P(13.5), bold: true, color: cor, align: 'right', valign: 'middle' })
+    if (a.cultura) {
+      circulo(slide, T.colCultura, y + T.linha / 2 - 4, 8, ONDE.corCultura[a.cultura])
+      texto(slide, a.cultura, T.colCultura + 15, y, 130, T.linha, { fontSize: P(13), color: PC.tinta, valign: 'middle' })
+    }
+  })
+  const fimTabela = T.y + T.cab + linhas.length * T.linha
+  if (o.demaisDominios.length) {
+    texto(slide, `${DEMAIS_AREAS}: ${o.demaisDominios.join(', ')}.`, T.x, fimTabela + 8, T.w, 32, { fontSize: P(10.5), italic: true, color: PC.apagado })
+  }
+
+  // Leitura executiva
+  const ly = fimTabela + (o.demaisDominios.length ? 56 : 24)
+  if (o.leitura.length) {
+    slide.addShape('roundRect', { x: I(ONDE.leitura.x), y: I(ly), w: I(T.w), h: I(ONDE.leitura.fim - ly), rectRadius: I(12), fill: { color: PC.linhaRosa }, line: { type: 'none' } })
+    texto(slide, 'LEITURA EXECUTIVA', ONDE.leitura.x + 18, ly + 12, 300, 14, { fontSize: P(10.5), bold: true, color: PC.vermelho, charSpacing: P(2.2) })
+    texto(slide, o.leitura.map((f, k) => ({ text: f, options: { bullet: { code: '2022' }, color: PC.tinta, ...(k < o.leitura.length - 1 ? { breakLine: true } : {}) } })),
+      ONDE.leitura.x + 18, ly + 32, T.w - 36, ONDE.leitura.fim - ly - 40, { fontSize: P(12), paraSpaceAfter: 3 })
+  }
+
+  // Notas e rodapé
+  const validados = o.validados.filter(v => v.valor > 0)
+  if (validados.length) {
+    texto(slide, `* inclui o validado pelo Financeiro: ${validados.map(v => `${v.nome} (${reaisMi(v.valor)})`).join(', ')}.`, T.x, ONDE.leitura.fim + 8, T.w, 28,
+      { fontSize: P(10), color: PC.apagado })
+  }
+  const semPilar = o.semPilar.ativos > 0
+    ? ` · ${o.semPilar.ativos} ativos sem Meta Estratégica${o.semPilar.beneficio > 0 ? ` (${reaisMi(o.semPilar.beneficio)})` : ''} fora dos pilares` : ''
+  texto(slide, [
+    { text: `Ativos: os itens dos cartões Exploração, Experimentação, Piloto e Escala do painel · ${o.total.comBeneficio} de ${o.total.ativos} com benefício mapeado · ${reaisMi(o.total.beneficio)} · pilar pelo campo Meta Estratégica do Jira${semPilar}`, options: { breakLine: true } },
+    { text: '✓ ganho validado pelo Financeiro · demais valores: benefício potencial informado pelas áreas (o mesmo valor dos cartões)' },
+  ], ONDE.margem, ONDE.rodapeY, 1180, 34, { fontSize: P(10.5), color: PC.apagado })
+  texto(slide, `beOn Labs · Comitê · ${dataLabel}`, ONDE.margem, 686, 400, 16, { fontSize: P(10.5), color: 'A39C9B' })
 }
 
 // ── Listas por fase ───────────────────────────────────────────────────────────────────────────────────
@@ -688,6 +792,7 @@ export async function gerarPptxSemanal(data: SemanalData, fase: FasePptx | null 
       case 'objetivo': objetivo(slide); break
       case 'resumo': resumo(slide, data.resumo, pg.dataLabel, id => slideDe.get(id), data.filtros); break
       case 'governanca': governanca(slide, data.governanca, data.geradoEm); break
+      case 'onde': onde(slide, pg.onde, pg.dataLabel, data.filtros); break
       case 'cancelamento': cancelamento(slide, pg.cancelamento, pg.dataLabel, data.filtros); break
       case 'divisor': divisor(slide, pg.linhas, pg.icone); break
       case 'lista': lista(slide, pg, slideDe.get('resumo')); break

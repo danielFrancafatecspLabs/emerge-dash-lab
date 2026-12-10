@@ -1,4 +1,5 @@
 import type { ProgressoPrazo, SemanalCancelamento, SemanalData, SemanalRow, SemanalSecaoId, SituacaoPrazo } from './semanal'
+import type { SemanalOnde } from './semanal-onde'
 
 export { formatBeneficioMM } from './report-utils'
 
@@ -138,6 +139,7 @@ export type PaginaDeck = { key: string; label: string; anchor?: string } & (
   | { tipo: 'capa'; periodo: string }
   | { tipo: 'objetivo' }
   | { tipo: 'resumo'; ateLabel: string; dataLabel: string }
+  | { tipo: 'onde'; onde: SemanalOnde; dataLabel: string }
   | { tipo: 'governanca' }
   | { tipo: 'cancelamento'; cancelamento: SemanalCancelamento; dataLabel: string }
   | { tipo: 'divisor'; linhas: string[]; icone: 'check' | 'flask' }
@@ -152,6 +154,8 @@ export function montarPaginas(data: SemanalData): PaginaDeck[] {
     { key: 'objetivo', label: 'Objetivo', tipo: 'objetivo' },
     { key: 'resumo', label: 'beOn Labs — visão geral', anchor: 'resumo', tipo: 'resumo', ateLabel: ateLabel(data.geradoEm), dataLabel: dataDoPainel(data.geradoEm) },
   ]
+  // Logo depois do painel: onde o beOn Labs está presente (pilares 70-70-50 e grupos de áreas; lib/semanal-onde.ts).
+  if (data.onde) paginas.push({ key: 'onde', label: 'Onde o beOn Labs está presente na Claro', anchor: 'onde', tipo: 'onde', onde: data.onde, dataLabel: dataDoPainel(data.geradoEm) })
   if (data.governanca) paginas.push({ key: 'governanca', label: 'Governança beOn Labs', tipo: 'governanca' })
   // Como no deck do Comitê, os motivos de cancelamento vêm logo depois da visão geral.
   if (data.cancelamento?.total) {
@@ -176,6 +180,23 @@ export function montarPaginas(data: SemanalData): PaginaDeck[] {
   }
   paginas.push({ key: 'obrigado', label: 'Obrigado', tipo: 'obrigado' })
   return paginas
+}
+
+// ── Slide "Onde o beOn Labs está presente na Claro" (a mesma geometria na tela e no PPTX) ─────────────────
+
+export const ONDE = {
+  margem: 48,
+  // Pilares (esquerda): três linhas, bloco colorido + número + principais experimentos.
+  pilar: { x: 48, y: 162, w: 568, h: 142, gap: 10, bloco: 104 },
+  /** Cores dos blocos: NPS, Receita, Margem. */
+  corPilar: ['C62828', '8E1B1B', '3B1F1F'],
+  // Tabela de grupos de áreas (direita).
+  tabela: { x: 648, y: 162, w: 584, cab: 34, linha: 34, colAtivos: 908, colBeneficio: 1060, colCultura: 1084 },
+  /** A caixa da Leitura executiva vai do fim da tabela (e da nota de Demais áreas) até `fim`. */
+  leitura: { x: 648, fim: 600 },
+  rodapeY: 640,
+  /** Cor do ponto de cada cultura. */
+  corCultura: { 'Autônoma': '1C1B1B', 'Em adoção': 'C62828', Inicial: 'E9A3A3' } as Record<string, string>,
 }
 
 // ── PowerPoint de uma fase do painel ──────────────────────────────────────────────────────────────────────

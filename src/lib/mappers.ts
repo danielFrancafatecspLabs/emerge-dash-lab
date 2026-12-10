@@ -26,6 +26,7 @@ import {
 import type { ChangelogEntry } from './jira'
 import { CAMPOS_BLOQUEIO_PADRAO, ehCampoDeBloqueio, epicBloqueado, sinaisDeBloqueio } from './bloqueio'
 import { ehExperimentoConcluido, nomeDeCancelado, dataDoExperimento } from './concluido'
+import { dataDoPeriodoAjustado } from './metricas/periodo-ajustado'
 import type { MetaCategoria } from './portfolio-classifier'
 import { metaDoCampoJira } from './meta-estrategica'
 import { media, normalizarStatus, porMes, semOutliers } from './metricas/regras'
@@ -329,6 +330,11 @@ export function buildDashboardData(
 
   // 1.0 Benefício repetido (ciclos e cópias do mesmo experimento): conta uma vez só, em todas as telas.
   marcarBeneficiosRepetidos([...epicDetailMap.values()])
+  // Exceção de período (lib/metricas/periodo-ajustado.ts): itens que contam num ano diferente do da regra.
+  for (const e of epicDetailMap.values()) {
+    const d = dataDoPeriodoAjustado(e.key, e.parentKey)
+    if (d) e.dataNoPeriodo = d
+  }
 
   // 1.1 Meta estratégica: o campo "Meta Estratégica" do Jira manda. Vale o do Epic; quando vazio, o da
   // Iniciativa-mãe; a classificação por IA fica só como último recurso (para quem não tem o campo preenchido).
@@ -1687,12 +1693,12 @@ export function buildMonitoramentoData(data: DashboardData, periodo: PeriodoFilt
   // Filtrar epics pelo período (usando concluidoEm se disponível, senão criadoEm)
   const epicsNoPeriodo = periodo.tipo === 'tudo'
     ? allEpics
-    : allEpics.filter(e => dataEstaNoPeriodo(e.concluidoEm ?? e.criadoEm, periodo))
+    : allEpics.filter(e => dataEstaNoPeriodo(e.dataNoPeriodo ?? e.concluidoEm ?? e.criadoEm, periodo))
 
   // ── Concluídos: a mesma regra do Semanal (lib/concluido.ts), pela data de conclusão (sem histórico, a de criação) ──
   const meses = getMesesDoPeriodo(periodo)
   const concluidos = todosEpics.filter(ehExperimentoConcluido)
-  const dataConclusao = (e: EpicDetail) => e.concluidoEm ?? e.criadoEm
+  const dataConclusao = (e: EpicDetail) => e.dataNoPeriodo ?? e.concluidoEm ?? e.criadoEm
   const noMes = (e: EpicDetail, ano: number, mesIdx: number) => {
     const d = dataConclusao(e)
     if (!d) return false

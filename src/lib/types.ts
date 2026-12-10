@@ -140,6 +140,8 @@ export interface EpicDetail {
   concluidoEm?: string | null
   /** Última vez que o status foi para Cancelado (pelo histórico). */
   canceladoEm?: string | null
+  /** Exceção de período (lib/metricas/periodo-ajustado.ts): a data que decide o período, no lugar da regra. */
+  dataNoPeriodo?: string | null
   anexos?: { filename: string; url: string }[] | null
   entrada?: string | null
 }
