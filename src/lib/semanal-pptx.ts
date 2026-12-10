@@ -1,5 +1,5 @@
 import { join } from 'path'
-import { AVISO_PORTFOLIO_ATUAL, filtroAtivo, legendaDoTotal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from './semanal-filtros'
+import { filtroAtivo, legendaDoTotal, rotuloLab, rotuloPeriodo, type FiltrosSemanal } from './semanal-filtros'
 import JSZip from 'jszip'
 import PptxGenJS from 'pptxgenjs'
 import { PRAZO_ATENCAO_PCT, type SemanalCancelamento, type SemanalData, type SemanalResumo, type SemanalRow, type SemanalSecaoId, type SituacaoPrazo } from './semanal'
@@ -192,10 +192,6 @@ function resumo(slide: Slide, r: SemanalResumo, dataLabel: string, destino: (id:
   const L = PAINEL
   fundoPainel(slide)
   cabecalhoPainel(slide, 'Painel de experimentos', dataLabel, filtros)
-  if (filtros && filtros.periodo !== 'tudo') {
-    texto(slide, AVISO_PORTFOLIO_ATUAL, L.margem, L.topoCartoes + L.alturaTopo + 1, L.direita - L.margem, 14,
-      { fontSize: P(10.5), italic: true, color: PC.apagado, align: 'right', valign: 'middle' })
-  }
 
   // Total e composição
   cartaoPainel(slide, L.total.x, L.topoCartoes, L.total.w, L.alturaTopo)

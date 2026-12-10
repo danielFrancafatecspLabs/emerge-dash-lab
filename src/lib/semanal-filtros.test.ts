@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { DashboardData, EpicDetail, Iniciativa } from '@/lib/types'
 import { buildWeeklyData } from '@/lib/weekly'
-import { buildSemanalData, SAMPLE_SEMANAL_DATA } from '@/lib/semanal'
-import { aplicarFiltrosSemanal, comPortfolioAtual, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
+import { buildSemanalData } from '@/lib/semanal'
+import { aplicarFiltrosSemanal, ehBeonLabs, filtrosNaUrl, lerFiltrosSemanal } from './semanal-filtros'
 
 const CONCLUIDO = { id: '10019', name: 'Concluído' }
 const ANDAMENTO = { id: '3', name: 'Em andamento' }
@@ -74,20 +74,6 @@ describe('filtros da Semanal', () => {
     expect(buildWeeklyData(aplicarFiltrosSemanal(data, { periodo: '2026', lab: 'outros' })).beneficioConsiderado).toBe(1)
   })
 
-  it('o portfólio atual (meio do painel e listas) vem do deck sem período; o resto segue o filtro', () => {
-    const atual = SAMPLE_SEMANAL_DATA
-    const filtrada = {
-      ...atual, secoes: [],
-      resumo: { ...atual.resumo, totalExperimentos: 7, beneficioTotal: 1, exploracao: { oportunidades: 1, ideiasNaoAvaliadas: 0, beneficio: 0 } },
-    }
-    const r = comPortfolioAtual(filtrada, atual)
-    expect(r.resumo.totalExperimentos).toBe(7)
-    expect(r.resumo.beneficioTotal).toBe(1)
-    expect(r.resumo.metricas).toBe(filtrada.resumo.metricas)
-    expect(r.resumo.exploracao).toBe(atual.resumo.exploracao)
-    expect(r.resumo.piloto).toBe(atual.resumo.piloto)
-    expect(r.secoes).toBe(atual.secoes)
-  })
 
   it('cada número do painel é o tamanho da lista que abre ao clicar', () => {
     const sem = buildSemanalData(data, buildWeeklyData(data))
@@ -96,6 +82,10 @@ describe('filtros da Semanal', () => {
     expect(listas.total.length).toBe(r.totalExperimentos)
     for (const f of r.fatias) expect(listas[f.id].length).toBe(f.quantidade)
     expect(listas['meio-exploracao'].length).toBe(r.exploracao.oportunidades)
+    // Topo e meio contam igual: mesma exploração e mesmo andamento, com os mesmos filtros
+    const fatia = (id: string) => r.fatias.find(f => f.id === id)!.quantidade
+    expect(r.exploracao.oportunidades).toBe(fatia('exploracao'))
+    expect(r.experimentacao.experimentos).toBe(fatia('andamento'))
     expect(listas['meio-experimentacao'].length).toBe(r.experimentacao.experimentos)
     expect(listas['meio-piloto'].length).toBe(r.piloto.total)
     expect(listas['meio-aguardando'].length).toBe(r.piloto.aguardando.quantidade)
@@ -104,5 +94,25 @@ describe('filtros da Semanal', () => {
     expect(listas.potencial.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioTotal)
     expect(listas.validado.reduce((s, k) => s + (itens[k].beneficioQuantitativo ?? 0), 0)).toBe(r.beneficioValidado)
     for (const ks of Object.values(listas)) for (const k of ks) expect(itens[k]).toBeDefined()
+  })
+})
+
+describe('conversões em experimentos', () => {
+  it('cada experimento concluído com a mãe em piloto conta 1; com a mãe em escala, conta também na escala', async () => {
+    const { convertidos } = await import('@/lib/hipoteses')
+    const st = (id: string, name: string) => ({ id, name })
+    const mae: Record<string, { id: string; name: string }> = {
+      A: st('13045', 'Aguardando Piloto'), P: st('12847', 'EM PILOTO'), E: st('13562', 'EM ESCALA'), X: st('14460', 'Em experimentação'),
+    }
+    const conc = st('10019', 'Concluído')
+    const epics = [
+      { key: '1', status: conc, mae: 'A' }, { key: '2', status: conc, mae: 'A' }, // dois experimentos da mesma iniciativa: contam 2
+      { key: '3', status: conc, mae: 'P' }, { key: '4', status: conc, mae: 'E' },
+      { key: '5', status: conc, mae: 'X' },                                       // refutado: não conta
+      { key: '6', status: st('3', 'Em andamento'), mae: 'P' },                   // não concluído: não conta
+    ]
+    const c = convertidos(epics, e => mae[e.mae])
+    expect(c.piloto.map(e => e.key)).toEqual(['1', '2', '3', '4'])
+    expect(c.escala.map(e => e.key)).toEqual(['4'])
   })
 })

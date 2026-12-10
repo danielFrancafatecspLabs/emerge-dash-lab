@@ -3,7 +3,7 @@ import type { ChangelogEntry } from './jira'
 import type { DashboardData, EpicDetail, Iniciativa } from './types'
 import type { EpicConsiderado, WeeklyData } from './weekly'
 import { limparDescricao } from './report-utils'
-import { contarHipoteses } from './hipoteses'
+import { contarHipoteses, convertidos } from './hipoteses'
 import { entradaDeEpic, entradaDeIniciativa, montarGovernanca, type EntradaGov, type SemanalGovernanca } from './semanal-governanca'
 
 /**
@@ -174,13 +174,13 @@ export const LISTAS_DO_PAINEL: Record<ListaDoPainel, { titulo: string; regra: st
   cancelados: { titulo: 'Cancelados', regra: 'Experimentos cancelados no board de Experimentação.' },
   potencial: { titulo: 'Benefício potencial', regra: 'O que ainda não foi validado: experimentos em aberto, hipóteses validadas e os que continuam em outro ciclo, sem cancelados, refutados e o já validado. O mesmo experimento repetido em ciclos conta uma vez só.' },
   validado: { titulo: 'Benefício validado', regra: 'Validado pelo Financeiro (a mesma lista da Estratégia), a partir do ano da validação. Sponsor = diretor; BO = ponto focal.', iniciativas: true },
-  'meio-exploracao': { titulo: 'Exploração: oportunidades', regra: 'Portfólio atual: experimentos na coluna Backlog do board de Experimentação.' },
-  'meio-experimentacao': { titulo: 'Experimentação', regra: 'Portfólio atual: experimentos nas colunas Em refinamento, Em andamento e Em validação.' },
-  'meio-piloto': { titulo: 'Piloto', regra: 'Portfólio atual: iniciativas nas colunas Aguardando piloto e Em piloto (Em execução) do board de Ideação.', iniciativas: true },
-  'meio-aguardando': { titulo: 'Piloto: aguardando', regra: 'Portfólio atual: iniciativas na coluna Aguardando piloto do board de Ideação.', iniciativas: true },
-  'meio-execucao': { titulo: 'Piloto: em execução', regra: 'Portfólio atual: iniciativas na coluna Em piloto (Em execução) do board de Ideação, sem o outlier, que aparece à parte.', iniciativas: true },
+  'meio-exploracao': { titulo: 'Exploração: oportunidades', regra: 'Os mesmos de Em exploração: Backlog e as outras fases em aberto, como Pronto para execução.' },
+  'meio-experimentacao': { titulo: 'Experimentação', regra: 'Os mesmos de Em andamento: colunas Em refinamento, Em andamento e Em validação.' },
+  'meio-piloto': { titulo: 'Piloto', regra: 'Iniciativas nas colunas Aguardando piloto e Em piloto (Em execução) do board de Ideação.', iniciativas: true },
+  'meio-aguardando': { titulo: 'Piloto: aguardando', regra: 'Iniciativas na coluna Aguardando piloto do board de Ideação.', iniciativas: true },
+  'meio-execucao': { titulo: 'Piloto: em execução', regra: 'Iniciativas na coluna Em piloto (Em execução) do board de Ideação, sem o outlier, que aparece à parte.', iniciativas: true },
   'meio-outlier': { titulo: 'Piloto: outlier', regra: 'O piloto em execução que concentra mais da metade do benefício dos pilotos: faz parte do Em execução e aparece à parte para não distorcer a leitura.', iniciativas: true },
-  'meio-escala': { titulo: 'Em escala', regra: 'Portfólio atual: iniciativas nas colunas Em escala e Finalizado do board de Ideação.', iniciativas: true },
+  'meio-escala': { titulo: 'Em escala', regra: 'Iniciativas nas colunas Em escala e Finalizado do board de Ideação.', iniciativas: true },
 }
 
 /** O que cada número clicável do painel conta: os itens (épicos e iniciativas, já com os campos da tela) e as listas. */
@@ -400,7 +400,15 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     .map(r => iniByKey.get(r.key)).filter((i): i is Iniciativa => !!i)
     .map(rowFromIniciativa)
 
-  const backlog = juntarConectadas(ordenarRows(epicRows('backlog')))
+  // Em exploração: o que não está em andamento, concluído nem cancelado (Backlog e as outras fases em aberto, como
+  // Pronto para execução). A mesma lista no topo, no meio do painel e na que abre ao clicar.
+  const statusDaIniciativa = new Map(data.iniciativas.map(i => [i.key, i.status]))
+  const hipoteses = contarHipoteses(data.allEpics, e => (e.parentKey ? statusDaIniciativa.get(e.parentKey) : null))
+  const naoExploracao = new Set([
+    ...(stage('andamento')?.experimentos ?? []), ...(stage('cancelados')?.experimentos ?? []),
+  ].map(r => r.key).concat(hipoteses.validadas.map(e => e.key), hipoteses.refutadas.map(e => e.key)))
+  const exploracaoEpics = data.allEpics.filter(e => !naoExploracao.has(e.key))
+  const backlog = juntarConectadas(ordenarRows(exploracaoEpics.map(e => rowFromEpic(e, labDaIniciativa))))
   // Barra de progresso dos experimentos em andamento: prazo decorrido desde a entrada em "Em andamento".
   const hoje = hojeEmBrasilia(weekly.geradoEm)
   const andamento = juntarConectadas(ordenarRows(epicRows('andamento').map(r => {
@@ -416,15 +424,9 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   // Hipóteses sempre em épicos (lib/hipoteses.ts): concluídos com a iniciativa em aguardando piloto, piloto ou escala
   // são validadas; os demais concluídos, refutadas.
   const total = weekly.experimentosAprovados
-  const statusDaIniciativa = new Map(data.iniciativas.map(i => [i.key, i.status]))
-  const hipoteses = contarHipoteses(data.allEpics, e => (e.parentKey ? statusDaIniciativa.get(e.parentKey) : null))
   const validadas = hipoteses.validadas.length
   const refutadas = hipoteses.refutadas.length
-  // Em exploração: o que não está em andamento, concluído nem cancelado (a mesma lista que abre ao clicar no número).
-  const naoExploracao = new Set([
-    ...(stage('andamento')?.experimentos ?? []), ...(stage('cancelados')?.experimentos ?? []),
-  ].map(r => r.key).concat(hipoteses.validadas.map(e => e.key), hipoteses.refutadas.map(e => e.key)))
-  const exploracao = data.allEpics.filter(e => !naoExploracao.has(e.key)).length
+  const exploracao = exploracaoEpics.length
 
   // Quadro de Governança: as mesmas fases da Weekly, com Em andamento separado de Em validação.
   const epicsDe = (id: string) => (stage(id)?.experimentos ?? []).map(r => epicByKey.get(r.key)).filter((e): e is EpicDetail => !!e)
@@ -432,7 +434,9 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const emValidacao = (e: EpicDetail) => ehStatusEmValidacao(e.status)
   const andamentoEpics = epicsDe('andamento')
 
+  const conv = convertidos(data.allEpics, e => (e.parentKey ? statusDaIniciativa.get(e.parentKey) : null))
   const resumo = montarResumo({
+    convertidosPiloto: conv.piloto.length, convertidosEscala: conv.escala.length,
     total, backlog, andamento, aguardando, piloto, escala, cancelados, validadas, refutadas, exploracao,
     ideiasNaoAvaliadas: weekly.pendenteAnalise.quantidade,
     beneficioTotal: weekly.beneficioConsiderado,
@@ -452,7 +456,6 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
   const chavesCancelados = chavesDeEpics(epicsDe('cancelados'))
   const chavesValidadas = chavesDeEpics(hipoteses.validadas)
   const chavesRefutadas = chavesDeEpics(hipoteses.refutadas)
-  const fora = new Set([...chavesAndamento, ...chavesCancelados, ...chavesValidadas, ...chavesRefutadas])
   const potencialEpics = weekly.epicsConsiderados.filter(c => !c.validado).map(c => epicByKey.get(c.key)).filter((e): e is EpicDetail => !!e)
   const destaqueKey = resumo.piloto.execucao.destaque?.key
   const validadosItens = (weekly.validados ?? []).map(itemDeValidado)
@@ -461,14 +464,14 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     itens,
     listas: {
       total: chavesDeEpics(data.allEpics),
-      exploracao: data.allEpics.filter(e => !fora.has(e.key)).map(e => e.key),
+      exploracao: exploracaoEpics.map(e => e.key),
       andamento: chavesAndamento,
       validadas: chavesValidadas,
       refutadas: chavesRefutadas,
       cancelados: chavesCancelados,
       potencial: chavesDeEpics(potencialEpics),
       validado: validadosItens.map(v => `validado:${v.key}`),
-      'meio-exploracao': chavesDeEpics(epicsDe('backlog')),
+      'meio-exploracao': chavesDeEpics(exploracaoEpics),
       'meio-experimentacao': chavesAndamento,
       'meio-piloto': chavesDeInis([...inisDe('aguardando'), ...inisDe('piloto')]),
       'meio-aguardando': keysDe(aguardando),
@@ -484,7 +487,7 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
     detalhes,
     resumo,
     governanca: montarGovernanca(resumo.totalExperimentos, {
-      exploracao: epicsDe('backlog').map(e => entradaDeEpic(e, false)),
+      exploracao: exploracaoEpics.map(e => entradaDeEpic(e, false)),
       desenvolvimento: andamentoEpics.filter(e => !emValidacao(e)).map(e => entradaDeEpic(e, true)),
       validacao: andamentoEpics.filter(emValidacao).map(e => entradaDeEpic(e, true)),
       concluidos: epicsDe('concluidos').map(e => entradaDeEpic(e, false)),
@@ -499,6 +502,9 @@ export function buildSemanalData(data: DashboardData, weekly: WeeklyData, epicCh
 
 interface ResumoInput {
   total: number
+  /** Conversões em épicos (lib/hipoteses.ts, convertidos): concluídos com a mãe em piloto (aguardando, em piloto, em escala) e em escala. */
+  convertidosPiloto: number
+  convertidosEscala: number
   backlog: SemanalRow[]
   andamento: SemanalRow[]
   aguardando: SemanalRow[]
@@ -554,10 +560,11 @@ function montarResumo(i: ResumoInput): SemanalResumo {
     },
     escala: { experimentos: i.escala.length, beneficio: soma(i.escala) },
     metricas: [
-      { titulo: 'Conversão para piloto', pct: pct1(i.piloto.length + i.escala.length, totalFatias),
-        descricao: `${i.piloto.length + i.escala.length} de ${totalFatias} experimentos aprovados já realizaram piloto` },
-      { titulo: 'Conversão para escala', pct: pct1(i.escala.length, totalFatias),
-        descricao: `${i.escala.length} de ${totalFatias} experimentos aprovados já em escala` },
+      // Conversão em épicos: experimentos concluídos cuja iniciativa foi para piloto (ou escala) ÷ total de experimentos.
+      { titulo: 'Conversão para piloto', pct: pct1(i.convertidosPiloto, totalFatias),
+        descricao: `${i.convertidosPiloto} de ${totalFatias} experimentos concluídos com a iniciativa em piloto ou escala` },
+      { titulo: 'Conversão para escala', pct: pct1(i.convertidosEscala, totalFatias),
+        descricao: `${i.convertidosEscala} de ${totalFatias} experimentos concluídos com a iniciativa em escala` },
     ],
   }
 }
@@ -675,6 +682,7 @@ export const SAMPLE_SEMANAL_DATA: SemanalData = (() => {
   const sec = (id: SemanalSecaoId) => secoes.find(s => s.id === id)!.rows
   const ativos = [...sec('backlog'), ...sec('andamento')]
   const resumo = montarResumo({
+    convertidosPiloto: sec('aguardando').length + sec('piloto').length + sec('escala').length, convertidosEscala: sec('escala').length,
     total: 210, backlog: sec('backlog'), andamento: sec('andamento'), aguardando: sec('aguardando'),
     piloto: sec('piloto'), escala: sec('escala'), cancelados: 88, refutadas: 60, ideiasNaoAvaliadas: 45,
     validadas: sec('aguardando').length + sec('piloto').length + sec('escala').length, exploracao: sec('backlog').length,
