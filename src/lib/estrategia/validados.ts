@@ -9,6 +9,7 @@
  */
 
 import type { PeriodoFiltro } from '../periodo-filter'
+import type { MetaCategoria } from '../meta-estrategica'
 import { nomeBaseDoExperimento } from '../metricas/beneficio-repetido'
 
 export interface BeneficioValidado {
@@ -25,21 +26,23 @@ export interface BeneficioValidado {
   diretor: string
   pontoFocal: string
   area: string
+  /** Pilar da ambição 70-70-50, quando o experimento ligado não tem a Meta Estratégica no Jira (slide "Onde"). */
+  pilar?: MetaCategoria
 }
 
 export const BENEFICIOS_VALIDADOS: BeneficioValidado[] = [
   {
-    nome: 'Integridade do Produto', chave: 'GL-920', valor: 254_000_000, periodo: 'por ano', anoDaValidacao: 2026,
+    nome: 'Integridade do Produto', chave: 'GL-920', valor: 254_000_000, periodo: 'por ano', anoDaValidacao: 2026, pilar: 'Receita',
     descricao: 'Identifica e explica divergências nas faturas para prevenir erros de faturamento e reduzir o risco de multas.',
     diretor: 'Patricia Mofato', pontoFocal: 'Kamila Tairine', area: 'Financeiro',
   },
   {
-    nome: 'Coach de Televendas', chave: 'GL-626', valor: 5_000_000, anoDaValidacao: 2026,
+    nome: 'Coach de Televendas', chave: 'GL-626', valor: 5_000_000, anoDaValidacao: 2026, pilar: 'Receita',
     descricao: 'Identifica os argumentos que mais convertem nas vendas por telefone e orienta os vendedores.',
     diretor: 'Leandro Bueno', pontoFocal: 'Simone Lacerda', area: 'Comercial',
   },
   {
-    nome: 'Smart Capex', chave: 'GL-907', valor: 4_000_000, anoDaValidacao: 2026,
+    nome: 'Smart Capex', chave: 'GL-907', valor: 4_000_000, anoDaValidacao: 2026, pilar: 'EBITDA',
     descricao: 'Prioriza investimentos de rede em áreas brownfield com visão computacional sobre imagens de satélite.',
     diretor: 'André Guerreiro', pontoFocal: 'Heloisa Ubrig', area: 'Estratégia',
   },

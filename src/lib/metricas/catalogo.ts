@@ -250,6 +250,20 @@ export const METRICAS: Metrica[] = [
     ondeAparece: ['Semanal', 'Estratégia', 'Comparativo'], melhor: 'maior',
   },
   {
+    id: 'beneficioPorPilar', grupo: 'valor', nome: 'Benefício por pilar e por área', curto: 'Pilar 70-70-50 e áreas',
+    oQueE: 'Quantos experimentos ativos e quanto benefício cada pilar da ambição 70-70-50 e cada grupo de áreas tem.',
+    composicao: ['Experimentos ativos (os mesmos do benefício potencial)', 'Benefício validado pelo Financeiro', 'Campo Meta Estratégica (NPS, Receita, Margem)', 'Campo Domínio'],
+    calculo: 'Ativos: os experimentos que contam no benefício potencial (sem cancelados e sem hipótese refutada). Benefício: o potencial deles mais o validado pelo Financeiro, que entra no pilar e na área do experimento ligado (esse experimento conta como ativo, mas o valor vem do validado, uma vez só). Pilar pela Meta Estratégica do experimento ou da iniciativa (sem a classificação por IA); área pelo Domínio, agrupado em Digital, Atendimento e Comercial, Operações Técnicas, Financeiro e GE e Demais áreas. Regra em lib/semanal-onde.ts.',
+    ondeAparece: ['Semanal'], melhor: 'maior',
+  },
+  {
+    id: 'culturaArea', grupo: 'valor', nome: 'Cultura de experimentação da área', curto: 'Cultura da área',
+    oQueE: 'Em que estágio cada grupo de áreas está: autônomo, em adoção ou inicial.',
+    composicao: ['Laboratório responsável dos experimentos ativos', 'Benefício mapeado dos experimentos ativos'],
+    calculo: 'Autônoma: metade ou mais dos experimentos ativos do grupo conduzidos por um laboratório próprio da área (não o beOn Labs nem Área de Negócio). Em adoção: pelo menos 2 experimentos com benefício mapeado e pelo menos 1 em cada 4. Inicial: o resto. Regra em lib/semanal-onde.ts (culturaDoGrupo).',
+    ondeAparece: ['Semanal'], melhor: null,
+  },
+  {
     id: 'potencialControle', grupo: 'valor', nome: 'Potencial no controle financeiro', curto: 'Potencial (Financeiro)',
     oQueE: 'O benefício potencial que o Financeiro acompanha: todo experimento com benefício informado, menos os cancelados.',
     composicao: ['Campo Benefício Quantitativo (R$) de cada experimento', 'Situação do experimento'],

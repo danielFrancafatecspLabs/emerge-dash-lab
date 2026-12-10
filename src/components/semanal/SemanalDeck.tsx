@@ -12,6 +12,7 @@ import FitSlide from '@/components/weekly/FitSlide'
 import ResumoSlide from './ResumoSlide'
 import DetalheBeneficio from './DetalheBeneficio'
 import CancelamentoSlide from './CancelamentoSlide'
+import OndeSlide from './OndeSlide'
 import GovernancaSemanalSlide from './GovernancaSemanalSlide'
 import ListaSlide from './ListaSlide'
 import { CapaSlide, DivisorSlide, ObjetivoSlide, ObrigadoSlide, SLIDE_W } from './SlideArt'
@@ -49,6 +50,7 @@ function montarSlides(data: SemanalData): SlideDef[] {
       case 'capa': return { ...base, render: () => <CapaSlide periodo={pg.periodo} /> }
       case 'objetivo': return { ...base, render: () => <ObjetivoSlide /> }
       case 'resumo': return { ...base, render: nav => <ResumoSlide resumo={data.resumo} dataLabel={pg.dataLabel} onDetalhes={(id: SemanalSecaoId) => nav.irPara(id)} onDetalhesBeneficio={nav.beneficio} filtros={data.filtros ?? FILTROS_PADRAO} onFiltros={nav.filtrar} onLista={data.detalhes ? nav.lista : undefined} pptxDaFase={fase => pptxDaFase(data, fase)} /> }
+      case 'onde': return { ...base, render: () => <OndeSlide onde={pg.onde} dataLabel={pg.dataLabel} filtros={data.filtros} /> }
       case 'governanca': return { ...base, render: () => <GovernancaSemanalSlide governanca={data.governanca} geradoEm={data.geradoEm} /> }
       case 'cancelamento': return { ...base, render: () => <CancelamentoSlide cancelamento={pg.cancelamento} dataLabel={pg.dataLabel} filtros={data.filtros} /> }
       case 'divisor': return { ...base, render: () => <DivisorSlide linhas={pg.linhas} icone={pg.icone} /> }
