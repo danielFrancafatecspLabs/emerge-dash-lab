@@ -356,7 +356,7 @@ export default function EstrategiaClient({ data, jiraUrl, classificacao, idsExpl
               <GraficoComInsight
                 step={6}
                 titulo="Diretorias por Experimentos"
-                subtitulo={`Experimentos e benefício potencial · ${getPeriodoLabel(periodoFiltro)}`}
+                subtitulo={`Experimentos (desconsiderando os cancelados) e benefício potencial · ${getPeriodoLabel(periodoFiltro)}`}
                 insight={insightsMap['portfolio']}
                 loading={insightsLoading}
                 ocultarInsight
