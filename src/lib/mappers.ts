@@ -137,6 +137,13 @@ function chavesVinculadas(f: JiraIssue['fields']): string[] {
   return [...new Set((f.issuelinks ?? []).map(l => l.inwardIssue?.key ?? l.outwardIssue?.key).filter((k): k is string => !!k))]
 }
 
+/** Valor de um campo do Jira (option com .value ou texto), aparado; vazio = null. */
+function valorDeCampo(v: unknown): string | null {
+  const t = typeof v === 'object' && v !== null ? (v as { value?: unknown }).value : v
+  const s = typeof t === 'string' ? t.trim() : ''
+  return s || null
+}
+
 function normalizeLab(raw: string | null | undefined): string | null {
   if (!raw) return null
   const trimmed = raw.trim()
@@ -434,6 +441,9 @@ export function buildDashboardData(
       descricao: ini.fields.description ?? null,
       bo: ini.fields.customfield_30340 ?? null,
       dominio: ini.fields.customfield_30021?.value ?? ini.fields.customfield_11987?.value ?? ini.fields.customfield_11991?.value ?? null,
+      responsavel: (ini.fields as any).assignee?.displayName ?? null,
+      diretoria: valorDeCampo((ini.fields as any).customfield_33646) ?? valorDeCampo((ini.fields as any).customfield_21499),
+      saida: valorDeCampo((ini.fields as any).customfield_32820),
       entrada: typeof (ini.fields as any).entrada === 'object' ? ((ini.fields as any).entrada?.value ?? null) : ((ini.fields as any).entrada ?? null),
       statusDetalhado: ini.fields.lastComment ?? null,
       conectadas: chavesVinculadas(ini.fields),

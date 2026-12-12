@@ -66,6 +66,9 @@ const FIELDS_INICIATIVA = [
   'customfield_30021', // Domínio (option select) — NOVO
   'customfield_21499', // Diretoria (was customfield_10904)
   'customfield_32432', // Meta Estratégica (option: 50 - Margem / 70 - NPS / 70 - Receita)
+  'customfield_33646', // Diretoria (option select) — aba Exploração
+  'customfield_32820', // Saída (por que saiu: Experimento, outras esteiras, cancelamento) — aba Exploração
+  'assignee',          // Responsável (a aba Exploração considera as iniciativas da responsável da exploração)
   'archiveddate',      // Preenchido quando a issue foi arquivada (fica fora de todas as contas)
   'issuelinks',        // Iniciativas conectadas (vínculos entre iniciativas, no deck Semanal)
 ].join(',')

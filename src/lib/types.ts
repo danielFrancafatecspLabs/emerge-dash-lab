@@ -165,6 +165,12 @@ export interface Iniciativa {
   descricao: string | null                  // Solução (description da Iniciativa)
   bo: string | null                         // Business Owner da própria Iniciativa
   dominio: string | null                    // Domínio da própria Iniciativa
+  /** Responsável no Jira (assignee), pelo nome de exibição. */
+  responsavel?: string | null
+  /** Diretoria da própria Iniciativa (campo Diretoria). */
+  diretoria?: string | null
+  /** Campo "Saída" da Iniciativa (Experimento, outra esteira, motivo do cancelamento). */
+  saida?: string | null
   entrada?: string | null
   /** Último comentário da Iniciativa (situação atual / observação no deck Semanal). */
   statusDetalhado?: string | null

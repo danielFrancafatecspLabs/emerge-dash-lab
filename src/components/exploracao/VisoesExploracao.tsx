@@ -54,10 +54,14 @@ function Etapas({ p }: { p: PainelExploracao }) {
                     style={gate ? { background: COR.vermelho } : { borderColor: COR.vermelho, color: COR.vermelho }}>{e.n}</span>
                   <span className="text-[13px] font-bold leading-4" style={{ color: COR.tinta }}>{e.nome}</span>
                 </div>
-                <p className="mt-4 flex items-baseline gap-1.5">
-                  <b className="text-[22px] tabular-nums leading-none" style={{ color: COR.vermelho }}>{e.quantidade}</b>
-                  <span className="text-[12px]" style={{ color: COR.apagado }}>{e.quantidade === 1 ? 'oportunidade' : 'oportunidades'}</span>
-                </p>
+                {e.coluna ? (
+                  <p className="mt-4 flex items-baseline gap-1.5" title={`Coluna ${e.coluna} do board de Ideação`}>
+                    <b className="text-[22px] tabular-nums leading-none" style={{ color: COR.vermelho }}>{e.quantidade}</b>
+                    <span className="text-[12px]" style={{ color: COR.apagado }}>{e.quantidade === 1 ? 'oportunidade' : 'oportunidades'}</span>
+                  </p>
+                ) : (
+                  <p className="mt-4 text-[12px] italic" style={{ color: COR.apagado }} title="Coluna do board de Ideação ainda não definida">coluna a definir</p>
+                )}
               </div>
               <ChevronRight className="my-auto h-4 w-4 shrink-0 text-stone-300" aria-hidden />
             </div>
@@ -66,10 +70,10 @@ function Etapas({ p }: { p: PainelExploracao }) {
         <div className="w-[200px] shrink-0 rounded-xl border px-4 py-3" style={{ borderColor: COR.linha }}>
           <p className="text-[10.5px] font-extrabold tracking-[0.16em]" style={{ color: COR.vermelho }}>SAÍDAS</p>
           <ul className="mt-1.5 space-y-0.5 text-[12.5px]" style={{ color: COR.apagado }}>
-            <li><b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.experimentacao}</b>experimentação</li>
-            <li><b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.outrasEsteiras}</b>outras esteiras</li>
-            <li title={`Iniciativas canceladas sem virar experimento, nos últimos ${p.saidas.janelaCanceladasDias} dias`}>
-              <b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.canceladas}</b>canceladas ({p.saidas.janelaCanceladasDias} dias)
+            <li title="Experimentos no Backlog do board de Experimentação"><b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.experimentacao}</b>experimentação</li>
+            <li title="Campo Saída preenchido e diferente de Experimento"><b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.outrasEsteiras}</b>outras esteiras</li>
+            <li title="Iniciativas canceladas">
+              <b className="mr-1 text-[14px] tabular-nums" style={{ color: COR.tinta }}>{p.saidas.canceladas}</b>canceladas
             </li>
           </ul>
         </div>
@@ -99,6 +103,7 @@ export function PainelExploracaoView({ p, data }: { p: PainelExploracao; data: s
           <p className="mt-2 text-[20px] leading-snug" style={{ color: COR.tinta }}>
             {p.comBeneficio ? `${p.comBeneficio} com benefício potencial mapeado` : 'Com benefício potencial em análise'}
           </p>
+          <p className="mt-3 text-[12px]" style={{ color: COR.apagado }}>Iniciativas com {p.responsavel} como responsável no Jira</p>
         </Cartao>
         <div className="grid gap-4">
           <Barras titulo="Experimentos por laboratório" itens={p.porLab} />

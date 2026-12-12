@@ -1,10 +1,11 @@
-// Painel e portfólio da Exploração, com dados do Jira. Uma lista só (`itens`) alimenta as duas visões, para os
-// números nunca se contradizerem:
-// - Em estruturação: Iniciativas do board de Ideação ainda em análise (Backlog / Em refinamento, ou um status com o nome
-//   de uma das etapas abaixo) e sem experimento aberto. São as "novas iniciativas".
-// - Direcionadas para Experimentação: Epics do board de Experimentação na coluna Backlog — as ideias já
-//   avaliadas como experimento (a mesma regra da seção "Exploração" do deck Semanal).
-// As etapas 1 a 5 do processo vêm do status da Iniciativa (pelo nome); as saídas, do que já deixou as etapas.
+// Painel e portfólio da Exploração, com dados do Jira. Só entram as iniciativas da responsável da exploração
+// (campo Responsável do Jira = RESPONSAVEL_DA_EXPLORACAO) e os experimentos delas. Uma lista só alimenta as duas
+// visões, para os números nunca se contradizerem:
+// - Oportunidades: as iniciativas da responsável.
+// - Etapas: a coluna da iniciativa no board de Ideação (COLUNA_DA_ETAPA). Gate 1 e Direcionar ainda sem coluna.
+// - Saídas: experimentação = experimentos dessas iniciativas no Backlog do board de Experimentação; outras esteiras =
+//   campo Saída preenchido e diferente de Experimento; canceladas = iniciativas canceladas.
+// - Por laboratório: Lab Responsável; por área solicitante: Diretoria (sem ela, Domínio).
 
 import { limparDescricao } from '../report-utils'
 import { nomeDeCancelado } from '../concluido'
@@ -29,10 +30,17 @@ export const RESPONSAVEIS_DO_LAB: Record<string, string[]> = {
   'Startups e ICTs': ['Denise Pitan', 'Devanil Rueda'],
 }
 
-/** Status do board de Ideação que são exploração (ids estáveis, os mesmos da Weekly). */
-const IDEACAO_EM_ANALISE = new Set(['10057', '14538'])
-const JANELA_CANCELADAS_DIAS = 90
-const DIA = 86_400_000
+/** Responsável da exploração: só as iniciativas com ela no campo Responsável do Jira entram na aba. */
+export const RESPONSAVEL_DA_EXPLORACAO = 'Débora'
+
+/** A coluna do board de Ideação de cada etapa (null = ainda não definida). */
+export const COLUNA_DA_ETAPA: Record<number, string | null> = {
+  1: 'Backlog',
+  2: 'Descoberta',
+  3: 'Estruturação e Consolidação',
+  4: null,
+  5: null,
+}
 
 export type TipoItem = 'iniciativa' | 'epic'
 
@@ -78,13 +86,14 @@ export interface PainelExploracao {
   comBeneficio: number
   porLab: Contagem[]
   porArea: Contagem[]
-  etapas: { n: number; nome: string; quantidade: number }[]
-  saidas: { experimentacao: number; outrasEsteiras: number; canceladas: number; janelaCanceladasDias: number }
+  etapas: { n: number; nome: string; quantidade: number; coluna: string | null }[]
+  saidas: { experimentacao: number; outrasEsteiras: number; canceladas: number }
+  responsavel: string
   insights: string[]
   grupos: GrupoPortfolio[]
 }
 
-const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const texto = (v: string | null | undefined) => {
   const t = (v ?? '').trim()
   return t && !/^(n[aã]o definido|-|n\/a)$/i.test(t) ? t : null
@@ -97,21 +106,30 @@ export function nomeDoLab(lab: string | null | undefined): string | null {
   return semAcento(t).replace(/\s/g, '').includes('beon') ? 'beOn Labs' : t
 }
 
-/** Etapa do processo pelo status da Iniciativa (pelo nome; os ids de Backlog e Em refinamento como reserva). */
-export function etapaDoStatus(status: { id?: string; name?: string } | null | undefined): number | null {
-  const n = semAcento(status?.name ?? '')
-  if (n.includes('direcion')) return 5
-  if (n.includes('gate') || n.includes('e experimento')) return 4
-  if (n.includes('ficha')) return 3
-  if (n.includes('estrutur') || n.includes('refinamento') || status?.id === '14538') return 2
-  if (n.includes('analis') || n.includes('backlog') || status?.id === '10057') return 1
+/** A iniciativa é da responsável da exploração? (sem acento e caixa: "DEBORA APARECIDA…" casa com "Débora") */
+export function ehDaResponsavel(nome: string | null | undefined, responsavel = RESPONSAVEL_DA_EXPLORACAO): boolean {
+  const n = semAcento(nome ?? '')
+  return !!n && n.split(/\s+/).includes(semAcento(responsavel))
+}
+
+/** Etapa pela coluna do board de Ideação (anotada na leitura do Jira); sem a coluna, pelo nome do status. */
+export function etapaDaColuna(status: { name?: string; coluna?: string | null } | null | undefined): number | null {
+  const n = semAcento((status?.coluna || status?.name) ?? '').trim()
+  for (const [etapa, coluna] of Object.entries(COLUNA_DA_ETAPA)) if (coluna && n === semAcento(coluna)) return Number(etapa)
+  if (!status?.coluna) {
+    // Sem a coluna (dados de exemplo): os status de cada coluna hoje no board de Ideação.
+    if (n === 'backlog') return 1
+    if (n === 'refinamento' || n === 'em refinamento' || n === 'descoberta') return 2
+    if (n === 'em progresso') return 3
+  }
   return null
 }
 
 const ativo = (e: EpicDetail) => !nomeDeCancelado(e.status?.name) && e.status?.id !== '10015'
 
-function itemDaIniciativa(i: Iniciativa, etapa: number): ItemExploracao {
-  const beneficio = i.beneficioQuantitativo && i.beneficioQuantitativo > 0 ? i.beneficioQuantitativo : null
+function itemDaIniciativa(i: Iniciativa, etapa: number | null): ItemExploracao {
+  // Benefício: o dos experimentos; sem nenhum, o da iniciativa (a regra dos cartões da Semanal).
+  const beneficio = i.beneficioQuantitativoTotal > 0 ? i.beneficioQuantitativoTotal : i.beneficioQuantitativo && i.beneficioQuantitativo > 0 ? i.beneficioQuantitativo : null
   return {
     key: i.key,
     nome: i.nome,
@@ -120,7 +138,7 @@ function itemDaIniciativa(i: Iniciativa, etapa: number): ItemExploracao {
     status: 'Exploração',
     statusJira: i.status.name,
     lab: nomeDoLab(i.timeResponsavel),
-    area: texto(i.dominio),
+    area: texto(i.diretoria) ?? texto(i.dominio),
     diretor: texto(i.sponsor),
     beneficio,
     etapa,
@@ -202,29 +220,29 @@ function montarInsights(itens: ItemExploracao[], estruturacao: ItemExploracao[],
   return out
 }
 
-export function montarPainelExploracao(data: DashboardData, board2735Config?: JiraBoardConfiguration, hoje = new Date()): PainelExploracao {
+export function montarPainelExploracao(data: DashboardData, board2735Config?: JiraBoardConfiguration, _hoje = new Date(), responsavel = RESPONSAVEL_DA_EXPLORACAO): PainelExploracao {
   const labDaIniciativa = new Map(data.iniciativas.map(i => [i.key, i.timeResponsavel ?? null]))
 
-  // Em estruturação: iniciativas em análise, ainda sem experimento aberto.
-  const estruturacao = data.iniciativas
-    .filter(i => !nomeDeCancelado(i.status?.name) && !i.epics.some(ativo))
-    .map(i => ({ i, etapa: IDEACAO_EM_ANALISE.has(i.status?.id) || /analis|estrutur|ficha|gate|direcion/.test(semAcento(i.status?.name ?? '')) ? etapaDoStatus(i.status) : null }))
-    .filter((x): x is { i: Iniciativa; etapa: number } => x.etapa !== null)
-    .map(x => itemDaIniciativa(x.i, x.etapa))
+  // As iniciativas da responsável da exploração: o universo inteiro da aba.
+  const dela = data.iniciativas.filter(i => ehDaResponsavel(i.responsavel, responsavel))
+  const chaves = new Set(dela.map(i => i.key))
+  const oportunidades = dela.map(i => itemDaIniciativa(i, nomeDeCancelado(i.status?.name) ? null : etapaDaColuna(i.status)))
+  const estruturacao = oportunidades.filter(i => i.etapa !== null)
 
-  // Direcionadas para Experimentação: Epics na coluna Backlog do board de Experimentação (Em refinamento já conta
-  // como Em andamento, pela regra única de lib/metricas/regras.ts).
+  // Saída para Experimentação: os experimentos dessas iniciativas no Backlog do board de Experimentação.
   const idsExploracao = new Set(statusIdsDeExploracao(board2735Config))
-  const direcionadas = data.allEpics.filter(e => idsExploracao.has(e.status?.id) && !ehStatusEmAndamento(e.status) && ativo(e)).map(e => itemDoEpic(e, labDaIniciativa))
+  const direcionadas = data.allEpics
+    .filter(e => !!e.parentKey && chaves.has(e.parentKey) && idsExploracao.has(e.status?.id) && !ehStatusEmAndamento(e.status) && ativo(e))
+    .map(e => itemDoEpic(e, labDaIniciativa))
 
-  const itens = [...estruturacao, ...direcionadas]
-  const porLab = contar(direcionadas.map(i => i.lab))
-  const porArea = contar(itens.map(i => i.area))
-
-  const desde = hoje.getTime() - JANELA_CANCELADAS_DIAS * DIA
-  const canceladas = data.iniciativas.filter(i => nomeDeCancelado(i.status?.name) && !i.epics.length
-    && i.atualizadoEm && new Date(i.atualizadoEm).getTime() >= desde).length
-  const outrasEsteiras = data.iniciativas.filter(i => /esteira/.test(semAcento(i.status?.name ?? ''))).length
+  const porLab = contar(dela.map(i => nomeDoLab(i.timeResponsavel)))
+  const porArea = contar(oportunidades.map(i => i.area))
+  const canceladas = dela.filter(i => nomeDeCancelado(i.status?.name)).length
+  // Outras esteiras: o campo Saída (da iniciativa ou de um experimento dela) preenchido e diferente de Experimento.
+  const outrasEsteiras = dela.filter(i => {
+    const saida = i.saida ?? i.epics.map(e => texto(e.saida)).find(Boolean) ?? null
+    return !!texto(saida) && !semAcento(saida!).includes('experiment')
+  }).length
 
   const labs = contar(direcionadas.map(i => i.lab ?? 'Sem laboratório definido'))
   const grupos: GrupoPortfolio[] = [
@@ -236,15 +254,16 @@ export function montarPainelExploracao(data: DashboardData, board2735Config?: Ji
   ]
 
   return {
-    total: itens.length,
+    total: dela.length,
     emEstruturacao: estruturacao.length,
     direcionadas: direcionadas.length,
-    comBeneficio: itens.filter(i => i.beneficio).length,
+    comBeneficio: oportunidades.filter(i => i.beneficio).length,
     porLab,
     porArea,
-    etapas: ETAPAS_EXPLORACAO.map(e => ({ ...e, quantidade: estruturacao.filter(i => i.etapa === e.n).length })),
-    saidas: { experimentacao: direcionadas.length, outrasEsteiras, canceladas, janelaCanceladasDias: JANELA_CANCELADAS_DIAS },
-    insights: montarInsights(itens, estruturacao, porArea, porLab),
+    etapas: ETAPAS_EXPLORACAO.map(e => ({ ...e, coluna: COLUNA_DA_ETAPA[e.n] ?? null, quantidade: estruturacao.filter(i => i.etapa === e.n).length })),
+    saidas: { experimentacao: direcionadas.length, outrasEsteiras, canceladas },
+    responsavel,
+    insights: montarInsights(oportunidades, estruturacao, porArea, labs),
     grupos,
   }
 }
